@@ -1,0 +1,7 @@
+# Brochure PDFs and their extracted text are the schools' documents: kept locally, not redistributed.
+raw/
+text/
+# Prototype (claude.ai artifact) superseded by site/
+web/
+scripts/build_site.py
+.DS_Store

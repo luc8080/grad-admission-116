@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import NavCount from '../components/NavCount.tsx';
+import { loadData } from '../lib/load';
+import { sampleKeysOf } from '../lib/sample';
+
+interface Props { title: string; description: string; active?: 'home' | 'list' | 'plan'; jsonld?: object; noindex?: boolean }
+const { title, description, active, jsonld, noindex } = Astro.props;
+const data = loadData();
+const sampleKeys = sampleKeysOf(data);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const full = title === '心輔碩士班考季' ? '116 心理諮商碩士班考季｜報名、筆試、口試、放榜日程' : `${title}｜116 心輔碩士班考季`;
+const nav = [
+  { v: 'home', href: '/', label: '首頁', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+  { v: 'list', href: '/list', label: '系所', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { v: 'plan', href: '/plan', label: '我的清單', icon: 'M6 3h12v18l-6-4-6 4z' },
+];
+---
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="116 心輔碩士班考季" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content="zh_TW" />
+  <meta name="theme-color" content="#0c4a4f" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+  <header><div class="wrap bar">
+    <a class="brand" href="/"><span class="logo"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="9" width="3" height="7" rx="1" fill="#fff"/><rect x="7.5" y="4" width="3" height="12" rx="1" fill="#fff"/><rect x="13" y="7" width="3" height="9" rx="1" fill="#ff5b3a"/></svg></span>心輔碩士班考季</a>
+    <nav aria-label="主選單">
+      {nav.map(n => (
+        <a href={n.href} aria-current={active === n.v ? 'page' : undefined}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={n.icon} /></svg>{n.label}
+          {n.v === 'plan' && <NavCount client:idle sampleKeys={sampleKeys} />}
+        </a>
+      ))}
+    </nav>
+  </div></header>
+  <slot />
+  <footer><div class="wrap">
+    資料整理自各校 116 學年度碩士班考試入學招生簡章，經程式比對及 Codex 交叉核對（{data.verified}）。本站非官方網站，日期、名額、考科請以各校最新公告為準。
+    <a href="https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml">回報錯誤</a>・<a href="https://github.com/luc8080/grad-admission-116">原始碼與資料</a>
+  </div></footer>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js');
+  </script>
+</body>
+</html>

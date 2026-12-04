@@ -1,0 +1,458 @@
+code,event,start,end,note
+nthu,registration,2026-11-24,2026-12-01,網路報名及繳費
+nthu,document_upload,2026-11-24,2026-12-01 17:00,報考資格審查資料寄件(郵戳為憑)或線上上傳
+nthu,document_upload,,2026-12-11 23:59,系所指定繳交資料(含推薦書)線上上傳截止
+nthu,admission_ticket,2027-01-08,,查詢報名結果、自行列印准考證
+nthu,exam_room_notice,2027-01-12,,公布試場
+nthu,written_exam,2027-01-26,2027-01-27,初試
+nthu,score_review,2027-02-12 12:00,2027-02-15 12:00,初試成績查詢及複查申請
+nthu,first_stage_results,2027-03-05 17:00,,初試放榜
+nthu,interview,2027-03-08,2027-03-22,複試(詳各系所分則)
+nthu,enrollment,2027-03-16,2027-03-18,初試正取生及甄試生報到
+nthu,score_review,2027-03-24 12:00,2027-03-26 12:00,複試成績查詢及複查申請
+nthu,results,2027-04-02 17:00,,複試放榜
+nthu,enrollment,2027-04-13,2027-04-15,複試正取生報到
+nycu,registration,2026-12-08 09:00,2026-12-15 17:00,網路報名並繳費
+nycu,document_upload,2026-12-08 09:00,2026-12-15 17:00,線上上傳報名資料；推薦函填寫至12/16 17:00
+nycu,first_stage_results,2027-01-11,2027-01-25,第一梯次初試合格名單公告(依各系所)
+nycu,interview,2027-01-18,2027-02-19,第一梯次複試
+nycu,admission_ticket,2027-01-20,,自行下載列印准考證
+nycu,exam_room_notice,2027-01-26,,試場配置表於筆試前一日公布
+nycu,written_exam,2027-01-27,2027-01-28,筆試
+nycu,first_stage_results,2027-03-05,,第二梯次初試合格名單公告
+nycu,results,2027-03-05,,第一梯次榜單公告
+nycu,interview,2027-03-10,2027-03-23,第二梯次複試
+nycu,score_review,2027-03-11,,第一梯次成績複查截止(3/9起下載成績單)
+nycu,results,2027-03-31,,第二梯次榜單公告
+nycu,score_review,2027-04-09,,第二梯次成績複查截止(4/7起下載成績單)
+nycu,waitlist_deadline,,,遞補至116學年度第1學期開學日止
+nccu,brochure_release,2026-10-26,,網路公告招生簡章
+nccu,registration,2026-11-24 09:00,2026-12-08 15:00,網路報名登錄資料期間
+nccu,payment,2026-11-24 09:00,2026-12-08 12:00,網路報名取得繳費帳號期間
+nccu,document_upload,,2026-12-08 17:00,審查資料截止：網路上傳12/8 17:00；郵寄12/8前(郵戳為憑)
+nccu,admission_ticket,2026-12-28 14:00,,報名資格審核結果公告、自行列印准考證
+nccu,exam_room_notice,2027-01-25,,試場分配表公布(簡章本文)
+nccu,written_exam,2027-02-01,2027-02-02,筆試
+nccu,first_stage_results,2027-02-25 14:00,,公告參加面試名單
+nccu,results,2027-02-25 14:00,,第一梯次公告錄取名單
+nccu,score_review,2027-03-04,,第一梯次成績複查截止日
+nccu,interview,2027-03-06,2027-03-14,面試(詳各系所規定)
+nccu,results,2027-03-24 14:00,,第二梯次公告錄取名單
+nccu,score_review,2027-03-31,,第二梯次成績複查截止日
+nccu,enrollment,,2027-04-13 17:00,正、備取生上網登記報到意願截止
+nccu,other,2027-05-04,,公告錄取生報到及遞補結果
+nccu,enrollment,2027-07-21 10:00,2027-07-21 14:00,已報到正取生及可遞補備取生現場驗證(7/19-7/21先更新新生資料)
+nccu,waitlist_deadline,2027-08-31,,備取生遞補作業截止(遇假日順延；簡章本文)
+ntnu,brochure_release,2026-10-20,,簡章公告
+ntnu,registration,2026-11-10 09:00,2026-11-20 17:00,網路報名
+ntnu,payment,2026-11-10 09:00,2026-11-20 23:59,繳費(簡章載晚上12時止)
+ntnu,document_upload,2026-11-10 09:00,2026-11-21 17:00,上傳資料
+ntnu,admission_ticket,2026-12-24,2027-03-07,准考證網路列印期間
+ntnu,exam_room_notice,2027-01-21,,試場公告
+ntnu,written_exam,2027-01-26,,筆試；術科及口試日期依系所規定
+ntnu,results,2027-02-25,,第一階段放榜系所
+ntnu,results,2027-03-18,,第二階段放榜系所
+ntnu,score_review,2027-03-18,2027-03-21,申請成績複查
+ntnu,enrollment,2027-03-22,2027-03-25,正取生報到
+ntnu,other,2027-04-09,,備取生第一次遞補公告；之後週五公告、隔週一二報到
+ntnu,waitlist_deadline,,,遞補至116學年度第1學期上課開始日前
+ncku,registration,2026-11-30 09:00,2026-12-07 12:00,網路登錄報名資料(含繳費帳號取號)
+ncku,payment,2026-11-30 09:00,2026-12-07 16:00,ATM/信用卡至16:00；台銀臨櫃至15:30
+ncku,document_upload,2026-11-30 09:00,2026-12-07 23:59,審查資料上傳
+ncku,admission_ticket,2026-12-30 09:00,,准考證列印
+ncku,interview,2027-01-06,2027-01-17,未辦理筆試學系所面試(審查通過名單12/30前公告)
+ncku,written_exam,2027-01-27,2027-01-28,筆試；試場於考前二週公告
+ncku,results,2027-03-02,,第一梯次放榜(筆試及未辦筆試系所)；12:00起列印成績單
+ncku,enrollment,2027-03-03 09:00,2027-03-09 23:59,第一梯次報到意願登記及線上報到；3/12實體報到驗證
+ncku,score_review,2027-03-05,,第一梯次申請複查截止(郵戳為憑)
+ncku,interview,2027-03-11,2027-03-22,面試(以系所通知為準)
+ncku,results,2027-04-01,,第二梯次(面試)放榜；12:00起列印成績單
+ncku,enrollment,2027-04-02 09:00,2027-04-08 23:59,第二梯次報到意願登記及線上報到；4/16實體報到驗證
+ncku,score_review,2027-04-07,,第二梯次申請複查截止(郵戳為憑)
+ncku,other,2027-07-21,2027-07-28,線上報到系所證件正本驗證
+ncu,registration,2026-11-17 09:00,2026-11-26 15:30,報名資料登錄及繳費
+ncu,document_upload,,2026-11-26 17:00,報名資格審查資料上傳(限同等學力等)；系所審查資料依分則
+ncu,admission_ticket,2026-12-16 10:00,,開放列印准考證
+ncu,exam_room_notice,2027-01-27,,試場分配表公告(考區於12/16公告)
+ncu,written_exam,2027-01-29,2027-01-30,初試筆試
+ncu,score_review,2027-02-18,2027-02-24,初試成績複查
+ncu,first_stage_results,2027-02-18 16:00,,初試放榜
+ncu,interview,2027-02-19,2027-03-07,複試(由各系所訂定)
+ncu,score_review,2027-03-11,2027-03-17,複試成績複查
+ncu,results,2027-03-11 16:00,,複試放榜
+ncu,enrollment,,2027-06-04,正取生報到(依各系所訂定)
+ncu,waitlist_deadline,,,116學年度第1學期開始上課日止
+nchu,registration,2026-11-24 09:00,2026-12-08 17:00,網路報名
+nchu,payment,2026-11-24 09:00,2026-12-08 23:59,ATM至23:59；第一銀行櫃檯至15:30
+nchu,document_upload,2026-11-24 09:00,2026-12-08 17:00,上傳審查資料(部分系所)
+nchu,admission_ticket,2027-01-15 09:00,,上網列印准考證
+nchu,written_exam,2027-02-02,,筆試；面試日期見系所分則
+nchu,results,2027-03-03,,第一梯次放榜(含參加面試名單)
+nchu,score_review,2027-03-03,2027-03-05,第一梯次成績複查(郵戳為憑)
+nchu,enrollment,2027-03-08 09:00,2027-03-15 17:00,第一梯次正取生網路報到/備取生意願登記
+nchu,other,2027-03-17,,第一梯次公告新生名單及遞補順序名單(第二梯次4/1)
+nchu,results,2027-03-22,,第二梯次放榜
+nchu,score_review,2027-03-22,2027-03-24,第二梯次成績複查(郵戳為憑)
+nchu,enrollment,2027-03-25 09:00,2027-03-31 17:00,第二梯次正取生網路報到/備取生意願登記
+nchu,enrollment,2027-04-21,2027-04-22,新生報到繳驗證件
+nchu,waitlist_deadline,,,116學年度第1學期開始上課日
+ccu,payment,2026-11-26 09:00,2026-12-08 16:30,取號及繳費(取號至16:00)
+ccu,registration,2026-11-26 09:00,2026-12-08 17:00,網路報名
+ccu,document_upload,2026-11-26 09:00,2026-12-09 17:00,上傳系所指定審查資料；境外學歷證明12/9前寄繳
+ccu,admission_ticket,2027-01-19,2027-01-27,筆試准考證下載期間
+ccu,written_exam,2027-01-27,,筆試
+ccu,score_review,,2027-02-01 17:00,有複試系所審查成績複查(無筆試系所)
+ccu,interview,2027-02-11,2027-02-14,無筆試系所口試(擇1日)
+ccu,results,2027-02-24,,第一次榜示(無筆試系所)，預定
+ccu,score_review,,2027-02-26 17:00,無筆試系所審查/口試成績複查
+ccu,results,2027-03-12,,第二次榜示(僅有筆試系所)，預定
+ccu,score_review,,2027-03-16 17:00,筆試成績複查
+ccu,enrollment,2027-03-18 09:00,2027-03-22 17:00,第一、二次榜示系所網路報到意願登記；4/8-4/9現場驗證報到
+ccu,interview,2027-03-25,2027-04-02,有筆試系所口試(擇1日)
+ccu,results,2027-04-16,,第三次榜示(有筆試且有口試系所)，預定
+ccu,score_review,,2027-04-19 17:00,口試成績複查(有筆試系所)
+ccu,enrollment,2027-04-22 09:00,2027-04-23 17:00,第三次榜示系所網路報到意願登記；4/29現場驗證報到
+ccu,waitlist_deadline,,,116學年度第一學期開始上課日
+ntpu,brochure_release,2026-10-29,,簡章公告
+ntpu,registration,2026-11-18 10:00,2026-12-02 13:00,網路報考系統登錄
+ntpu,payment,2026-11-18 10:00,2026-12-02 15:30,繳交報名費
+ntpu,document_upload,2026-11-18 10:00,2026-12-02 23:59,上傳應繳報考資料(需上傳者)
+ntpu,admission_ticket,2027-01-08 10:00,,自行列印准考證明
+ntpu,exam_room_notice,2027-01-19,,筆試試場及座位起訖號碼公告
+ntpu,written_exam,2027-02-13,2027-02-14,筆試；面試由各系所通知
+ntpu,results,2027-03-09 12:00,,第一梯次放榜
+ntpu,score_review,2027-03-09 12:00,2027-03-18 17:00,第一梯次成績複查
+ntpu,results,2027-03-25 12:00,,第二梯次放榜
+ntpu,score_review,2027-03-25 12:00,2027-04-01 17:00,第二梯次成績複查
+ntpu,enrollment,2027-03-25 12:00,2027-04-08 17:00,正取生報到資料填寫、備取生候補意願填寫
+ntpu,enrollment,,2027-04-15,正取生通訊報到截止
+ntpu,other,2027-04-20,,正取生完成報到名單及備取第1次遞補名單公告(共9次，最後8/10)
+ntpu,waitlist_deadline,,,116學年度第1學期開始上課日
+ntust,registration,2026-11-27 09:00,2026-12-10 17:00,網路報名
+ntust,payment,2026-11-27 09:00,2026-12-10 23:59,報名費繳交至晚上12:00；12/10 15:30後僅能網銀/ATM
+ntust,document_upload,,2026-12-11 17:00,推薦信作業及資料上傳截止（不受理紙本）
+ntust,other,2026-12-15,,通知補件（電郵及簡訊）
+ntust,other,,2026-12-17 12:00,補件上傳截止
+ntust,other,2026-12-24,,報名資格審查結果公告
+ntust,admission_ticket,2027-01-18,,開放列印准考證
+ntust,exam_room_notice,2027-01-18,,筆試地點及試場分配公告
+ntust,written_exam,2027-01-25,,筆試
+ntust,score_review,2027-02-15,2027-02-16,有口試系所組筆試及書審複查
+ntust,first_stage_results,2027-02-15 11:00,,有口試系所組寄發初試成績單、公告口試名單及時間表
+ntust,other,2027-02-15 11:00,2027-02-18 23:59,口試費繳交
+ntust,interview,2027-02-19,2027-02-21,有口試系所組口試，日期由各系所自訂
+ntust,score_review,2027-03-02,2027-03-03,無口試系所組筆試/書審複查及口試項目複查
+ntust,other,2027-03-02 11:00,,E-mail總成績通知單
+ntust,results,2027-03-12 11:00,,放榜、寄發結果通知書
+ntust,enrollment,,2027-03-23 15:00,正取生報到意願、備取生遞補意願網路登記截止
+ntust,other,2027-03-25 14:00,,公告完成報到名單
+ust,registration,2026-11-20 09:00,2026-11-23 17:00,網路報名並繳費
+ust,document_upload,,2026-11-23 17:00,資料審查/在職生/同等學力第六條資料上傳截止
+ust,other,2026-12-15,2026-12-16,報名結果查詢
+ust,admission_ticket,2026-12-23,,下載列印准考證
+ust,exam_room_notice,2027-01-25,,筆試試場公告（清大招生策略中心網頁）
+ust,interview,2027-01-25,2027-01-31,電機類：由口試系所擇1日辦理
+ust,interview,2027-01-25,,文化研究類口試
+ust,interview,2027-01-29,,獨立分發類口試
+ust,written_exam,2027-01-31,,筆試定為1/31（週日）；依2026-11-19台聯大公告（原簡章為1/30或1/31擇一）
+ust,other,2027-02-24,2027-02-25,開放網路查成績
+ust,score_review,,2027-02-25,申請成績複查截止
+ust,results,2027-03-23,,榜單公告
+ust,other,2027-03-26 15:00,,下載列印成績單
+ust,other,,2027-03-30,受理考生申訴截止
+tku,brochure_release,2026-11-20,,簡章網路公告
+tku,registration,2027-01-07 10:00,2027-02-18 12:00,網路登錄報名表及上傳照片
+tku,document_upload,2027-01-07 10:00,2027-02-18 16:00,備審資料網路上傳（依系所規定）
+tku,other,,2027-02-18,同等學力資格認定申請表繳交期限（郵戳為憑）
+tku,payment,,2027-02-18 14:00,繳費截止
+tku,admission_ticket,2027-03-04,,應試號碼查詢（至考試當天）
+tku,exam_room_notice,2027-03-04,,試場查詢
+tku,written_exam,2027-03-07,,筆試、面試同日
+tku,interview,2027-03-07,,筆試、面試同日
+tku,results,2027-03-25,,榜單公告、成績單寄發
+tku,score_review,,2027-03-26,成績複查截止
+tku,enrollment,2027-04-12,2027-04-15,正取生線上報到
+fju,brochure_release,2026-11-13,,招生簡章公告
+fju,registration,2026-12-15 10:00,2026-12-28 12:00,網路報名及上傳、繳交系所指定書面資料
+fju,document_upload,2026-12-15 10:00,2026-12-28 12:00,與網路報名同期
+fju,payment,,2026-12-28,報名費繳交截止日
+fju,admission_ticket,2027-02-01,,考生自行上網查詢應考號碼
+fju,written_exam,2027-02-18,,筆試
+fju,interview,2027-02-18,2027-02-21,口試（甲類系所）
+fju,other,2027-03-03,,公告甄試招生回流後實際招生名額
+fju,enrollment,2027-03-10,2027-03-16 12:00,正取生報到（甲類系所）
+fju,results,2027-03-10 10:00,,甲類系所錄取名單
+fju,first_stage_results,2027-03-10 10:00,,乙類系所初試合格名單
+fju,score_review,,2027-03-15,成績複查截止（甲類系所）
+fju,other,2027-03-18,2027-03-23 12:00,備取生報到（甲類系所）；3/18 10:00公告遞補名單
+fju,interview,,2027-03-21,複試（乙類系所），於3/21前辦理
+fju,enrollment,2027-04-13,2027-04-16 12:00,正取生報到（乙類系所）
+fju,results,2027-04-13 10:00,,乙類系所錄取名單
+fju,score_review,,2027-04-15,成績複查截止（乙類系所）
+fju,other,2027-04-19,2027-04-21 12:00,備取生報到（乙類系所）；4/19 10:00公告遞補名單
+fju,waitlist_deadline,,,備取生後續遞補截止：第一學期開始上課日
+cycu,brochure_release,2026-11-19,,簡章公告
+cycu,registration,2026-12-21 09:00,2027-01-14 12:00,線上報名並取得繳費帳號
+cycu,payment,2026-12-21 09:00,2027-01-14 15:30,繳費期間
+cycu,other,,2027-01-05 17:00,同等學力第六條報考資格審查申請截止（線上上傳）
+cycu,document_upload,,2027-01-14 17:00,審查資料及境外學歷文件線上上傳截止
+cycu,admission_ticket,2027-01-15 09:00,,列印應考資訊（見Q2；表內寫繳費成功30分鐘後可列印）
+cycu,other,2027-01-20 17:00,,公告面試注意事項（含報到及面試時間）
+cycu,written_exam,2027-01-26,,筆試（僅部分系所組）
+cycu,interview,,2027-03-06,各學系(所)組於3/6（含）以前辦理面試
+cycu,results,2027-03-12 12:00,,開放查詢榜單、列印成績單
+cycu,score_review,2027-03-12 12:00,2027-03-13 12:00,申請成績複查
+cycu,other,2027-03-12 12:00,2027-03-24 17:00,正、備取生網路登錄就讀意願
+cycu,enrollment,2027-03-12 12:00,2027-03-30 23:59,第一梯次線上報到（正取及可報到備取生）
+cycu,other,2027-03-25 12:00,,開放查詢備取錄取生可報到名單
+cycu,waitlist_deadline,,,備取生遞補至116年9月開始上課日
+ndhu,brochure_release,2026-11-10,,簡章公告
+ndhu,other,2026-11-24,2026-12-01,同等學力第6、7條資格審查申請（郵寄，郵戳為憑）
+ndhu,other,2026-11-24 09:00,2026-12-01 16:00,低收、中低收入戶報名費減免申請
+ndhu,payment,2026-12-16 09:00,2027-01-06 15:00,索取繳費帳號
+ndhu,registration,2026-12-16 09:00,2027-01-06 16:00,網路報名（含上傳審查資料）
+ndhu,admission_ticket,2027-02-02,,應考證下載、完成報名手續通知書下載
+ndhu,exam_room_notice,2027-02-02,,筆試試場資訊公告
+ndhu,other,2027-02-02 13:00,,一階段系所口試、術科資訊公告於系所網頁
+ndhu,written_exam,2027-02-20,,筆試
+ndhu,interview,2027-02-20,,一階段系所口試
+ndhu,other,2027-02-20,,音樂學系術科考試
+ndhu,first_stage_results,,2027-03-02 17:00,二階段系所網路公告初試結果（17:00前）
+ndhu,results,,2027-03-02 17:00,一階段系所放榜（17:00前）
+ndhu,interview,2027-03-06,,二階段系所複試（口試），以複試通知單為準
+ndhu,results,,2027-03-15 17:00,二階段系所放榜（17:00前）
+ndhu,enrollment,,2027-03-31,正取生驗證、報到
+ndhu,other,2027-04-14,,備取生第一次遞補公告（系所網頁）
+ndhu,waitlist_deadline,,,116學年度第1學期開學日下午5時
+ncnu,brochure_release,2026-11-16,,簡章公告
+ncnu,other,2026-12-10,2027-01-11,報名費優待申請（郵戳為憑）
+ncnu,registration,2026-12-10 09:00,2027-01-13 15:00,網路報名並取得銀行繳款帳號
+ncnu,payment,2026-12-10 09:00,2027-01-13 15:30,繳交報名費
+ncnu,document_upload,,2027-01-13 17:00,上傳審查資料期限（部分系所）
+ncnu,admission_ticket,2027-02-11 10:00,,下載准考證
+ncnu,exam_room_notice,2027-02-11 10:00,,公布試場分配表
+ncnu,interview,2027-02-12,2027-02-13,口試（各系所指定日期）
+ncnu,written_exam,2027-02-13,,筆試（臺北考區臺大、臺中考區暨大臺中校區）
+ncnu,results,2027-02-22,,第1梯次放榜：純書審、書審及口試系所
+ncnu,enrollment,2027-02-22,2027-03-02 17:00,第一梯次正取生線上報到
+ncnu,score_review,,2027-02-25,第1梯次成績複查截止（郵戳為憑）
+ncnu,results,2027-02-26,,第2梯次放榜：筆試系所
+ncnu,enrollment,2027-02-26,2027-03-04 17:00,第二梯次正取生線上報到
+ncnu,score_review,,2027-03-03,第2梯次成績複查截止（郵戳為憑）
+ncnu,interview,2027-03-05,,輔諮碩士班口試
+ncnu,results,2027-03-12,,第3梯次放榜：輔諮碩士班
+ncnu,enrollment,2027-03-12,2027-03-18 17:00,第三梯次正取生線上報到
+ncnu,score_review,,2027-03-16,第3梯次成績複查截止（郵戳為憑）
+ncyu,brochure_release,2026-11-11,,簡章公告
+ncyu,registration,2026-12-03 09:00,2026-12-23 17:00,網路報名
+ncyu,other,,2026-12-23,特種資格/境外學歷/身心障礙應考服務資料傳寄截止
+ncyu,payment,,2026-12-24 15:30,繳費截止（跨行匯款限12/23前）
+ncyu,document_upload,,2026-12-28 17:00,備審資料上傳截止
+ncyu,admission_ticket,2027-02-01,,准考證開放下載
+ncyu,exam_room_notice,2027-02-19 15:00,,試場於筆試前一日下午3時後開放查看
+ncyu,written_exam,2027-02-20,,筆試（蘭潭校區）
+ncyu,other,2027-02-20,,音樂學系術科測驗
+ncyu,results,2027-03-12 10:00,,榜單公告（含諮商心理組及師資公費生初試）
+ncyu,enrollment,2027-03-13,2027-03-31 17:00,正取生報到（榜單公告次日起）
+ncyu,score_review,,2027-03-17,成績複查截止（郵戳為憑）
+ncyu,interview,2027-03-20,,複試面試（諮商心理組及師資公費生）
+ncyu,results,2027-04-07 10:00,,諮商心理組及師資公費生複試榜單
+ncyu,other,2027-04-07 14:00,,正取生報到後缺額表公告
+ncyu,score_review,,2027-04-14,諮商心理組及師資公費生複試複查截止
+ncyu,enrollment,,2027-04-23,諮商心理組及師資公費生正取生報到截止
+ncyu,other,2027-04-28 14:00,,諮商心理組及師資公費生報到後缺額表公告
+ncyu,waitlist_deadline,,,備取生遞補最後截止：116學年度第1學期正式上課日
+ncue,brochure_release,2026-11-20,,簡章公告
+ncue,payment,2026-12-11,2026-12-28 23:59,繳費期限至晚上12時；繳費帳號取得至12/28 17:00
+ncue,registration,2026-12-11 09:00,2026-12-29 17:00,網路報名
+ncue,document_upload,,2026-12-29 17:00,審查資料上傳/郵寄截止（郵戳為憑）；公費生、同等學力資料同日截止
+ncue,admission_ticket,2027-01-20 09:00,2027-03-26 23:59,准考證下載
+ncue,other,2027-03-02 17:00,,第一階段系所公告面試時段及地點
+ncue,interview,2027-03-05,2027-03-08,第一階段系所面試，系所擇日
+ncue,written_exam,2027-03-06,,筆試
+ncue,score_review,2027-03-19,2027-03-23,第二階段系所初試成績複查（郵戳為憑）
+ncue,first_stage_results,2027-03-19 17:00,,第二階段系所（輔諮系、婚家班）公告進入面試名單
+ncue,interview,2027-03-26,,第二階段系所面試；3/23 17:00前公告時段
+ncue,score_review,2027-03-26,2027-03-30,第一階段（其他）系所成績複查
+ncue,results,2027-03-26 17:00,,第一階段系所放榜及成績單下載
+ncue,score_review,2027-04-12,2027-04-15,第二階段系所複試成績複查
+ncue,results,2027-04-12 17:00,,第二階段系所放榜
+ncue,enrollment,,2027-04-19 17:00,網路報到截止（正取登錄就讀意願、備取登錄遞補意願）
+ncue,enrollment,2027-04-28,2027-05-05,現場或通訊報到及驗證，系所擇日
+ncue,waitlist_deadline,,,備取生遞補作業4/20起至當學期開始上課日止
+nknu,document_upload,2026-12-07,2026-12-31,報名資料填寫/修改/上傳截止
+nknu,registration,2026-12-07 09:00,2026-12-30 17:00,網路報名取得繳費帳號
+nknu,payment,,2026-12-30 23:59,報名費繳費期限
+nknu,admission_ticket,2027-02-03 09:00,,自行登入列印應考證
+nknu,interview,2027-02-12,2027-02-16,第一階段放榜系所口(面)試，各系所自訂
+nknu,written_exam,2027-02-15,,
+nknu,results,2027-03-12,,第一階段放榜系所（預定）
+nknu,first_stage_results,2027-03-12,,第二階段放榜系所公告進入複試名單
+nknu,score_review,,2027-03-19,第一階段放榜系所
+nknu,interview,2027-03-19,,第二階段放榜系所複試，各系所自訂
+nknu,enrollment,,2027-03-26,第一階段放榜系所正取生報到截止
+nknu,results,2027-04-09,,第二階段放榜系所（預定）
+nknu,score_review,,2027-04-16,第二階段放榜系所
+nknu,enrollment,,2027-04-23,第二階段放榜系所正取生報到截止
+nknu,brochure_release,,,簡章即日起免費下載（未載明日期）
+ntue,brochure_release,2026-11-18,,
+ntue,registration,2026-12-08 09:00,2026-12-21 17:00,含繳費及審查資料上傳；超商繳費須於12/16前
+ntue,first_stage_results,2027-01-13,,藝術與造形設計學系初試(資料審查)通過名單
+ntue,admission_ticket,2027-01-21,,應考資訊(准考證號、考場)查詢
+ntue,other,2027-01-27,,音樂學系演奏(唱)組術科考試
+ntue,exam_room_notice,2027-01-28,,試場於考試前3日公告（依1/31推算）
+ntue,written_exam,2027-01-31,,
+ntue,interview,2027-01-31,,面試（依各系所規定）
+ntue,first_stage_results,2027-02-25,,心理與諮商學系通過初試名單
+ntue,results,,2027-03-05,第一梯次放榜（心諮系以外），3/5前
+ntue,enrollment,2027-03-05,2027-03-11 17:30,第一梯次正取生網路報到及備取遞補意願登記
+ntue,interview,2027-03-06,,面試（依各系所規定，含心理與諮商學系複試）
+ntue,score_review,,2027-03-09,第一梯次
+ntue,results,2027-03-17,,第二梯次放榜（心理與諮商學系）
+ntue,enrollment,2027-03-17,2027-03-24 17:30,第二梯次正取生網路報到及備取遞補意願登記
+ntue,score_review,,2027-03-22,第二梯次
+ntue,waitlist_deadline,,,116年9月本校開學日止
+utaipei,brochure_release,2026-11-17,,
+utaipei,document_upload,2026-12-08,2026-12-29,郵寄書面資料（郵戳為憑，國際郵件須1/4前寄達）
+utaipei,registration,2026-12-08 09:00,2026-12-29 15:30,填寫報名資料；繳費期限相同
+utaipei,other,2027-01-15 10:00,,查詢報考資格審核結果
+utaipei,admission_ticket,2027-02-15,2027-03-20,列印准考證
+utaipei,exam_room_notice,2027-03-03,,筆試試場分配表
+utaipei,written_exam,2027-03-06,,上午
+utaipei,interview,2027-03-06,2027-03-07,一階段考試系所面試及術科
+utaipei,first_stage_results,2027-03-12 10:00,,二階段系所初試結果
+utaipei,score_review,2027-03-12 10:00,2027-03-15 12:00,二階段系所初試成績複查
+utaipei,other,2027-03-12 10:00,2027-03-16 15:30,二階段系所面(複)試繳費
+utaipei,interview,2027-03-20,,二階段系所面(複)試
+utaipei,results,2027-03-22,,一階段系所錄取名單（心諮系教育心理組3/29）
+utaipei,score_review,2027-03-22,2027-03-24 12:00,一階段放榜成績複查
+utaipei,results,2027-03-29,,二階段系所錄取名單
+utaipei,score_review,2027-03-29,2027-03-31 12:00,二階段放榜成績複查
+utaipei,enrollment,2027-03-29,2027-04-07 16:00,正取生第一階段網路報到／備取生提交遞補意願（自公告第二階段錄取名單起）
+utaipei,other,2027-07-08 09:30,2027-07-08 11:30,第二階段驗證報到
+utaipei,waitlist_deadline,,,備取生遞補報到自4/12起至116學年度第1學期開學日止
+ntcu,brochure_release,2026-12-01,,
+ntcu,registration,2026-12-22 10:00,2027-01-13 23:59,含繳費（原文為24時）
+ntcu,document_upload,2026-12-22 10:00,2027-01-13 23:59,書面/計畫/作品審查資料寄件（郵戳為憑或親送）
+ntcu,admission_ticket,2027-02-12,,
+ntcu,interview,2027-02-19,2027-02-20,
+ntcu,exam_room_notice,,2027-02-19 17:00,筆試考試地點公告
+ntcu,written_exam,2027-02-20,,上午
+ntcu,first_stage_results,2027-03-10 15:00,,諮商與應用心理學系公告進入複試名單及初試成績單
+ntcu,score_review,2027-03-10 15:00,2027-03-12 23:59,諮心系初試成績複查
+ntcu,other,2027-03-11 14:00,2027-03-18 23:59,諮心系複試網路報名（繳複試報名費）
+ntcu,results,2027-03-12 15:00,,諮商與應用心理學系以外系所放榜
+ntcu,score_review,2027-03-12 15:00,2027-03-18 23:59,諮心系以外系所
+ntcu,interview,2027-03-27,,諮心系複試(面試)
+ntcu,results,2027-04-14 15:00,,諮心系放榜
+ntcu,score_review,2027-04-14 15:00,2027-04-18 23:59,諮心系複試成績複查
+ntcu,other,2027-04-16 10:00,2027-04-23 23:59,正取生新生資料確認
+ntcu,enrollment,2027-05-08 09:00,2027-05-08 12:00,正取生報到
+ntcu,waitlist_deadline,,,本校116學年度第1學期開學日
+nutn,brochure_release,2026-11-11,,
+nutn,registration,2026-12-01,2026-12-31 23:59,含報名條件及審查資料上傳；繳費期限同期間
+nutn,admission_ticket,2027-02-16,,考場公告及列印准考證
+nutn,interview,2027-02-19,2027-02-20,一階段學系面試（依各學系）
+nutn,written_exam,2027-02-21,,諮商與輔導學系初試筆試（2/20 14:30-16:00可查看試場）
+nutn,results,2027-03-03,,一階段學系公告錄取名單
+nutn,enrollment,2027-03-03,2027-03-08 23:59,一階段學系正取生報到意願登記
+nutn,first_stage_results,2027-03-03,,二階段學系公告初試通過名單
+nutn,score_review,,2027-03-05,一階段學系
+nutn,score_review,,2027-03-05,二階段學系初試成績複查
+nutn,other,,2027-03-07,複試繳費期限（僅特教系公費生、諮輔系）
+nutn,exam_room_notice,2027-03-10,,複試考場公告
+nutn,interview,2027-03-12,,特殊教育學系公費生複試
+nutn,interview,2027-03-13,,教育學系三班、諮商與輔導學系複試
+nutn,results,2027-03-24,,二階段學系公告錄取名單
+nutn,enrollment,2027-03-24,2027-03-29,二階段學系正取生報到意願登記
+nutn,score_review,,2027-03-26,二階段學系複試成績複查
+nptu,brochure_release,2026-11-06,,
+nptu,registration,2026-11-30 09:00,2026-12-24 17:30,含繳費及資料上傳
+nptu,admission_ticket,2027-01-11 09:00,2027-02-01 17:00,准考證明書查閱或列印
+nptu,exam_room_notice,2027-01-31,,筆試試場平面圖於考試前一日公告（推算）
+nptu,written_exam,2027-02-01,,有筆試系所
+nptu,interview,2027-02-01,,各系所面試（另行公告時程）
+nptu,other,2027-02-22,,寄發成績單
+nptu,score_review,2027-02-22 17:00,2027-02-23 17:00,
+nptu,results,2027-02-26,,公告榜單及寄發錄取通知
+nptu,enrollment,2027-03-15,2027-03-17,正、備取生報到（備取生登錄遞補意願）
+nptu,waitlist_deadline,,,當學年度當學期行事曆所定開學暨正式上課日
+nhu,registration,2027-02-03 10:00,2027-03-12 23:59,含繳費及備審資料上傳（原文24:00）
+nhu,other,2027-03-24,,各系所網頁公告口試時間
+nhu,exam_room_notice,2027-03-24,,生死學系筆試考試地點公告
+nhu,interview,2027-03-26,2027-03-28,口試週，依系所公告
+nhu,written_exam,2027-03-27 10:30,,僅生死學系生死教育與諮商組
+nhu,results,2027-04-14,,放榜及網路下載成績單
+nhu,score_review,,2027-04-20,郵戳為憑
+nhu,enrollment,2027-04-27,,新生驗證、報到
+nhu,waitlist_deadline,,2027-09-02,
+ntunhs,registration,2026-12-01 09:00,2027-01-11 23:59,繳費期間相同
+ntunhs,document_upload,,2027-01-11,報名資料及無筆試考生審查資料限時掛號郵寄（郵戳為憑）
+ntunhs,admission_ticket,2027-01-21 10:00,,報考資格審查公告／准考證號查詢
+ntunhs,exam_room_notice,2027-01-21 10:00,,筆試考場公告
+ntunhs,written_exam,2027-01-30,,僅語聽系語言治療組、生諮系諮商心理組
+ntunhs,first_stage_results,2027-02-18 10:00,,初試筆試/書面審查成績查詢及寄發
+ntunhs,score_review,2027-02-18 10:00,2027-02-22 12:00,
+ntunhs,other,2027-02-24 10:00,,面試通知
+ntunhs,document_upload,2027-02-24 10:00,2027-03-02 12:00,面試簡報上傳；有筆試考生審查資料繳交
+ntunhs,interview,2027-03-06,,
+ntunhs,results,2027-03-11 10:00,,放榜、寄發報到通知書及總成績單
+ntunhs,enrollment,,2027-03-17,通訊或現場報到及驗證（郵戳為憑）
+ntunhs,waitlist_deadline,,2027-08-31,
+tcu,brochure_release,2026-10-27,,
+tcu,document_upload,2026-12-14,2027-01-08,郵寄繳件（郵戳為憑）；中央校區現場收件至1/8 17:30
+tcu,registration,2026-12-14 09:00,2027-01-08 15:00,填寫報名表、申請轉帳帳號（列印報名表至17:00）
+tcu,payment,2026-12-14 09:00,2027-01-08 15:30,
+tcu,other,,2027-01-15,申請退費截止
+tcu,admission_ticket,2027-02-15 09:00,,
+tcu,interview,2027-03-05,2027-03-06,口試（部分學系免口試）
+tcu,written_exam,2027-03-05,,人發系諮商心理學組
+tcu,written_exam,2027-03-06,,人發系臨床心理學組
+tcu,other,2027-03-15,,寄發成績單及開放網路查詢
+tcu,score_review,,2027-03-18,郵戳為憑
+tcu,results,2027-03-29,,
+tcu,enrollment,,2027-04-09,正取生報到截止（郵戳為憑）
+tcu,waitlist_deadline,,,至116學年度第一學期註冊開學日止
+ntu,brochure_release,,2026-11-10,簡章公告（11/10前）
+ntu,registration,2026-12-01 09:00,2026-12-08 23:59,繳費及網路報名（原文晚上12時止）
+ntu,document_upload,,2026-12-09 17:00,具審查系所上傳應繳資料
+ntu,admission_ticket,2027-01-13,,開放列印准考證
+ntu,written_exam,2027-01-30,2027-01-31,筆試，臺北或臺南考區
+ntu,first_stage_results,2027-03-05,,具筆試系所口試名單統一公布
+ntu,results,2027-03-10 12:00,,第1梯次放榜（12時前）
+ntu,score_review,,2027-03-12,第1梯次及未符口試資格者成績複查（郵戳為憑）
+ntu,results,2027-03-22 12:00,,第2梯次放榜（12時前）
+ntu,score_review,,2027-03-24,第2梯次成績複查（郵戳為憑）
+ntu,enrollment,2027-03-30 10:00,2027-04-01 23:59,正、備取生網路報到
+cgu,registration,2027-01-04 09:00,2027-02-12 17:00,輸入報名資料及送出
+cgu,payment,2027-01-04 09:00,2027-02-12 15:30,繳交報名費（繳費帳號申請至15:00）
+cgu,document_upload,2027-01-04 09:00,2027-02-14 17:00,上傳審查文件
+cgu,admission_ticket,2027-02-24 10:00,,開放准考證列印（2/22起查詢准考證號）
+cgu,exam_room_notice,2027-02-26 10:00,,試場分配表公告
+cgu,written_exam,2027-03-06,,筆試
+cgu,other,2027-03-11,,行為科學碩士班臨床心理組公告面試時間表
+cgu,interview,2027-03-11,2027-03-15,面試（依系所）
+cgu,results,2027-03-25 09:00,,放榜
+cgu,enrollment,,2027-04-12 12:00,正取生現場報到截止
+cgu,waitlist_deadline,,,116學年度新生註冊前一日17:00
+mcu,brochure_release,2026-11-27,,招生簡章公告
+mcu,registration,2027-01-06 09:00,2027-02-23 17:00,網路報名、列印繳費單
+mcu,document_upload,2027-01-06,2027-02-23,上傳系所指定資料；推薦函郵寄（郵戳為憑）
+mcu,admission_ticket,2027-03-08,,二階段考試學系列印初試准考證（全部系所3/19 17:00起）
+mcu,written_exam,2027-03-10,,初試筆試（僅諮商臨床與工商心理學系）
+mcu,first_stage_results,2027-03-19 17:00,,二階段考試學系初試通過名單
+mcu,interview,2027-03-23,,全部系所考試（含二階段學系複試）
+mcu,results,2027-04-09 17:00,,錄取榜單公告
+mcu,enrollment,2027-04-12 09:00,2027-04-16 17:00,正、備取生網路登記就讀意願
+mcu,other,2027-06-01,,錄取生依規定完成報到（5/27公告線上報到資訊）
+fgu,brochure_release,2026-11-16,,公告招生簡章
+fgu,registration,2026-12-16 09:00,2027-02-23 16:00,網路報名；繳費及審查資料同日截止
+fgu,exam_room_notice,2027-03-03 10:00,,心理學系初試試場及考試時間；同日公告甄試回流後名額
+fgu,written_exam,2027-03-05,,心理學系初試（筆試）
+fgu,exam_room_notice,2027-03-10 10:00,,其他系所試場資訊
+fgu,first_stage_results,2027-03-17 10:00,,心理學系複試名單及口試時間表
+fgu,interview,2027-03-19,,心理學系複試（臨床、諮商組）
+fgu,interview,2027-03-20,,各研究所口試（不含心理學系）
+fgu,results,2027-03-25 10:00,,放榜及寄發成績單
+fgu,score_review,,2027-03-30,成績複查截止
+fgu,enrollment,2027-04-12,,正取生報到

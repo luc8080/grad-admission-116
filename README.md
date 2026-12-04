@@ -1,0 +1,61 @@
+# grad-admission-116
+
+**116 學年度（2027 年入學）心理、諮商、臨床心理相關碩士班考試入學**的日程整理與查詢網站（非官方）。
+
+- 網站：查各系所的報名、筆試、口試、放榜日期；把想考的系所加入清單，檢查跨校筆試撞期；分享清單、訂閱行事曆。
+- 資料：31 所學校的全校日程，以及 62 個心理相關系所組的日期、名額、各科筆試時段。全部整理自各校官方招生簡章，並經程式比對原文與 Codex 交叉核對。
+
+> 本專案非官方網站。日期、名額、考科請以各校最新公告為準。發現錯誤請[回報](../../issues/new?template=correction.yml)，並附上官方來源。
+
+## 結構
+
+```
+data/      結構化資料（網站與 Excel 都從這裡產生）
+           schools.csv：學校代碼 ↔ 中英文校名
+           schedule.csv：各校完整日程（長格式 code,event,start,end,note；只有截止日的項目 start 留空）
+           key_dates.csv：各校報名／筆試／筆試放榜／口試／口試放榜摘要
+           psych_programs.csv：心理相關碩士班 62 組的名額、筆試、初試放榜、口試、放榜
+           exam_timetable.csv：上述系所各科筆試時段
+           sources.md：補抓簡章的官方來源網址
+           *_audit_*.md、corrections_check_*.md：核對紀錄（Codex 逐欄核對、各校更正公告檢查）
+site/      網站（Astro + Preact，部署到 Cloudflare Pages）
+scripts/   資料處理腳本（extract_text.sh、build_excel.py、build_ics.py）
+calendar/  預先產生的行事曆 .ics（全部、諮商、臨床）
+grad-admission-116.xlsx  彙整 Excel
+```
+
+各校簡章 PDF 與抽出的全文屬各校文件，不收錄在 repo。請到各校招生網站下載，補抓的來源列在 `data/sources.md`。
+
+## 網站
+
+```bash
+cd site
+npm install
+npm run dev        # http://localhost:4321
+npm test           # 單元測試：資料驗證、撞期判斷、行事曆產生、訂閱 API
+npm run e2e        # 端對端測試（桌機與手機）
+npm run build      # 產生 dist/
+```
+
+- 建置時讀 `../data/*.csv`，用 zod 檢查欄位格式，格式錯誤會直接讓建置失敗。
+- 頁面：首頁 `/`、系所列表 `/list`、我的清單 `/plan`，以及系所頁 `/p/<代碼>` 和學校頁 `/s/<學校>`。系所頁含 schema.org 結構化資料。
+- 「我的清單」只存在瀏覽器的 localStorage，不需註冊、不蒐集個資。
+  - 分享網址：`/plan?l=<代碼>-<代碼>`
+  - 訂閱行事曆：`/ics?l=<代碼>-<代碼>`，由 `site/functions/ics.ts` 產生（Cloudflare Pages Function）。
+- 系所代碼是「學校代碼＋系所名稱雜湊」，資料增減時，舊的分享網址不會失效。
+- 支援 PWA：可以安裝到手機桌面，離線也能看。
+
+部署：`SITE_URL=https://<網域> npm run deploy`（需先執行 `npx wrangler login`）。
+
+## 資料說明
+
+- 年份：簡章用民國年，115 = 2026，116 = 2027。
+- 名額是一般生考試入學名額。簡章名額含甄試名額的，已扣除甄試名額（見各列 note）。
+- 成大、市北的簡章含在職專班；中教大含博士班；台聯大是系統聯招。
+- 東華：原本的簡章只是節錄，已改用官網全文。
+- 台大、長庚、銘傳、佛光：簡章由官網補抓（見 `data/sources.md`）。
+- 尚未公告 116 簡章：高醫、東吳、中山醫、文化、亞洲、玄奘。
+
+## 授權
+
+程式碼採 MIT 授權。資料是從各校公開簡章整理出的事實資訊，引用時請註明出處，並提醒讀者以學校公告為準。

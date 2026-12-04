@@ -1,0 +1,30 @@
+{
+  "name": "grad-admission-116-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler pages dev dist",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "check": "astro check",
+    "deploy": "astro build && wrangler pages deploy dist --project-name grad-admission-116"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.6",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "astro": "^7.4.14",
+    "preact": "^11.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@playwright/test": "^1.65.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import AddButton from '../../components/AddButton.tsx';
+import { loadData } from '../../lib/load';
+import { sampleKeysOf } from '../../lib/sample';
+import { type Program, fspan, md, registrationOf, sessionsOf, span, tm, wk } from '../../lib/model';
+
+export function getStaticPaths() {
+  return loadData().P.map(p => ({ params: { k: p.k }, props: { p } }));
+}
+const { p } = Astro.props as { p: Program };
+const data = loadData();
+const reg = registrationOf(data)[p.c];
+const docs = data.D.filter(d => d.c === p.c && d.ev === 'document_upload');
+const pay = data.D.filter(d => d.c === p.c && d.ev === 'payment');
+const sess = sessionsOf(data)[p.id] || [];
+const siblings = data.P.filter(x => x.c === p.c && x.id !== p.id);
+const val = (v: string) => (span(v) ? fspan(v) : v || '未載明');
+const wday = (v: string) => { const s = span(v); return s && +s[0] === +s[1] ? wk(s[0]) : ''; };
+const steps = [
+  reg && { when: fspan(`${reg.st} ${reg.en}`), what: '網路報名', more: [tm(reg.en) && `截止 ${tm(reg.en)}`, reg.n].filter(Boolean).join('・') },
+  ...pay.map(d => ({ when: fspan(`${d.st} ${d.en}`), what: '繳費', more: [tm(d.en) && `截止 ${tm(d.en)}`, d.n].filter(Boolean).join('・') })),
+  ...docs.map(d => ({ when: fspan(`${d.st} ${d.en}`), what: '資料上傳／寄件', more: d.n })),
+  { when: val(p.we) + wday(p.we), what: '筆試', more: '' , sessions: true },
+  { when: val(p.wr) + wday(p.wr), what: '初試放榜／口試名單', more: '' },
+  { when: val(p.iv) + wday(p.iv), what: '口試', more: '' },
+  { when: val(p.fr) + wday(p.fr), what: '放榜', more: '' },
+].filter(Boolean) as { when: string; what: string; more: string; sessions?: boolean }[];
+const title = `${p.s} ${p.p}`;
+const desc = `${p.sf} ${p.p} 116 學年度碩士班考試入學：名額 ${p.q}，筆試 ${val(p.we)}，口試 ${val(p.iv)}，放榜 ${val(p.fr)}。${reg ? `報名 ${fspan(`${reg.st} ${reg.en}`)}。` : ''}`;
+const ev = (name: string, v: string) => { const s = span(v); return s ? {
+  '@type': 'EducationEvent', name: `${p.sf} ${p.p} ${name}`, startDate: v.match(/\d{4}-\d\d-\d\d/g)![0], endDate: v.match(/\d{4}-\d\d-\d\d/g)!.pop(),
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Place', name: p.sf, address: { '@type': 'PostalAddress', addressLocality: p.city, addressCountry: 'TW' } },
+  organizer: { '@type': 'CollegeOrUniversity', name: p.sf },
+} : null; };
+const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆試', p.we), ev('碩士班口試', p.iv)].filter(Boolean) };
+---
+<Base title={title} description={desc} active="list" jsonld={jsonld}>
+  <main class="wrap" id="main">
+    <p class="crumb"><a href="/list">系所列表</a> ／ <a href={`/s/${p.c}`}>{p.sf}</a></p>
+    <h1>{p.p}</h1>
+    <p class="meta">{p.sf}・{p.city}<span class="tag">{p.f}</span></p>
+    <div class="dgrid">
+      <div>
+        <div class="kv">
+          <div><small>名額（一般生）</small><b class="n">{p.q}</b></div>
+          <div><small>筆試</small><b class="n">{val(p.we)}</b></div>
+          <div><small>口試</small><b class="n">{val(p.iv)}</b></div>
+          <div><small>放榜</small><b class="n">{val(p.fr)}</b></div>
+        </div>
+        <h2 style="margin-top:28px">完整時程</h2>
+        <ul class="tl">
+          {steps.map(s => (
+            <li><span class="n">{s.when}</span><div><b>{s.what}</b>
+              {s.more && <div class="meta">{s.more}</div>}
+              {s.sessions && sess.map(t => <div class="meta">{t.a ? <><span class="n">{md(new Date(t.d + 'T00:00:00'))} {t.a}–{t.b}</span> {t.sj}</> : '各科時段尚未公告'}</div>)}
+            </div></li>
+          ))}
+        </ul>
+        <h2 style="margin-top:28px">考試方式與備註</h2>
+        <p class="note">{p.n}</p>
+      </div>
+      <aside>
+        <div class="tile">
+          <h2>加入清單</h2>
+          <p class="meta" style="margin-top:0">加入後可以在「我的清單」檢查和其他學校是否撞期，並訂閱行事曆。</p>
+          <AddButton client:load k={p.k} sampleKeys={sampleKeysOf(data)} variant="primary" />
+          <div class="tools"><a class="btn" href="/plan">看我的清單</a></div>
+        </div>
+        {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關組別</h2>
+          <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><div class="meta">筆試 {val(x.we)}・放榜 {val(x.fr)}</div></li>)}</ul></div>}
+        <p class="src" style="margin-top:16px">來源：{p.sf} 116 學年度碩士班考試入學招生簡章。核對：程式比對原文＋Codex 交叉核對（{data.verified}）。實際日期以學校最新公告為準。
+          <a href={`https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml&title=${encodeURIComponent(`[更正] ${p.s} ${p.p}`)}`}>回報錯誤</a></p>
+      </aside>
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,112 @@
+import { useMemo, useState } from 'preact/hooks';
+import { useSelection, useToday } from '../lib/hooks';
+import {
+  type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, fd, md, seasonDays, seasonPos,
+  sessionsOf, span, tm, upcomingDeadlines, wk, ymd,
+} from '../lib/model';
+
+type EvType = 'rg' | 'we' | 'iv' | 'rs';
+const COL: Record<EvType, string> = { rg: '#ffb4a3', we: '#ffffff', iv: '#7fd3c8', rs: 'rgba(255,255,255,.38)' };
+const TYN: Record<EvType, string> = { we: '筆試', iv: '口試', rs: '放榜', rg: '報名截止' };
+
+function seasonEvents(data: Data) {
+  const by: Record<string, { type: EvType; label: string; s: string }[]> = {};
+  const push = (d: Date, e: { type: EvType; label: string; s: string }) => (by[ymd(d)] ||= []).push(e);
+  for (const p of data.P) {
+    const add = (v: string, type: EvType, label: string, maxLen: number) => {
+      const s = span(v);
+      if (!s || daysBetween(s[0], s[1]) > maxLen) return;
+      for (let d = new Date(s[0]); d <= s[1]; d.setDate(d.getDate() + 1)) push(d, { type, label, s: p.s });
+    };
+    add(p.we, 'we', '筆試', 3); add(p.iv, 'iv', '口試', 3); add(p.wr, 'rs', '初試放榜', 0); add(p.fr, 'rs', '放榜', 0);
+  }
+  for (const d of data.D) if (d.ev === 'registration') { const e = span(d.en)?.[0]; if (e) push(e, { type: 'rg', label: '報名截止', s: d.s }); }
+  return by;
+}
+
+export default function Home({ data, buildDate, sampleKeys }: { data: Data; buildDate: string; sampleKeys: string[] }) {
+  const today = useToday(buildDate);
+  const sel = useSelection(sampleKeys);
+  const by = useMemo(() => seasonEvents(data), [data]);
+  const sess = useMemo(() => sessionsOf(data), [data]);
+  const days = useMemo(() => { const out: Date[] = []; for (let d = new Date(SEASON_START); d <= SEASON_END; d.setDate(d.getDate() + 1)) out.push(new Date(d)); return out; }, []);
+  const max = Math.max(...days.map(d => (by[ymd(d)] || []).length), 1);
+  const [picked, setPicked] = useState<string | null>(null);
+  const pick = picked || ymd(days.find(d => d >= today && by[ymd(d)]) || today);
+
+  const mine = data.P.filter(p => sel.keys.includes(p.k));
+  const cl = clashes(mine, sess);
+  const myDl = mine.length ? upcomingDeadlines(data, today, new Set(mine.map(p => p.c))) : [];
+  const nx = myDl[0] || upcomingDeadlines(data, today)[0];
+  const dl = upcomingDeadlines(data, today).slice(0, 9);
+  const nextExam = mine.map(p => ({ p, s: span(p.we) })).filter(x => x.s && daysBetween(today, x.s[0]) >= 0).sort((a, b) => +a.s![0] - +b.s![0])[0];
+  const pickedDate = new Date(pick + 'T00:00:00');
+  const grp: Record<string, { s: string; label: string; n: number }> = {};
+  for (const e of by[pick] || []) (grp[e.type + e.s] ||= { s: e.s, label: e.label, n: 0 }).n++;
+  const badge = (n: number) => n === 0 ? <span class="badge b-red">今天</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : <span class="badge b-mut">{n} 天後</span>;
+  const N = seasonDays();
+
+  return (<>
+    <section class="hero"><div class="wrap">
+      <div class="hgrid">
+        <div>{nx ? <>
+          <p class="eyebrow">{myDl[0] ? '你的清單裡最近的截止' : '全部系所最近的截止'}</p>
+          <div class="count"><span class="n">{daysBetween(today, nx.e)}</span><span>天</span></div>
+          <p class="what">{nx.s} {EVN[nx.ev]}<small><span class="n" style="font-size:18px">{md(nx.e)}</span>{wk(nx.e)} {tm(nx.en)}・{nx.n}</small></p>
+        </> : <p class="what">目前沒有即將截止的項目</p>}</div>
+        <div class="hside">
+          <div class="stats">
+            <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
+            <a class="stat" href="/list"><b class="n">{data.schools.length}</b><span>所學校</span></a>
+            <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
+          </div>
+          <div class="dayinfo" aria-live="polite">
+            <div><span class="n">{md(pickedDate)}</span>{wk(pickedDate)}
+              <div style="font-size:13px;opacity:.8">{daysBetween(today, pickedDate) === 0 ? '今天' : daysBetween(today, pickedDate) > 0 ? `${daysBetween(today, pickedDate)} 天後` : '已過'}</div></div>
+            <ul>{Object.values(grp).length ? Object.values(grp).map(g => <li>{g.s} {g.label}{g.n > 1 ? ` ×${g.n}` : ''}</li>) : <li>沒有排定事項</li>}</ul>
+          </div>
+        </div>
+      </div>
+      <div class="strip-wrap">
+        <div class="strip" role="group" aria-label="考季每日事件，點選查看">
+          {days.map(d => {
+            const list = by[ymd(d)] || [], c: Partial<Record<EvType, number>> = {};
+            for (const e of list) c[e.type] = (c[e.type] || 0) + 1;
+            const tip = `${fd(d)}：${list.length ? (Object.entries(c) as [EvType, number][]).map(([t, n]) => `${TYN[t]} ${n}`).join('、') : '無'}`;
+            return <button class={`day${ymd(d) === pick ? ' on' : ''}`} title={tip} aria-label={tip} onClick={() => setPicked(ymd(d))}>
+              {(['rg', 'we', 'iv', 'rs'] as EvType[]).filter(t => c[t]).map(t => <i style={{ height: `${c[t]! / max * 100}%`, background: COL[t] }} />)}
+            </button>;
+          })}
+        </div>
+        {today >= SEASON_START && today <= SEASON_END && <div class="today" style={{ left: `${seasonPos(today)}%` }}><span>今天</span></div>}
+        <div class="months">{Array.from({ length: 6 }, (_, m) => {
+          const s = new Date(2026, 10 + m, 1), e = new Date(2026, 11 + m, 0);
+          return <span style={{ width: `${(daysBetween(s, e) + 1) / N * 100}%` }}>{s.getMonth() + 1} 月</span>;
+        })}</div>
+      </div>
+      <div class="legend">{(Object.entries(TYN) as [EvType, string][]).map(([t, n]) => <span><b style={{ background: COL[t] }} />{n}</span>)}<span>點長條，上方顯示當天行程</span></div>
+    </div></section>
+
+    <main class="wrap" id="main"><div class="bento">
+      <section class="tile"><h2>即將截止</h2>
+        {dl.map(d => <div class="hang">
+          <span class="d n">{md(d.e)}<small>週{WK[d.e.getDay()]} {tm(d.en)}</small></span>
+          <span class="t"><a href={`/s/${d.c}`} style="color:inherit;text-decoration:none">{d.s}</a> {EVN[d.ev]}<small>{d.n}</small></span>
+          {badge(daysBetween(today, d.e))}
+        </div>)}
+      </section>
+      <div class="col">
+        <section class="tile"><h2>我的清單{sel.sample && <span class="meta" style="font-weight:400">（範例）</span>}</h2>
+          <div class="me-big"><div><b class="n">{sel.keys.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>處撞期</span></div></div>
+          {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}・{daysBetween(today, nextExam.s![0])} 天後<br />
+            <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s}・{nextExam.p.p}</a></div>}
+          <div class="tools"><a class="btn pri" href="/plan">查看撞期與日程</a></div>
+        </section>
+        <section class="tile"><h2>依領域找</h2><div class="fields">
+          {FIELDS.map(f => <a class="fbtn" href={`/list?f=${encodeURIComponent(f)}`} style="color:inherit;text-decoration:none"><b class="n">{data.P.filter(p => p.f === f).length}</b>{f}</a>)}
+        </div></section>
+        <section class="tile"><h2>尚未公告簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>
+      </div>
+    </div></main>
+  </>);
+}

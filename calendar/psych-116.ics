@@ -1,0 +1,3245 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//grad-admission-116//psych//ZH-TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:116 心理相關碩士班考試
+X-WR-TIMEZONE:Asia/Taipei
+BEGIN:VEVENT
+UID:8ba455de94e1fc89@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261124
+DTEND;VALUE=DATE:20261202
+SUMMARY:【報名期間】清大 碩士班
+DESCRIPTION:網路報名：2026-11-24 ～ 2026-12-01\n網路報名及繳
+ 費\n\n相關系所：\n・教育心理與諮商學系碩士班甲組(諮
+ 商心理組)\n・教育心理與諮商學系碩士班乙組(基礎心理
+ 組)\n・教育心理與諮商學系碩士班丙組(工商心理組)\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:216564604c3fb590@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:【報名截止】清大 碩士班（當日）
+DESCRIPTION:網路報名：2026-11-24 ～ 2026-12-01\n網路報名及繳
+ 費\n\n相關系所：\n・教育心理與諮商學系碩士班甲組(諮
+ 商心理組)\n・教育心理與諮商學系碩士班乙組(基礎心理
+ 組)\n・教育心理與諮商學系碩士班丙組(工商心理組)\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】清大 碩士班（當日）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:73c05b398733c326@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261216
+SUMMARY:【報名期間】交大 碩士班
+DESCRIPTION:網路報名：2026-12-08 09:00 ～ 2026-12-15 17:00\n網路
+ 報名並繳費\n\n相關系所：\n・教育研究所碩士班甲組(主
+ 修諮商心理)\n・教育研究所碩士班乙組(主修教育心理)\n
+ ・神經科學研究所碩士班乙組(認知神經科學組)\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:65ed2cf7e222ddf3@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:【報名截止】交大 碩士班（17:00）
+DESCRIPTION:網路報名：2026-12-08 09:00 ～ 2026-12-15 17:00\n網路
+ 報名並繳費\n\n相關系所：\n・教育研究所碩士班甲組(主
+ 修諮商心理)\n・教育研究所碩士班乙組(主修教育心理)\n
+ ・神經科學研究所碩士班乙組(認知神經科學組)\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】交大 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:fa5a20276d20162e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261124
+DTEND;VALUE=DATE:20261209
+SUMMARY:【報名期間】政大 碩士班
+DESCRIPTION:網路報名：2026-11-24 09:00 ～ 2026-12-08 15:00\n網路
+ 報名登錄資料期間\n\n相關系所：\n・輔導與諮商碩士學
+ 位學程\n・心理學系碩士班實驗與發展組\n・心理學系碩
+ 士班社會與人格組\n・心理學系碩士班工業與組織組\n・
+ 心理學系碩士班臨床組\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:6725b6fd56ac9ab3@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:【報名截止】政大 碩士班（15:00）
+DESCRIPTION:網路報名：2026-11-24 09:00 ～ 2026-12-08 15:00\n網路
+ 報名登錄資料期間\n\n相關系所：\n・輔導與諮商碩士學
+ 位學程\n・心理學系碩士班實驗與發展組\n・心理學系碩
+ 士班社會與人格組\n・心理學系碩士班工業與組織組\n・
+ 心理學系碩士班臨床組\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】政大 碩士班（15:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:91837eaaa506c48e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261110
+DTEND;VALUE=DATE:20261121
+SUMMARY:【報名期間】師大 碩士班
+DESCRIPTION:網路報名：2026-11-10 09:00 ～ 2026-11-20 17:00\n網路
+ 報名\n\n相關系所：\n・教育心理與輔導學系碩士班教育
+ 心理學組\n・教育心理與輔導學系碩士班諮商心理學組\n
+ ・復健諮商與高齡福祉研究所碩士班(復健諮商組)\n\n資
+ 料整理自各校 116 學年度碩士班招生簡章，實際日期以
+ 各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:88e40f68203a42fa@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261120
+DTEND;VALUE=DATE:20261121
+SUMMARY:【報名截止】師大 碩士班（17:00）
+DESCRIPTION:網路報名：2026-11-10 09:00 ～ 2026-11-20 17:00\n網路
+ 報名\n\n相關系所：\n・教育心理與輔導學系碩士班教育
+ 心理學組\n・教育心理與輔導學系碩士班諮商心理學組\n
+ ・復健諮商與高齡福祉研究所碩士班(復健諮商組)\n\n資
+ 料整理自各校 116 學年度碩士班招生簡章，實際日期以
+ 各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】師大 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:662f51cf60456cab@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261208
+SUMMARY:【報名期間】成大 碩士班
+DESCRIPTION:網路報名：2026-11-30 09:00 ～ 2026-12-07 12:00\n網路
+ 登錄報名資料(含繳費帳號取號)\n\n相關系所：\n・行為
+ 醫學研究所碩士班(臨床心理學組)\n・心理學系碩士班甲
+ 組\n・心理學系碩士班乙組\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:8eb559093763f4c6@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
+SUMMARY:【報名截止】成大 碩士班（12:00）
+DESCRIPTION:網路報名：2026-11-30 09:00 ～ 2026-12-07 12:00\n網路
+ 登錄報名資料(含繳費帳號取號)\n\n相關系所：\n・行為
+ 醫學研究所碩士班(臨床心理學組)\n・心理學系碩士班甲
+ 組\n・心理學系碩士班乙組\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】成大 碩士班（12:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:68ef985a70c51e6b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261117
+DTEND;VALUE=DATE:20261127
+SUMMARY:【報名期間】中央 碩士班
+DESCRIPTION:網路報名：2026-11-17 09:00 ～ 2026-11-26 15:30\n報名
+ 資料登錄及繳費\n\n相關系所：\n・認知神經科學研究所
+ 碩士班\n\n資料整理自各校 116 學年度碩士班招生簡章，
+ 實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:4fab1e866474ecaa@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261126
+DTEND;VALUE=DATE:20261127
+SUMMARY:【報名截止】中央 碩士班（15:30）
+DESCRIPTION:網路報名：2026-11-17 09:00 ～ 2026-11-26 15:30\n報名
+ 資料登錄及繳費\n\n相關系所：\n・認知神經科學研究所
+ 碩士班\n\n資料整理自各校 116 學年度碩士班招生簡章，
+ 實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】中央 碩士班（15:30）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:1711fea8208e0e99@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261126
+DTEND;VALUE=DATE:20261209
+SUMMARY:【報名期間】中正 碩士班
+DESCRIPTION:網路報名：2026-11-26 09:00 ～ 2026-12-08 17:00\n網路
+ 報名\n\n相關系所：\n・心理學系碩士班\n・心理學系臨
+ 床心理學碩士班\n\n資料整理自各校 116 學年度碩士班招
+ 生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:118d6c9e81d3c18d@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:【報名截止】中正 碩士班（17:00）
+DESCRIPTION:網路報名：2026-11-26 09:00 ～ 2026-12-08 17:00\n網路
+ 報名\n\n相關系所：\n・心理學系碩士班\n・心理學系臨
+ 床心理學碩士班\n\n資料整理自各校 116 學年度碩士班招
+ 生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】中正 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:13c8ad42c91b6041@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270219
+SUMMARY:【報名期間】淡江 碩士班
+DESCRIPTION:網路報名：2027-01-07 10:00 ～ 2027-02-18 12:00\n網路
+ 登錄報名表及上傳照片\n\n相關系所：\n・教育心理與諮
+ 商研究所碩士班\n\n資料整理自各校 116 學年度碩士班招
+ 生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d69d60c387184d55@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:【報名截止】淡江 碩士班（12:00）
+DESCRIPTION:網路報名：2027-01-07 10:00 ～ 2027-02-18 12:00\n網路
+ 登錄報名表及上傳照片\n\n相關系所：\n・教育心理與諮
+ 商研究所碩士班\n\n資料整理自各校 116 學年度碩士班招
+ 生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】淡江 碩士班（12:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bcf9482956a216e5@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261229
+SUMMARY:【報名期間】輔大 碩士班
+DESCRIPTION:網路報名：2026-12-15 10:00 ～ 2026-12-28 12:00\n網路
+ 報名及上傳、繳交系所指定書面資料\n\n相關系所：\n・
+ 心理學系碩士班甲組（工商心理學組）\n・心理學系碩
+ 士班乙組（社會文化與諮商心理學組）\n・心理學系碩
+ 士班丙組（應用心理學組）\n・臨床心理學系碩士班\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:704e889b6fc36b51@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:【報名截止】輔大 碩士班（12:00）
+DESCRIPTION:網路報名：2026-12-15 10:00 ～ 2026-12-28 12:00\n網路
+ 報名及上傳、繳交系所指定書面資料\n\n相關系所：\n・
+ 心理學系碩士班甲組（工商心理學組）\n・心理學系碩
+ 士班乙組（社會文化與諮商心理學組）\n・心理學系碩
+ 士班丙組（應用心理學組）\n・臨床心理學系碩士班\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】輔大 碩士班（12:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:83030843214f66eb@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20270115
+SUMMARY:【報名期間】中原 碩士班
+DESCRIPTION:網路報名：2026-12-21 09:00 ～ 2027-01-14 12:00\n線上
+ 報名並取得繳費帳號\n\n相關系所：\n・心理學系碩士班
+ 一般心理學組\n・心理學系碩士班臨床心理學組\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d1d3ab128170e744@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:【報名截止】中原 碩士班（12:00）
+DESCRIPTION:網路報名：2026-12-21 09:00 ～ 2027-01-14 12:00\n線上
+ 報名並取得繳費帳號\n\n相關系所：\n・心理學系碩士班
+ 一般心理學組\n・心理學系碩士班臨床心理學組\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】中原 碩士班（12:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:260faa1a76f4cb03@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20270107
+SUMMARY:【報名期間】東華 碩士班
+DESCRIPTION:網路報名：2026-12-16 09:00 ～ 2027-01-06 16:00\n網路
+ 報名（含上傳審查資料）\n\n相關系所：\n・諮商與臨床
+ 心理學系碩士班諮商心理學組\n・諮商與臨床心理學系
+ 碩士班臨床心理學組\n・諮商與臨床心理學系碩士班心
+ 理科學研究與應用組\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:08335f6697096eb7@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:【報名截止】東華 碩士班（16:00）
+DESCRIPTION:網路報名：2026-12-16 09:00 ～ 2027-01-06 16:00\n網路
+ 報名（含上傳審查資料）\n\n相關系所：\n・諮商與臨床
+ 心理學系碩士班諮商心理學組\n・諮商與臨床心理學系
+ 碩士班臨床心理學組\n・諮商與臨床心理學系碩士班心
+ 理科學研究與應用組\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】東華 碩士班（16:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:a2d7bf41a473605b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20270114
+SUMMARY:【報名期間】暨南 碩士班
+DESCRIPTION:網路報名：2026-12-10 09:00 ～ 2027-01-13 15:00\n網路
+ 報名並取得銀行繳款帳號\n\n相關系所：\n・諮商心理與
+ 人力資源發展學系輔導與諮商碩士班\n\n資料整理自各校
+  116 學年度碩士班招生簡章，實際日期以各校最新公告
+ 為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:681c16cfaa622100@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:【報名截止】暨南 碩士班（15:00）
+DESCRIPTION:網路報名：2026-12-10 09:00 ～ 2027-01-13 15:00\n網路
+ 報名並取得銀行繳款帳號\n\n相關系所：\n・諮商心理與
+ 人力資源發展學系輔導與諮商碩士班\n\n資料整理自各校
+  116 學年度碩士班招生簡章，實際日期以各校最新公告
+ 為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】暨南 碩士班（15:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:56828d991aa9465a@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261224
+SUMMARY:【報名期間】嘉義 碩士班
+DESCRIPTION:網路報名：2026-12-03 09:00 ～ 2026-12-23 17:00\n網路
+ 報名\n\n相關系所：\n・輔導與諮商學系碩士班甲組（家
+ 庭教育組）\n・輔導與諮商學系碩士班乙組（諮商心理
+ 組）\n・輔導與諮商學系碩士班乙組（諮商心理組）師
+ 資公費生-嘉義縣興中國小\n・輔導與諮商學系碩士班乙
+ 組（諮商心理組）師資公費生-臺東縣偏遠地區學校\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:bb5c3c11b6faa84b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261223
+DTEND;VALUE=DATE:20261224
+SUMMARY:【報名截止】嘉義 碩士班（17:00）
+DESCRIPTION:網路報名：2026-12-03 09:00 ～ 2026-12-23 17:00\n網路
+ 報名\n\n相關系所：\n・輔導與諮商學系碩士班甲組（家
+ 庭教育組）\n・輔導與諮商學系碩士班乙組（諮商心理
+ 組）\n・輔導與諮商學系碩士班乙組（諮商心理組）師
+ 資公費生-嘉義縣興中國小\n・輔導與諮商學系碩士班乙
+ 組（諮商心理組）師資公費生-臺東縣偏遠地區學校\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】嘉義 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:0dbd24df8eb0b056@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261230
+SUMMARY:【報名期間】彰師大 碩士班
+DESCRIPTION:網路報名：2026-12-11 09:00 ～ 2026-12-29 17:00\n網路
+ 報名\n\n相關系所：\n・輔導與諮商學系碩士班\n・輔導
+ 與諮商學系婚姻與家族治療碩士班\n・特殊教育學系復
+ 健諮商碩士班\n\n資料整理自各校 116 學年度碩士班招生
+ 簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:420ab57f7138ba69@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:【報名截止】彰師大 碩士班（17:00）
+DESCRIPTION:網路報名：2026-12-11 09:00 ～ 2026-12-29 17:00\n網路
+ 報名\n\n相關系所：\n・輔導與諮商學系碩士班\n・輔導
+ 與諮商學系婚姻與家族治療碩士班\n・特殊教育學系復
+ 健諮商碩士班\n\n資料整理自各校 116 學年度碩士班招生
+ 簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】彰師大 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:7b8b38273cbabc90@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261231
+SUMMARY:【報名期間】高師 碩士班
+DESCRIPTION:網路報名：2026-12-07 09:00 ～ 2026-12-30 17:00\n網路
+ 報名取得繳費帳號\n\n相關系所：\n・諮商心理與復健諮
+ 商研究所碩士班諮商心理組\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:40bc6e448f1cf15e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:【報名截止】高師 碩士班（17:00）
+DESCRIPTION:網路報名：2026-12-07 09:00 ～ 2026-12-30 17:00\n網路
+ 報名取得繳費帳號\n\n相關系所：\n・諮商心理與復健諮
+ 商研究所碩士班諮商心理組\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】高師 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ca598f353678655f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261222
+SUMMARY:【報名期間】國北 碩士班
+DESCRIPTION:網路報名：2026-12-08 09:00 ～ 2026-12-21 17:00\n含繳
+ 費及審查資料上傳；超商繳費須於12/16前\n\n相關系所：\
+ n・心理與諮商學系碩士班\n\n資料整理自各校 116 學年度
+ 碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:4c41adf2134526de@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:【報名截止】國北 碩士班（17:00）
+DESCRIPTION:網路報名：2026-12-08 09:00 ～ 2026-12-21 17:00\n含繳
+ 費及審查資料上傳；超商繳費須於12/16前\n\n相關系所：\
+ n・心理與諮商學系碩士班\n\n資料整理自各校 116 學年度
+ 碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】國北 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:affc55f46daf0018@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261230
+SUMMARY:【報名期間】市北 碩士班
+DESCRIPTION:網路報名：2026-12-08 09:00 ～ 2026-12-29 15:30\n填寫
+ 報名資料；繳費期限相同\n\n相關系所：\n・心理與諮商
+ 學系碩士班教育心理組\n・心理與諮商學系碩士班諮商
+ 組\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:601f0fea4df1500b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:【報名截止】市北 碩士班（15:30）
+DESCRIPTION:網路報名：2026-12-08 09:00 ～ 2026-12-29 15:30\n填寫
+ 報名資料；繳費期限相同\n\n相關系所：\n・心理與諮商
+ 學系碩士班教育心理組\n・心理與諮商學系碩士班諮商
+ 組\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】市北 碩士班（15:30）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:111430cadbf7cecf@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20270114
+SUMMARY:【報名期間】中教大 碩士班
+DESCRIPTION:網路報名：2026-12-22 10:00 ～ 2027-01-13 23:59\n含繳
+ 費（原文為24時）\n\n相關系所：\n・諮商與應用心理學
+ 系碩士班\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:347bbb8be1d89d71@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:【報名截止】中教大 碩士班（23:59）
+DESCRIPTION:網路報名：2026-12-22 10:00 ～ 2027-01-13 23:59\n含繳
+ 費（原文為24時）\n\n相關系所：\n・諮商與應用心理學
+ 系碩士班\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】中教大 碩士班（23:59）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:7f2beba03f14d901@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20270101
+SUMMARY:【報名期間】台南 碩士班
+DESCRIPTION:網路報名：2026-12-01 ～ 2026-12-31 23:59\n含報名條
+ 件及審查資料上傳；繳費期限同期間\n\n相關系所：\n・
+ 諮商與輔導學系碩士班\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:7be494b0efef8b8d@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:【報名截止】台南 碩士班（23:59）
+DESCRIPTION:網路報名：2026-12-01 ～ 2026-12-31 23:59\n含報名條
+ 件及審查資料上傳；繳費期限同期間\n\n相關系所：\n・
+ 諮商與輔導學系碩士班\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】台南 碩士班（23:59）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ba0283c70b1ffe10@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261225
+SUMMARY:【報名期間】屏東 碩士班
+DESCRIPTION:網路報名：2026-11-30 09:00 ～ 2026-12-24 17:30\n含繳
+ 費及資料上傳\n\n相關系所：\n・教育心理與輔導學系碩
+ 士班教育心理組\n・教育心理與輔導學系碩士班諮商與
+ 輔導組\n\n資料整理自各校 116 學年度碩士班招生簡章，
+ 實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:443369c6460e751f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+SUMMARY:【報名截止】屏東 碩士班（17:30）
+DESCRIPTION:網路報名：2026-11-30 09:00 ～ 2026-12-24 17:30\n含繳
+ 費及資料上傳\n\n相關系所：\n・教育心理與輔導學系碩
+ 士班教育心理組\n・教育心理與輔導學系碩士班諮商與
+ 輔導組\n\n資料整理自各校 116 學年度碩士班招生簡章，
+ 實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】屏東 碩士班（17:30）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:8550605666d1689c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270313
+SUMMARY:【報名期間】南華 碩士班
+DESCRIPTION:網路報名：2027-02-03 10:00 ～ 2027-03-12 23:59\n含繳
+ 費及備審資料上傳（原文24:00）\n\n相關系所：\n・生死
+ 學系碩士班生死教育與諮商組\n\n資料整理自各校 116 學
+ 年度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:b13f3bd0de9ff362@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【報名截止】南華 碩士班（23:59）
+DESCRIPTION:網路報名：2027-02-03 10:00 ～ 2027-03-12 23:59\n含繳
+ 費及備審資料上傳（原文24:00）\n\n相關系所：\n・生死
+ 學系碩士班生死教育與諮商組\n\n資料整理自各校 116 學
+ 年度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】南華 碩士班（23:59）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:261d7308d20073e1@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20270112
+SUMMARY:【報名期間】北護 碩士班
+DESCRIPTION:網路報名：2026-12-01 09:00 ～ 2027-01-11 23:59\n繳費
+ 期間相同\n\n相關系所：\n・生死與健康心理諮商系碩士
+ 班諮商心理組\n・生死與健康心理諮商系碩士班生死學
+ 組\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:076155110b78a686@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:【報名截止】北護 碩士班（23:59）
+DESCRIPTION:網路報名：2026-12-01 09:00 ～ 2027-01-11 23:59\n繳費
+ 期間相同\n\n相關系所：\n・生死與健康心理諮商系碩士
+ 班諮商心理組\n・生死與健康心理諮商系碩士班生死學
+ 組\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】北護 碩士班（23:59）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:972a6e6a44ff211e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20270109
+SUMMARY:【報名期間】慈濟 碩士班
+DESCRIPTION:網路報名：2026-12-14 09:00 ～ 2027-01-08 15:00\n填寫
+ 報名表、申請轉帳帳號（列印報名表至17:00）\n\n相關系
+ 所：\n・人類發展與心理學系碩士班臨床心理學組\n・人
+ 類發展與心理學系碩士班諮商心理學組\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2f8daeb80ee8cf84@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:【報名截止】慈濟 碩士班（15:00）
+DESCRIPTION:網路報名：2026-12-14 09:00 ～ 2027-01-08 15:00\n填寫
+ 報名表、申請轉帳帳號（列印報名表至17:00）\n\n相關系
+ 所：\n・人類發展與心理學系碩士班臨床心理學組\n・人
+ 類發展與心理學系碩士班諮商心理學組\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】慈濟 碩士班（15:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:0e9d6677ce97f76b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261209
+SUMMARY:【報名期間】台大 碩士班
+DESCRIPTION:網路報名：2026-12-01 09:00 ～ 2026-12-08 23:59\n繳費
+ 及網路報名（原文晚上12時止）\n\n相關系所：\n・心理
+ 學系碩士班一般心理學甲組\n・心理學系碩士班一般心
+ 理學乙組\n・心理學系碩士班一般心理學丙組\n・心理學
+ 系碩士班臨床心理學組\n・腦與心智科學研究所碩士班\n
+ \n資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:80f046830c1cc0ed@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:【報名截止】台大 碩士班（23:59）
+DESCRIPTION:網路報名：2026-12-01 09:00 ～ 2026-12-08 23:59\n繳費
+ 及網路報名（原文晚上12時止）\n\n相關系所：\n・心理
+ 學系碩士班一般心理學甲組\n・心理學系碩士班一般心
+ 理學乙組\n・心理學系碩士班一般心理學丙組\n・心理學
+ 系碩士班臨床心理學組\n・腦與心智科學研究所碩士班\n
+ \n資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】台大 碩士班（23:59）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:01f9bb0cf1d4e4a2@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270213
+SUMMARY:【報名期間】長庚 碩士班
+DESCRIPTION:網路報名：2027-01-04 09:00 ～ 2027-02-12 17:00\n輸入
+ 報名資料及送出\n\n相關系所：\n・職能治療學系行為科
+ 學碩士班臨床心理學組\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:16eecbc512868113@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:【報名截止】長庚 碩士班（17:00）
+DESCRIPTION:網路報名：2027-01-04 09:00 ～ 2027-02-12 17:00\n輸入
+ 報名資料及送出\n\n相關系所：\n・職能治療學系行為科
+ 學碩士班臨床心理學組\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】長庚 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:5aaa8b2311bddd77@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270224
+SUMMARY:【報名期間】銘傳 碩士班
+DESCRIPTION:網路報名：2027-01-06 09:00 ～ 2027-02-23 17:00\n網路
+ 報名、列印繳費單\n\n相關系所：\n・諮商臨床與工商心
+ 理學系碩士班諮商心理學組\n・諮商臨床與工商心理學
+ 系碩士班臨床心理學組\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:4ed042f072921cd1@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:【報名截止】銘傳 碩士班（17:00）
+DESCRIPTION:網路報名：2027-01-06 09:00 ～ 2027-02-23 17:00\n網路
+ 報名、列印繳費單\n\n相關系所：\n・諮商臨床與工商心
+ 理學系碩士班諮商心理學組\n・諮商臨床與工商心理學
+ 系碩士班臨床心理學組\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】銘傳 碩士班（17:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:a196df9c3c91671a@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20270224
+SUMMARY:【報名期間】佛光 碩士班
+DESCRIPTION:網路報名：2026-12-16 09:00 ～ 2027-02-23 16:00\n網路
+ 報名；繳費及審查資料同日截止\n\n相關系所：\n・心理
+ 學系碩士班一般心理學組\n・心理學系碩士班臨床心理
+ 學組\n・心理學系碩士班諮商心理學組\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:c07bd12ac180eeb8@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:【報名截止】佛光 碩士班（16:00）
+DESCRIPTION:網路報名：2026-12-16 09:00 ～ 2027-02-23 16:00\n網路
+ 報名；繳費及審查資料同日截止\n\n相關系所：\n・心理
+ 學系碩士班一般心理學組\n・心理學系碩士班臨床心理
+ 學組\n・心理學系碩士班諮商心理學組\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:報名
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【報名截止】佛光 碩士班（16:00）
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:863765d5e0f988eb@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:【筆試放榜/複試名單】成大 心理學系碩士班甲組
+ 、心理學系碩士班乙組
+DESCRIPTION:・心理學系碩士班甲組（名額 3）\n  書審40%+面
+ 試60%；認知/神經/生理方向；名額含甄試5名；招生名額8
+ 名含甄試5名，考試入學基數3名＋甄試缺額回流；面試
+ 名單12/30前公告\n\n・心理學系碩士班乙組（名額 3）\n  
+ 書審40%+面試60%；工商/社會/發展/計量方向；名額含甄試
+ 5名；招生名額8名含甄試5名，考試入學基數3名＋甄試缺
+ 額回流；面試名單12/30前公告\n\n資料整理自各校 116 學
+ 年度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:289a3342f5cc75db@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:【口試】成大 心理學系碩士班甲組、心理學系碩
+ 士班乙組
+DESCRIPTION:・心理學系碩士班甲組（名額 3）\n  書審40%+面
+ 試60%；認知/神經/生理方向；名額含甄試5名；招生名額8
+ 名含甄試5名，考試入學基數3名＋甄試缺額回流；面試
+ 名單12/30前公告\n\n・心理學系碩士班乙組（名額 3）\n  
+ 書審40%+面試60%；工商/社會/發展/計量方向；名額含甄試
+ 5名；招生名額8名含甄試5名，考試入學基數3名＋甄試缺
+ 額回流；面試名單12/30前公告\n\n資料整理自各校 116 學
+ 年度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】成大 心理學系碩士班甲組、心理學系
+ 碩士班乙組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d4c6558f165d7364@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:【筆試放榜/複試名單】交大 神經科學研究所碩士
+ 班乙組(認知神經科學組)
+DESCRIPTION:・神經科學研究所碩士班乙組(認知神經科學組)
+ （名額 2）\n  書審+面試；第一梯次；生命科學院所屬，
+ 心理相關性屬邊緣\n\n資料整理自各校 116 學年度碩士班
+ 招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cf318eb53c8c2d7f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:【筆試】師大 教育心理與輔導學系碩士班教育心
+ 理學組、教育心理與輔導學系碩士班諮商心理學組
+DESCRIPTION:・教育心理與輔導學系碩士班教育心理學組（
+ 名額 3）\n  僅筆試(教育心理學/心理測驗與統計；國英
+ 門檻)；第二階段放榜\n\n・教育心理與輔導學系碩士班
+ 諮商心理學組（名額 8）\n  筆試+複試口試(含諮商實務
+ 演練)；複試名額2倍\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】師大 教育心理與輔導學系碩士班教育
+ 心理學組、教育心理與輔導學系碩士班諮商心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:7cfb71c18a25bb62@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:【筆試】中原 心理學系碩士班一般心理學組、心
+ 理學系碩士班臨床心理學組
+DESCRIPTION:・心理學系碩士班一般心理學組（名額 4）\n  
+ 純筆試（心理學方法、普通心理學），不面試；兩組名
+ 額可互相流用\n\n・心理學系碩士班臨床心理學組（名額
+  7）\n  純筆試（心理學方法、普通心理學、變態心理學
+ ），不面試\n\n資料整理自各校 116 學年度碩士班招生簡
+ 章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】中原 心理學系碩士班一般心理學組、
+ 心理學系碩士班臨床心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:c18dea52106a4ead@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:【筆試】清大 教育心理與諮商學系碩士班甲組(諮
+ 商心理組) 等 2 組
+DESCRIPTION:・教育心理與諮商學系碩士班甲組(諮商心理組)
+ （名額 9）\n  筆試(英文/社會科學研究法/心理學/輔導與
+ 諮商)+複試口試；複試資料3/10 17:00前寄送\n\n・教育心理
+ 與諮商學系碩士班丙組(工商心理組)（名額 3）\n  筆試(
+ 英文/社會科學研究法/工商心理學或管理學擇一)+複試口
+ 試；複試約名額2.5倍\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】清大 教育心理與諮商學系碩士班甲組(
+ 諮商心理組) 等 2 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:372dd8067fccec8b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:【筆試】中正 心理學系碩士班、心理學系臨床心
+ 理學碩士班
+DESCRIPTION:・心理學系碩士班（名額 7）\n  僅筆試(普通心
+ 理學/心理與教育統計學)；放榜日為預定\n\n・心理學系
+ 臨床心理學碩士班（名額 5）\n  筆試60%+口試40%；口試日
+ 期為預計；放榜日為預定；筆試成績及複試通知3/12前寄
+ 出（非公告日）\n\n資料整理自各校 116 學年度碩士班招
+ 生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】中正 心理學系碩士班、心理學系臨床
+ 心理學碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:24c128a4a46e248e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:【筆試】交大 教育研究所碩士班甲組(主修諮商心
+ 理)
+DESCRIPTION:・教育研究所碩士班甲組(主修諮商心理)（名額
+  5）\n  筆試(心理學研究法/諮商心理學)+口試；第二梯次
+ ；名額含在職生；複試資料3/11前email\n\n資料整理自各校
+  116 學年度碩士班招生簡章，實際日期以各校最新公告
+ 為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】交大 教育研究所碩士班甲組(主修諮商
+ 心理)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:b8e2677206dafb53@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:【口試】交大 神經科學研究所碩士班乙組(認知神
+ 經科學組)
+DESCRIPTION:・神經科學研究所碩士班乙組(認知神經科學組)
+ （名額 2）\n  書審+面試；第一梯次；生命科學院所屬，
+ 心理相關性屬邊緣\n\n資料整理自各校 116 學年度碩士班
+ 招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】交大 神經科學研究所碩士班乙組(認知
+ 神經科學組)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cd2384fabe6e5c9f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:【筆試放榜/複試名單】師大 復健諮商與高齡福祉
+ 研究所碩士班(復健諮商組)
+DESCRIPTION:・復健諮商與高齡福祉研究所碩士班(復健諮商
+ 組)（名額 2）\n  書審40%+口試60%；第一階段放榜；名額
+ 與高齡福祉組共用；口試名單1/28 17:00前公告\n\n資料整
+ 理自各校 116 學年度碩士班招生簡章，實際日期以各校
+ 最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5120c417ec55b4e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:【筆試】成大 行為醫學研究所碩士班(臨床心理學
+ 組)
+DESCRIPTION:・行為醫學研究所碩士班(臨床心理學組)（名額
+  4）\n  筆試50%+面試40%+審查10%；面試日期筆試放榜後公
+ 告；名額含甄試4名；招生名額8名含甄試4名，考試入學
+ 基數4名＋甄試缺額回流\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】成大 行為醫學研究所碩士班(臨床心理
+ 學組)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:193adbaea1c56439@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:【口試】師大 復健諮商與高齡福祉研究所碩士班(
+ 復健諮商組)
+DESCRIPTION:・復健諮商與高齡福祉研究所碩士班(復健諮商
+ 組)（名額 2）\n  書審40%+口試60%；第一階段放榜；名額
+ 與高齡福祉組共用；口試名單1/28 17:00前公告\n\n資料整
+ 理自各校 116 學年度碩士班招生簡章，實際日期以各校
+ 最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】師大 復健諮商與高齡福祉研究所碩士
+ 班(復健諮商組)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:b8761570fa7098ce@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:【筆試】北護 生死與健康心理諮商系碩士班諮商
+ 心理組
+DESCRIPTION:・生死與健康心理諮商系碩士班諮商心理組（
+ 名額 6）\n  二階段：筆試100%擇優參加面試，面試100%決
+ 定錄取；2/24面試通知，2/24-3/2上傳面試資料\n\n資料整理
+ 自各校 116 學年度碩士班招生簡章，實際日期以各校最
+ 新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】北護 生死與健康心理諮商系碩士班諮
+ 商心理組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:3fb4bb2815153b66@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:【筆試】台大 心理學系碩士班一般心理學甲組 等 
+ 4 組
+DESCRIPTION:・心理學系碩士班一般心理學甲組（名額 4）\n 
+  僅筆試100%（心理學方法、知覺與生理心理學、認知與
+ 發展心理學；英文A須達前50%不計分）；第1梯次放榜；
+ 備取2\n\n・心理學系碩士班一般心理學乙組（名額 4）\n 
+  僅筆試100%（心理學方法、人格與社會心理學、認知與
+ 發展心理學；英文A門檻）；第1梯次放榜；備取2\n\n・心
+ 理學系碩士班一般心理學丙組（名額 3）\n  僅筆試100%（
+ 心理學方法、人格與社會心理學、工業與商業心理學；
+ 英文A門檻）；第1梯次放榜；備取2\n\n・心理學系碩士班
+ 臨床心理學組（名額 6）\n  筆試90%（心理學方法、變態
+ 心理學、認知與發展心理學；英文A門檻）+口試10%；筆
+ 試科目（不含英文A）總平均40分以上且總分前12名參加
+ 口試；審查文件及推薦函3/8 12:00前email；口試未達70分不
+ 錄取；第2梯次放榜；備取2\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】台大 心理學系碩士班一般心理學甲組 
+ 等 4 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:98cf2a0653dca6f9@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:【筆試】國北 心理與諮商學系碩士班
+DESCRIPTION:・心理與諮商學系碩士班（名額 15）\n  二階段
+ ：初試筆試二科(諮商理論與實務、心理學與研究法)+複
+ 試面試；第二梯次放榜；複試繳費2/26-3/2\n\n資料整理自
+ 各校 116 學年度碩士班招生簡章，實際日期以各校最新
+ 公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】國北 心理與諮商學系碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:297d435f3698933f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:【口試】屏東 教育心理與輔導學系碩士班教育心
+ 理組
+DESCRIPTION:・教育心理與輔導學系碩士班教育心理組（名
+ 額 5）\n  僅面試(時程考前3日公告於系網)；單一放榜\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】屏東 教育心理與輔導學系碩士班教育
+ 心理組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d3207090ba0a1114@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:【筆試】屏東 教育心理與輔導學系碩士班諮商與
+ 輔導組
+DESCRIPTION:・教育心理與輔導學系碩士班諮商與輔導組（
+ 名額 14）\n  僅筆試(心理學、輔導與諮商、英文)，無面
+ 試；單一放榜\n\n資料整理自各校 116 學年度碩士班招生
+ 簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】屏東 教育心理與輔導學系碩士班諮商
+ 與輔導組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f665064e0f0c42c0@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:【筆試】政大 輔導與諮商碩士學位學程 等 5 組
+DESCRIPTION:・輔導與諮商碩士學位學程（名額 8）\n  筆試50
+ %+資料審查10%+面試40%；第二梯次；筆試擇優至多36名面
+ 試；審查資料3/2 17:00前上傳\n\n・心理學系碩士班實驗與
+ 發展組（名額 4）\n  僅筆試；第一梯次\n\n・心理學系碩
+ 士班社會與人格組（名額 2）\n  僅筆試；第一梯次\n\n・
+ 心理學系碩士班工業與組織組（名額 3）\n  僅筆試；第
+ 一梯次\n\n・心理學系碩士班臨床組（名額 4）\n  筆試50%
+ +資料審查10%+面試40%；第二梯次；筆試擇優至多30名面試
+ ；審查資料3/4 17:00前上傳\n\n資料整理自各校 116 學年度
+ 碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】政大 輔導與諮商碩士學位學程 等 5 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:84da5e788eb8d4d4@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:【筆試放榜/複試名單】台大 腦與心智科學研究所
+ 碩士班
+DESCRIPTION:・腦與心智科學研究所碩士班（名額 4）\n  審
+ 查50%（研究計畫、學經歷、推薦函1~2封，12/9 17:00前上傳
+ ）+口試50%；審查70分以上參加口試；口試名單2/2公布於
+ 所網站；口試未達70分不錄取；第2梯次放榜；備取8\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:b00bdb5753927efd@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:【筆試】暨南 諮商心理與人力資源發展學系輔導
+ 與諮商碩士班
+DESCRIPTION:・諮商心理與人力資源發展學系輔導與諮商碩
+ 士班（名額 9）\n  筆試（諮商理論與技術40%、英文10%）+
+ 口試50%；2/26公告可參加口試名單；第3梯次放榜\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】暨南 諮商心理與人力資源發展學系輔
+ 導與諮商碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:3a3e760250ec349c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:【筆試】高師 諮商心理與復健諮商研究所碩士班
+ 諮商心理組
+DESCRIPTION:・諮商心理與復健諮商研究所碩士班諮商心理
+ 組（名額 12）\n  筆試(諮商心理學與輔導)40%+複試口試60%
+ ；第二階段放榜系所，3/12公告複試名單(取42名)；正取26
+ 名含甄試生14名，甄試缺額併入\n\n資料整理自各校 116 
+ 學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】高師 諮商心理與復健諮商研究所碩士
+ 班諮商心理組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:b157f860ebb95629@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:【筆試放榜/複試名單】中央 認知神經科學研究所
+ 碩士班
+DESCRIPTION:・認知神經科學研究所碩士班（名額 4）\n  初
+ 試資料審查(12/18前上傳)+複試口試\n\n資料整理自各校 116
+  學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:6e3929514b4f6ac9@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:【筆試】輔大 心理學系碩士班乙組（社會文化與
+ 諮商心理學組） 等 3 組
+DESCRIPTION:・心理學系碩士班乙組（社會文化與諮商心理
+ 學組）（名額 4）\n  甲類一階段；純筆試（社會文化專
+ 題、助人工作專題）；名額為回流前（總9名含甄試5名
+ ）\n\n・心理學系碩士班丙組（應用心理學組）（名額 2
+ ）\n  甲類一階段；純筆試（統計學、心理學研究法）；
+ 名額為回流前（總4名含甄試2名）\n\n・臨床心理學系碩
+ 士班（名額 8）\n  乙類兩階段：初試筆試（心理學方法
+ 、基礎心理學）+複試口試50%；複試時間3/15公告於系網
+ ；名額為回流前（總20名含甄試12名）\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】輔大 心理學系碩士班乙組（社會文化
+ 與諮商心理學組） 等 3 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:69463fdeb5f75900@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:【筆試放榜/複試名單】北護 生死與健康心理諮商
+ 系碩士班諮商心理組、生死與健康心理諮商系碩士班生
+ 死學組
+DESCRIPTION:・生死與健康心理諮商系碩士班諮商心理組（
+ 名額 6）\n  二階段：筆試100%擇優參加面試，面試100%決
+ 定錄取；2/24面試通知，2/24-3/2上傳面試資料\n\n・生死與
+ 健康心理諮商系碩士班生死學組（名額 4）\n  書審(初試
+ )+面試，無筆試；2/18寄發書審成績，2/24面試通知；錄取
+ 後不得轉諮商心理組；屬生死學，心理相關性較低\n\n資
+ 料整理自各校 116 學年度碩士班招生簡章，實際日期以
+ 各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:85349afa28f7a134@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:【口試】輔大 心理學系碩士班甲組（工商心理學
+ 組）
+DESCRIPTION:・心理學系碩士班甲組（工商心理學組）（名
+ 額 2）\n  甲類一階段；書審（攸關學習經歷評估60%）+口
+ 試40%；名額為回流前（總4名含甄試2名）\n\n資料整理自
+ 各校 116 學年度碩士班招生簡章，實際日期以各校最新
+ 公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】輔大 心理學系碩士班甲組（工商心理
+ 學組）
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:978ad5d4e019696e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:【筆試】東華 諮商與臨床心理學系碩士班諮商心
+ 理學組 等 3 組
+DESCRIPTION:・諮商與臨床心理學系碩士班諮商心理學組（
+ 名額 6）\n  初試筆試50%（普通心理學、諮商心理學）+複
+ 試口試50%；二階段：初試結果3/2 17:00前公告，放榜3/15 17
+ :00前；日期依東華完整簡章重要日程表（exam.ndhu.edu.tw，
+ 2026-11-10）\n\n・諮商與臨床心理學系碩士班臨床心理學
+ 組（名額 5）\n  資料審查50%+筆試50%（普通心理學、心理
+ 學研究法），免複試；一階段：放榜3/2 17:00前；日期依
+ 東華完整簡章重要日程表（exam.ndhu.edu.tw，2026-11-10）\n\n
+ ・諮商與臨床心理學系碩士班心理科學研究與應用組（
+ 名額 3）\n  純筆試100%（普通心理學、心理學研究法），
+ 免複試；一階段：放榜3/2 17:00前；日期依東華完整簡章
+ 重要日程表（exam.ndhu.edu.tw，2026-11-10）\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】東華 諮商與臨床心理學系碩士班諮商
+ 心理學組 等 3 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:70254deb40ec06ac@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:【口試】嘉義 輔導與諮商學系碩士班甲組（家庭
+ 教育組）
+DESCRIPTION:・輔導與諮商學系碩士班甲組（家庭教育組）
+ （名額 3）\n  面試100%，無筆試；一般放榜；與乙組名額
+ 可互相流用；屬家庭教育\n\n資料整理自各校 116 學年度
+ 碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】嘉義 輔導與諮商學系碩士班甲組（家
+ 庭教育組）
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:936271a7f37877e2@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:【筆試】嘉義 輔導與諮商學系碩士班乙組（諮商
+ 心理組） 等 3 組
+DESCRIPTION:・輔導與諮商學系碩士班乙組（諮商心理組）
+ （名額 5）\n  初試筆試40%（諮商理論與實務、諮商心理
+ 學基礎）+複試面試60%；初試擇優至多40人；面試事宜3/12
+  16:00後公告於系網；複試榜4/7 10:00\n\n・輔導與諮商學系
+ 碩士班乙組（諮商心理組）師資公費生-嘉義縣興中國小
+ （名額 公費1）\n  限具國小教師證之非公立學校正職教
+ 師；初試（書審30%+筆試30%）+複試面試40%；師資公費生
+ 名額，不計入一般生\n\n・輔導與諮商學系碩士班乙組（
+ 諮商心理組）師資公費生-臺東縣偏遠地區學校（名額 
+ 公費1）\n  師資公費生名額，不計入一般生；限具國小
+ 教師證之非公立學校正職教師；初試（書審30%+筆試30%）
+ +複試面試40%；日期依校級表\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】嘉義 輔導與諮商學系碩士班乙組（諮
+ 商心理組） 等 3 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:c29e4dc8cc7cb37e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:【筆試】中教大 諮商與應用心理學系碩士班
+DESCRIPTION:・諮商與應用心理學系碩士班（名額 9）\n  二
+ 階段：初試筆試(諮商心理學、社會科學研究法)取名額4
+ 倍+複試面試；複試網路報名3/11-3/18；正取生報到5/8\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】中教大 諮商與應用心理學系碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:1654cd84b2aea2df@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+SUMMARY:【筆試】台南 諮商與輔導學系碩士班
+DESCRIPTION:・諮商與輔導學系碩士班（名額 11）\n  二階段
+ ：初試筆試(諮商心理學、研究法)+複試個別面試；複試
+ 繳費3/7前；另有新住民生1名(日程相同)\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】台南 諮商與輔導學系碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:b5a8d76e18284044@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:【筆試放榜/複試名單】政大 輔導與諮商碩士學位
+ 學程、心理學系碩士班臨床組
+DESCRIPTION:・輔導與諮商碩士學位學程（名額 8）\n  筆試50
+ %+資料審查10%+面試40%；第二梯次；筆試擇優至多36名面
+ 試；審查資料3/2 17:00前上傳\n\n・心理學系碩士班臨床組
+ （名額 4）\n  筆試50%+資料審查10%+面試40%；第二梯次；
+ 筆試擇優至多30名面試；審查資料3/4 17:00前上傳\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:897d117a3a7da6a8@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:【放榜】政大 心理學系碩士班實驗與發展組 等 3 
+ 組
+DESCRIPTION:・心理學系碩士班實驗與發展組（名額 4）\n  
+ 僅筆試；第一梯次\n\n・心理學系碩士班社會與人格組（
+ 名額 2）\n  僅筆試；第一梯次\n\n・心理學系碩士班工業
+ 與組織組（名額 3）\n  僅筆試；第一梯次\n\n資料整理自
+ 各校 116 學年度碩士班招生簡章，實際日期以各校最新
+ 公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:c2a1cf23b3a4c4ed@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:【放榜】師大 復健諮商與高齡福祉研究所碩士班(
+ 復健諮商組)
+DESCRIPTION:・復健諮商與高齡福祉研究所碩士班(復健諮商
+ 組)（名額 2）\n  書審40%+口試60%；第一階段放榜；名額
+ 與高齡福祉組共用；口試名單1/28 17:00前公告\n\n資料整
+ 理自各校 116 學年度碩士班招生簡章，實際日期以各校
+ 最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:5bf2dee23a88820c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:【筆試放榜/複試名單】國北 心理與諮商學系碩士
+ 班
+DESCRIPTION:・心理與諮商學系碩士班（名額 15）\n  二階段
+ ：初試筆試二科(諮商理論與實務、心理學與研究法)+複
+ 試面試；第二梯次放榜；複試繳費2/26-3/2\n\n資料整理自
+ 各校 116 學年度碩士班招生簡章，實際日期以各校最新
+ 公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:7eb8a5f970626c62@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:【筆試放榜/複試名單】暨南 諮商心理與人力資源
+ 發展學系輔導與諮商碩士班
+DESCRIPTION:・諮商心理與人力資源發展學系輔導與諮商碩
+ 士班（名額 9）\n  筆試（諮商理論與技術40%、英文10%）+
+ 口試50%；2/26公告可參加口試名單；第3梯次放榜\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:eae31ee3b9b1de83@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:【放榜】屏東 教育心理與輔導學系碩士班教育心
+ 理組、教育心理與輔導學系碩士班諮商與輔導組
+DESCRIPTION:・教育心理與輔導學系碩士班教育心理組（名
+ 額 5）\n  僅面試(時程考前3日公告於系網)；單一放榜\n\n
+ ・教育心理與輔導學系碩士班諮商與輔導組（名額 14）\
+ n  僅筆試(心理學、輔導與諮商、英文)，無面試；單一
+ 放榜\n\n資料整理自各校 116 學年度碩士班招生簡章，實
+ 際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:bb031a8cb7cdc353@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:【筆試放榜/複試名單】成大 行為醫學研究所碩士
+ 班(臨床心理學組)
+DESCRIPTION:・行為醫學研究所碩士班(臨床心理學組)（名額
+  4）\n  筆試50%+面試40%+審查10%；面試日期筆試放榜後公
+ 告；名額含甄試4名；招生名額8名含甄試4名，考試入學
+ 基數4名＋甄試缺額回流\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:8b3806d44ab9ff52@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:【放榜】成大 心理學系碩士班甲組、心理學系碩
+ 士班乙組
+DESCRIPTION:・心理學系碩士班甲組（名額 3）\n  書審40%+面
+ 試60%；認知/神經/生理方向；名額含甄試5名；招生名額8
+ 名含甄試5名，考試入學基數3名＋甄試缺額回流；面試
+ 名單12/30前公告\n\n・心理學系碩士班乙組（名額 3）\n  
+ 書審40%+面試60%；工商/社會/發展/計量方向；名額含甄試
+ 5名；招生名額8名含甄試5名，考試入學基數3名＋甄試缺
+ 額回流；面試名單12/30前公告\n\n資料整理自各校 116 學
+ 年度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:dcf9c0ae70a0ebb5@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:【筆試放榜/複試名單】東華 諮商與臨床心理學系
+ 碩士班諮商心理學組
+DESCRIPTION:・諮商與臨床心理學系碩士班諮商心理學組（
+ 名額 6）\n  初試筆試50%（普通心理學、諮商心理學）+複
+ 試口試50%；二階段：初試結果3/2 17:00前公告，放榜3/15 17
+ :00前；日期依東華完整簡章重要日程表（exam.ndhu.edu.tw，
+ 2026-11-10）\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:852d036b64a1b591@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:【放榜】東華 諮商與臨床心理學系碩士班臨床心
+ 理學組 等 2 組
+DESCRIPTION:・諮商與臨床心理學系碩士班臨床心理學組（
+ 名額 5）\n  資料審查50%+筆試50%（普通心理學、心理學研
+ 究法），免複試；一階段：放榜3/2 17:00前；日期依東華
+ 完整簡章重要日程表（exam.ndhu.edu.tw，2026-11-10）\n\n・諮
+ 商與臨床心理學系碩士班心理科學研究與應用組（名額 
+ 3）\n  純筆試100%（普通心理學、心理學研究法），免複
+ 試；一階段：放榜3/2 17:00前；日期依東華完整簡章重要
+ 日程表（exam.ndhu.edu.tw，2026-11-10）\n\n資料整理自各校 116
+  學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:734ba7ab8f1061b4@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:【筆試放榜/複試名單】台南 諮商與輔導學系碩士
+ 班
+DESCRIPTION:・諮商與輔導學系碩士班（名額 11）\n  二階段
+ ：初試筆試(諮商心理學、研究法)+複試個別面試；複試
+ 繳費3/7前；另有新住民生1名(日程相同)\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:a11ceca974d5f032@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:【筆試放榜/複試名單】師大 教育心理與輔導學系
+ 碩士班諮商心理學組
+DESCRIPTION:・教育心理與輔導學系碩士班諮商心理學組（
+ 名額 8）\n  筆試+複試口試(含諮商實務演練)；複試名額2
+ 倍\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:604c96cdf0f34f38@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【筆試放榜/複試名單】清大 教育心理與諮商學系
+ 碩士班甲組(諮商心理組) 等 3 組
+DESCRIPTION:・教育心理與諮商學系碩士班甲組(諮商心理組)
+ （名額 9）\n  筆試(英文/社會科學研究法/心理學/輔導與
+ 諮商)+複試口試；複試資料3/10 17:00前寄送\n\n・教育心理
+ 與諮商學系碩士班乙組(基礎心理組)（名額 3）\n  初試
+ 資料審查+複試口試\n\n・教育心理與諮商學系碩士班丙
+ 組(工商心理組)（名額 3）\n  筆試(英文/社會科學研究法
+ /工商心理學或管理學擇一)+複試口試；複試約名額2.5倍\
+ n\n資料整理自各校 116 學年度碩士班招生簡章，實際日
+ 期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:74e73c4646660918@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【筆試放榜/複試名單】交大 教育研究所碩士班甲
+ 組(主修諮商心理)、教育研究所碩士班乙組(主修教育心
+ 理)
+DESCRIPTION:・教育研究所碩士班甲組(主修諮商心理)（名額
+  5）\n  筆試(心理學研究法/諮商心理學)+口試；第二梯次
+ ；名額含在職生；複試資料3/11前email\n\n・教育研究所碩
+ 士班乙組(主修教育心理)（名額 4）\n  書審+口試；第二
+ 梯次；名額含在職生\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:a6a0f0b20c7848e4@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【放榜】交大 神經科學研究所碩士班乙組(認知神
+ 經科學組)
+DESCRIPTION:・神經科學研究所碩士班乙組(認知神經科學組)
+ （名額 2）\n  書審+面試；第一梯次；生命科學院所屬，
+ 心理相關性屬邊緣\n\n資料整理自各校 116 學年度碩士班
+ 招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:c0194c79f7a16372@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【口試】中央 認知神經科學研究所碩士班
+DESCRIPTION:・認知神經科學研究所碩士班（名額 4）\n  初
+ 試資料審查(12/18前上傳)+複試口試\n\n資料整理自各校 116
+  學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】中央 認知神經科學研究所碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:b8b43610bf6c7697@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【口試】暨南 諮商心理與人力資源發展學系輔導
+ 與諮商碩士班
+DESCRIPTION:・諮商心理與人力資源發展學系輔導與諮商碩
+ 士班（名額 9）\n  筆試（諮商理論與技術40%、英文10%）+
+ 口試50%；2/26公告可參加口試名單；第3梯次放榜\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】暨南 諮商心理與人力資源發展學系輔
+ 導與諮商碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:8c00bf3af4a3959e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【筆試】慈濟 人類發展與心理學系碩士班諮商心
+ 理學組
+DESCRIPTION:・人類發展與心理學系碩士班諮商心理學組（
+ 名額 3）\n  書審10%+筆試55%(諮商心理學、研究方法)+口試
+ 35%，筆試與口試同日；116學年新增組；名額另加甄試缺
+ 額\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】慈濟 人類發展與心理學系碩士班諮商
+ 心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:90ed2d9b15e15d75@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【口試】慈濟 人類發展與心理學系碩士班諮商心
+ 理學組
+DESCRIPTION:・人類發展與心理學系碩士班諮商心理學組（
+ 名額 3）\n  書審10%+筆試55%(諮商心理學、研究方法)+口試
+ 35%，筆試與口試同日；116學年新增組；名額另加甄試缺
+ 額\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】慈濟 人類發展與心理學系碩士班諮商
+ 心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:16434d9cb49b800f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【筆試放榜/複試名單】台大 心理學系碩士班臨床
+ 心理學組
+DESCRIPTION:・心理學系碩士班臨床心理學組（名額 6）\n  
+ 筆試90%（心理學方法、變態心理學、認知與發展心理學
+ ；英文A門檻）+口試10%；筆試科目（不含英文A）總平均4
+ 0分以上且總分前12名參加口試；審查文件及推薦函3/8 12:
+ 00前email；口試未達70分不錄取；第2梯次放榜；備取2\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:81e444f1e69b7350@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:【筆試】佛光 心理學系碩士班一般心理學組 等 3 
+ 組
+DESCRIPTION:・心理學系碩士班一般心理學組（名額 4）\n  
+ 僅筆試（心理學）100%；另有新住民外加1名；甄試6名缺
+ 額可流入；三組可依志願序同時報考\n\n・心理學系碩士
+ 班臨床心理學組（名額 3）\n  初試筆試40%（心理學、心
+ 理學方法、變態心理學）+複試口試60%；甄試4名缺額可
+ 流入；非心理系畢業須補修學分\n\n・心理學系碩士班諮
+ 商心理學組（名額 5）\n  初試筆試40%（心理學、心理學
+ 方法、諮商心理學）+複試口試60%；甄試7名缺額可流入
+ ；非心理系畢業須補修學分\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】佛光 心理學系碩士班一般心理學組 等
+  3 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:3b653142c12e049c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【口試】師大 教育心理與輔導學系碩士班諮商心
+ 理學組
+DESCRIPTION:・教育心理與輔導學系碩士班諮商心理學組（
+ 名額 8）\n  筆試+複試口試(含諮商實務演練)；複試名額2
+ 倍\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】師大 教育心理與輔導學系碩士班諮商
+ 心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:4fb8ee542cb9431f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【口試】東華 諮商與臨床心理學系碩士班諮商心
+ 理學組
+DESCRIPTION:・諮商與臨床心理學系碩士班諮商心理學組（
+ 名額 6）\n  初試筆試50%（普通心理學、諮商心理學）+複
+ 試口試50%；二階段：初試結果3/2 17:00前公告，放榜3/15 17
+ :00前；日期依東華完整簡章重要日程表（exam.ndhu.edu.tw，
+ 2026-11-10）\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】東華 諮商與臨床心理學系碩士班諮商
+ 心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d94f4e6f40f4fadf@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【筆試】彰師大 輔導與諮商學系碩士班 等 3 組
+DESCRIPTION:・輔導與諮商學系碩士班（名額 14）\n  第二階
+ 段系所；初試筆試（輔導與諮商60%、測驗與統計40%）擇
+ 優36名面試，複試面試100%；與婚家班採志願序聯招\n\n・
+ 輔導與諮商學系婚姻與家族治療碩士班（名額 5）\n  第
+ 二階段系所；初試筆試同輔諮系，擇優25名面試；面試
+ 時間表3/23 17:00前公告\n\n・特殊教育學系復健諮商碩士
+ 班（名額 3）\n  第一階段系所；純筆試（特殊教育概論
+ ），無面試；與特教系聯招\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】彰師大 輔導與諮商學系碩士班 等 3 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:8b0dd95cd4ee51d1@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【口試】國北 心理與諮商學系碩士班
+DESCRIPTION:・心理與諮商學系碩士班（名額 15）\n  二階段
+ ：初試筆試二科(諮商理論與實務、心理學與研究法)+複
+ 試面試；第二梯次放榜；複試繳費2/26-3/2\n\n資料整理自
+ 各校 116 學年度碩士班招生簡章，實際日期以各校最新
+ 公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】國北 心理與諮商學系碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d36ba5ca705a6334@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【筆試】市北 心理與諮商學系碩士班教育心理組
+ 、心理與諮商學系碩士班諮商組
+DESCRIPTION:・心理與諮商學系碩士班教育心理組（名額 3）
+ \n  僅筆試(教育心理學、測驗與統計)，一階段；但錄取
+ 名單隨第二階段於3/29公告；與諮商組僅能擇一報考\n\n
+ ・心理與諮商學系碩士班諮商組（名額 8）\n  二階段：
+ 初試筆試(輔導與諮商、測驗與統計)取前60名+複試面試
+ ；複試繳費3/12-3/16\n\n資料整理自各校 116 學年度碩士班
+ 招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】市北 心理與諮商學系碩士班教育心理
+ 組、心理與諮商學系碩士班諮商組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:77e0cdd243641dcf@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【口試】北護 生死與健康心理諮商系碩士班諮商
+ 心理組、生死與健康心理諮商系碩士班生死學組
+DESCRIPTION:・生死與健康心理諮商系碩士班諮商心理組（
+ 名額 6）\n  二階段：筆試100%擇優參加面試，面試100%決
+ 定錄取；2/24面試通知，2/24-3/2上傳面試資料\n\n・生死與
+ 健康心理諮商系碩士班生死學組（名額 4）\n  書審(初試
+ )+面試，無筆試；2/18寄發書審成績，2/24面試通知；錄取
+ 後不得轉諮商心理組；屬生死學，心理相關性較低\n\n資
+ 料整理自各校 116 學年度碩士班招生簡章，實際日期以
+ 各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】北護 生死與健康心理諮商系碩士班諮
+ 商心理組、生死與健康心理諮商系碩士班生死學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:a9cc6993adb7dbc3@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【筆試】慈濟 人類發展與心理學系碩士班臨床心
+ 理學組
+DESCRIPTION:・人類發展與心理學系碩士班臨床心理學組（
+ 名額 4）\n  書審10%+筆試55%(心理學特論、研究方法)+口試
+ 35%，筆試與口試同日；成績單3/15；名額另加甄試缺額\n\
+ n資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】慈濟 人類發展與心理學系碩士班臨床
+ 心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:258f644a82ca260e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【口試】慈濟 人類發展與心理學系碩士班臨床心
+ 理學組
+DESCRIPTION:・人類發展與心理學系碩士班臨床心理學組（
+ 名額 4）\n  書審10%+筆試55%(心理學特論、研究方法)+口試
+ 35%，筆試與口試同日；成績單3/15；名額另加甄試缺額\n\
+ n資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】慈濟 人類發展與心理學系碩士班臨床
+ 心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:deaac7f8dc09cceb@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:【筆試】長庚 職能治療學系行為科學碩士班臨床
+ 心理學組
+DESCRIPTION:・職能治療學系行為科學碩士班臨床心理學組
+ （名額 6）\n  筆試50%（心理學方法、心理學）+面試50%；
+ 3/11公告面試時間表，資料3/13 22:00前email；甄試2名缺額
+ 可補入；修業一般三年\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】長庚 職能治療學系行為科學碩士班臨
+ 床心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ed9fd35fcadae288@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+SUMMARY:【筆試】淡江 教育心理與諮商研究所碩士班
+DESCRIPTION:・教育心理與諮商研究所碩士班（名額 15）\n  
+ 純筆試（英文、教育心理學、諮商心理學），不需面試
+ ；單一階段放榜\n\n資料整理自各校 116 學年度碩士班招
+ 生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】淡江 教育心理與諮商研究所碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:3221ad54cc4168bd@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:【放榜】輔大 心理學系碩士班甲組（工商心理學
+ 組） 等 3 組
+DESCRIPTION:・心理學系碩士班甲組（工商心理學組）（名
+ 額 2）\n  甲類一階段；書審（攸關學習經歷評估60%）+口
+ 試40%；名額為回流前（總4名含甄試2名）\n\n・心理學系
+ 碩士班乙組（社會文化與諮商心理學組）（名額 4）\n  
+ 甲類一階段；純筆試（社會文化專題、助人工作專題）
+ ；名額為回流前（總9名含甄試5名）\n\n・心理學系碩士
+ 班丙組（應用心理學組）（名額 2）\n  甲類一階段；純
+ 筆試（統計學、心理學研究法）；名額為回流前（總4名
+ 含甄試2名）\n\n資料整理自各校 116 學年度碩士班招生簡
+ 章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:4f80930afcb641e2@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:【筆試放榜/複試名單】輔大 臨床心理學系碩士班
+DESCRIPTION:・臨床心理學系碩士班（名額 8）\n  乙類兩階
+ 段：初試筆試（心理學方法、基礎心理學）+複試口試50%
+ ；複試時間3/15公告於系網；名額為回流前（總20名含甄
+ 試12名）\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:a0e8ab319799e46c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:【筆試放榜/複試名單】中教大 諮商與應用心理學
+ 系碩士班
+DESCRIPTION:・諮商與應用心理學系碩士班（名額 9）\n  二
+ 階段：初試筆試(諮商心理學、社會科學研究法)取名額4
+ 倍+複試面試；複試網路報名3/11-3/18；正取生報到5/8\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d01f4f1b81990ff1@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:【放榜】台大 心理學系碩士班一般心理學甲組 等 
+ 3 組
+DESCRIPTION:・心理學系碩士班一般心理學甲組（名額 4）\n 
+  僅筆試100%（心理學方法、知覺與生理心理學、認知與
+ 發展心理學；英文A須達前50%不計分）；第1梯次放榜；
+ 備取2\n\n・心理學系碩士班一般心理學乙組（名額 4）\n 
+  僅筆試100%（心理學方法、人格與社會心理學、認知與
+ 發展心理學；英文A門檻）；第1梯次放榜；備取2\n\n・心
+ 理學系碩士班一般心理學丙組（名額 3）\n  僅筆試100%（
+ 心理學方法、人格與社會心理學、工業與商業心理學；
+ 英文A門檻）；第1梯次放榜；備取2\n\n資料整理自各校 11
+ 6 學年度碩士班招生簡章，實際日期以各校最新公告為
+ 準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:c64e96f12a2ca8ee@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:【口試】台大 腦與心智科學研究所碩士班
+DESCRIPTION:・腦與心智科學研究所碩士班（名額 4）\n  審
+ 查50%（研究計畫、學經歷、推薦函1~2封，12/9 17:00前上傳
+ ）+口試50%；審查70分以上參加口試；口試名單2/2公布於
+ 所網站；口試未達70分不錄取；第2梯次放榜；備取8\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】台大 腦與心智科學研究所碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:4ed297c4c1910ee3@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:【筆試】銘傳 諮商臨床與工商心理學系碩士班諮
+ 商心理學組 等 2 組
+DESCRIPTION:・諮商臨床與工商心理學系碩士班諮商心理學
+ 組（名額 7）\n  初試筆試（諮商心理學）取名額5倍+複
+ 試口試100%；口試<70不錄取；招生名額17名含甄試10名，
+ 基數7（甄試缺額是否流入本招生，簡章未載明）；桃園
+ 校區\n\n・諮商臨床與工商心理學系碩士班臨床心理學組
+ （名額 6）\n  初試筆試（臨床心理學）取名額3倍；複試
+ 口試50%+臨床心理學30%+書審20%；口試<70不錄取；招生名
+ 額15名含甄試9名，基數6（甄試缺額是否流入本招生，簡
+ 章未載明）；桃園校區\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】銘傳 諮商臨床與工商心理學系碩士班
+ 諮商心理學組 等 2 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f5c9818d677eb8bd@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:【放榜】中央 認知神經科學研究所碩士班
+DESCRIPTION:・認知神經科學研究所碩士班（名額 4）\n  初
+ 試資料審查(12/18前上傳)+複試口試\n\n資料整理自各校 116
+  學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:56e50e491894ef86@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:【放榜】北護 生死與健康心理諮商系碩士班諮商
+ 心理組、生死與健康心理諮商系碩士班生死學組
+DESCRIPTION:・生死與健康心理諮商系碩士班諮商心理組（
+ 名額 6）\n  二階段：筆試100%擇優參加面試，面試100%決
+ 定錄取；2/24面試通知，2/24-3/2上傳面試資料\n\n・生死與
+ 健康心理諮商系碩士班生死學組（名額 4）\n  書審(初試
+ )+面試，無筆試；2/18寄發書審成績，2/24面試通知；錄取
+ 後不得轉諮商心理組；屬生死學，心理相關性較低\n\n資
+ 料整理自各校 116 學年度碩士班招生簡章，實際日期以
+ 各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1e707d293bc99722@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:【筆試放榜/複試名單】長庚 職能治療學系行為科
+ 學碩士班臨床心理學組
+DESCRIPTION:・職能治療學系行為科學碩士班臨床心理學組
+ （名額 6）\n  筆試50%（心理學方法、心理學）+面試50%；
+ 3/11公告面試時間表，資料3/13 22:00前email；甄試2名缺額
+ 可補入；修業一般三年\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:a6a1b26703c303a2@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270323
+SUMMARY:【口試】成大 行為醫學研究所碩士班(臨床心理學
+ 組)
+DESCRIPTION:・行為醫學研究所碩士班(臨床心理學組)（名額
+  4）\n  筆試50%+面試40%+審查10%；面試日期筆試放榜後公
+ 告；名額含甄試4名；招生名額8名含甄試4名，考試入學
+ 基數4名＋甄試缺額回流\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】成大 行為醫學研究所碩士班(臨床心理
+ 學組)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eeb32ce8fecbca01@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【口試】清大 教育心理與諮商學系碩士班甲組(諮
+ 商心理組) 等 3 組
+DESCRIPTION:・教育心理與諮商學系碩士班甲組(諮商心理組)
+ （名額 9）\n  筆試(英文/社會科學研究法/心理學/輔導與
+ 諮商)+複試口試；複試資料3/10 17:00前寄送\n\n・教育心理
+ 與諮商學系碩士班乙組(基礎心理組)（名額 3）\n  初試
+ 資料審查+複試口試\n\n・教育心理與諮商學系碩士班丙
+ 組(工商心理組)（名額 3）\n  筆試(英文/社會科學研究法
+ /工商心理學或管理學擇一)+複試口試；複試約名額2.5倍\
+ n\n資料整理自各校 116 學年度碩士班招生簡章，實際日
+ 期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】清大 教育心理與諮商學系碩士班甲組(
+ 諮商心理組) 等 3 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:efb2fae77e3f1eb8@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【口試】政大 輔導與諮商碩士學位學程
+DESCRIPTION:・輔導與諮商碩士學位學程（名額 8）\n  筆試50
+ %+資料審查10%+面試40%；第二梯次；筆試擇優至多36名面
+ 試；審查資料3/2 17:00前上傳\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】政大 輔導與諮商碩士學位學程
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:31b692a5841b1a30@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【放榜】中正 心理學系碩士班
+DESCRIPTION:・心理學系碩士班（名額 7）\n  僅筆試(普通心
+ 理學/心理與教育統計學)；放榜日為預定\n\n資料整理自
+ 各校 116 學年度碩士班招生簡章，實際日期以各校最新
+ 公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:7b08a9df2a85342b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【筆試放榜/複試名單】中正 心理學系臨床心理學
+ 碩士班
+DESCRIPTION:・心理學系臨床心理學碩士班（名額 5）\n  筆
+ 試60%+口試40%；口試日期為預計；放榜日為預定；筆試成
+ 績及複試通知3/12前寄出（非公告日）\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:f5ee963ad9d9aa0f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【放榜】中原 心理學系碩士班一般心理學組、心
+ 理學系碩士班臨床心理學組
+DESCRIPTION:・心理學系碩士班一般心理學組（名額 4）\n  
+ 純筆試（心理學方法、普通心理學），不面試；兩組名
+ 額可互相流用\n\n・心理學系碩士班臨床心理學組（名額
+  7）\n  純筆試（心理學方法、普通心理學、變態心理學
+ ），不面試\n\n資料整理自各校 116 學年度碩士班招生簡
+ 章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2b6073a35f6d93a9@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【放榜】暨南 諮商心理與人力資源發展學系輔導
+ 與諮商碩士班
+DESCRIPTION:・諮商心理與人力資源發展學系輔導與諮商碩
+ 士班（名額 9）\n  筆試（諮商理論與技術40%、英文10%）+
+ 口試50%；2/26公告可參加口試名單；第3梯次放榜\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:e2baa1e0b286bdc0@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【放榜】嘉義 輔導與諮商學系碩士班甲組（家庭
+ 教育組）
+DESCRIPTION:・輔導與諮商學系碩士班甲組（家庭教育組）
+ （名額 3）\n  面試100%，無筆試；一般放榜；與乙組名額
+ 可互相流用；屬家庭教育\n\n資料整理自各校 116 學年度
+ 碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:dc9e0cfaffe6b1e5@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【筆試放榜/複試名單】嘉義 輔導與諮商學系碩士
+ 班乙組（諮商心理組） 等 3 組
+DESCRIPTION:・輔導與諮商學系碩士班乙組（諮商心理組）
+ （名額 5）\n  初試筆試40%（諮商理論與實務、諮商心理
+ 學基礎）+複試面試60%；初試擇優至多40人；面試事宜3/12
+  16:00後公告於系網；複試榜4/7 10:00\n\n・輔導與諮商學系
+ 碩士班乙組（諮商心理組）師資公費生-嘉義縣興中國小
+ （名額 公費1）\n  限具國小教師證之非公立學校正職教
+ 師；初試（書審30%+筆試30%）+複試面試40%；師資公費生
+ 名額，不計入一般生\n\n・輔導與諮商學系碩士班乙組（
+ 諮商心理組）師資公費生-臺東縣偏遠地區學校（名額 
+ 公費1）\n  師資公費生名額，不計入一般生；限具國小
+ 教師證之非公立學校正職教師；初試（書審30%+筆試30%）
+ +複試面試40%；日期依校級表\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:8880dbd0e4c1fa87@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【筆試放榜/複試名單】高師 諮商心理與復健諮商
+ 研究所碩士班諮商心理組
+DESCRIPTION:・諮商心理與復健諮商研究所碩士班諮商心理
+ 組（名額 12）\n  筆試(諮商心理學與輔導)40%+複試口試60%
+ ；第二階段放榜系所，3/12公告複試名單(取42名)；正取26
+ 名含甄試生14名，甄試缺額併入\n\n資料整理自各校 116 
+ 學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:08b5ad1db36780c7@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【筆試放榜/複試名單】市北 心理與諮商學系碩士
+ 班諮商組
+DESCRIPTION:・心理與諮商學系碩士班諮商組（名額 8）\n  
+ 二階段：初試筆試(輔導與諮商、測驗與統計)取前60名+
+ 複試面試；複試繳費3/12-3/16\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:a737f7a3bc6c6e8c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:【口試】台大 心理學系碩士班臨床心理學組
+DESCRIPTION:・心理學系碩士班臨床心理學組（名額 6）\n  
+ 筆試90%（心理學方法、變態心理學、認知與發展心理學
+ ；英文A門檻）+口試10%；筆試科目（不含英文A）總平均4
+ 0分以上且總分前12名參加口試；審查文件及推薦函3/8 12:
+ 00前email；口試未達70分不錄取；第2梯次放榜；備取2\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】台大 心理學系碩士班臨床心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:794cb451fb323e8e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:【口試】政大 心理學系碩士班臨床組
+DESCRIPTION:・心理學系碩士班臨床組（名額 4）\n  筆試50%+
+ 資料審查10%+面試40%；第二梯次；筆試擇優至多30名面試
+ ；審查資料3/4 17:00前上傳\n\n資料整理自各校 116 學年度
+ 碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】政大 心理學系碩士班臨床組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:a6cb91d1221431fb@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:【口試】台南 諮商與輔導學系碩士班
+DESCRIPTION:・諮商與輔導學系碩士班（名額 11）\n  二階段
+ ：初試筆試(諮商心理學、研究法)+複試個別面試；複試
+ 繳費3/7前；另有新住民生1名(日程相同)\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】台南 諮商與輔導學系碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:055a9d7dc81d809c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:【放榜】東華 諮商與臨床心理學系碩士班諮商心
+ 理學組
+DESCRIPTION:・諮商與臨床心理學系碩士班諮商心理學組（
+ 名額 6）\n  初試筆試50%（普通心理學、諮商心理學）+複
+ 試口試50%；二階段：初試結果3/2 17:00前公告，放榜3/15 17
+ :00前；日期依東華完整簡章重要日程表（exam.ndhu.edu.tw，
+ 2026-11-10）\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:70f1ac2509e31cfd@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:【口試】長庚 職能治療學系行為科學碩士班臨床
+ 心理學組
+DESCRIPTION:・職能治療學系行為科學碩士班臨床心理學組
+ （名額 6）\n  筆試50%（心理學方法、心理學）+面試50%；
+ 3/11公告面試時間表，資料3/13 22:00前email；甄試2名缺額
+ 可補入；修業一般三年\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】長庚 職能治療學系行為科學碩士班臨
+ 床心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:effbf9cfa19f890c@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270317
+DTEND;VALUE=DATE:20270318
+SUMMARY:【放榜】國北 心理與諮商學系碩士班
+DESCRIPTION:・心理與諮商學系碩士班（名額 15）\n  二階段
+ ：初試筆試二科(諮商理論與實務、心理學與研究法)+複
+ 試面試；第二梯次放榜；複試繳費2/26-3/2\n\n資料整理自
+ 各校 116 學年度碩士班招生簡章，實際日期以各校最新
+ 公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:9a68554a5263fdfa@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270317
+DTEND;VALUE=DATE:20270318
+SUMMARY:【筆試放榜/複試名單】佛光 心理學系碩士班臨床
+ 心理學組、心理學系碩士班諮商心理學組
+DESCRIPTION:・心理學系碩士班臨床心理學組（名額 3）\n  
+ 初試筆試40%（心理學、心理學方法、變態心理學）+複試
+ 口試60%；甄試4名缺額可流入；非心理系畢業須補修學分
+ \n\n・心理學系碩士班諮商心理學組（名額 5）\n  初試筆
+ 試40%（心理學、心理學方法、諮商心理學）+複試口試60%
+ ；甄試7名缺額可流入；非心理系畢業須補修學分\n\n資
+ 料整理自各校 116 學年度碩士班招生簡章，實際日期以
+ 各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:4b5d03d4413e6f34@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:【放榜】師大 教育心理與輔導學系碩士班教育心
+ 理學組、教育心理與輔導學系碩士班諮商心理學組
+DESCRIPTION:・教育心理與輔導學系碩士班教育心理學組（
+ 名額 3）\n  僅筆試(教育心理學/心理測驗與統計；國英
+ 門檻)；第二階段放榜\n\n・教育心理與輔導學系碩士班
+ 諮商心理學組（名額 8）\n  筆試+複試口試(含諮商實務
+ 演練)；複試名額2倍\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:0edffb051eb6713f@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:【口試】交大 教育研究所碩士班甲組(主修諮商心
+ 理)、教育研究所碩士班乙組(主修教育心理)
+DESCRIPTION:・教育研究所碩士班甲組(主修諮商心理)（名額
+  5）\n  筆試(心理學研究法/諮商心理學)+口試；第二梯次
+ ；名額含在職生；複試資料3/11前email\n\n・教育研究所碩
+ 士班乙組(主修教育心理)（名額 4）\n  書審+口試；第二
+ 梯次；名額含在職生\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】交大 教育研究所碩士班甲組(主修諮商
+ 心理)、教育研究所碩士班乙組(主修教育心理)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:fd7f12abf5d29f57@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:【口試】輔大 臨床心理學系碩士班
+DESCRIPTION:・臨床心理學系碩士班（名額 8）\n  乙類兩階
+ 段：初試筆試（心理學方法、基礎心理學）+複試口試50%
+ ；複試時間3/15公告於系網；名額為回流前（總20名含甄
+ 試12名）\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】輔大 臨床心理學系碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d90ddb26c57a4886@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:【筆試放榜/複試名單】彰師大 輔導與諮商學系碩
+ 士班、輔導與諮商學系婚姻與家族治療碩士班
+DESCRIPTION:・輔導與諮商學系碩士班（名額 14）\n  第二階
+ 段系所；初試筆試（輔導與諮商60%、測驗與統計40%）擇
+ 優36名面試，複試面試100%；與婚家班採志願序聯招\n\n・
+ 輔導與諮商學系婚姻與家族治療碩士班（名額 5）\n  第
+ 二階段系所；初試筆試同輔諮系，擇優25名面試；面試
+ 時間表3/23 17:00前公告\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:c26a18ce744c2cfb@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:【口試】高師 諮商心理與復健諮商研究所碩士班
+ 諮商心理組
+DESCRIPTION:・諮商心理與復健諮商研究所碩士班諮商心理
+ 組（名額 12）\n  筆試(諮商心理學與輔導)40%+複試口試60%
+ ；第二階段放榜系所，3/12公告複試名單(取42名)；正取26
+ 名含甄試生14名，甄試缺額併入\n\n資料整理自各校 116 
+ 學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】高師 諮商心理與復健諮商研究所碩士
+ 班諮商心理組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:b82d4a24db527fed@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:【筆試放榜/複試名單】銘傳 諮商臨床與工商心理
+ 學系碩士班諮商心理學組 等 2 組
+DESCRIPTION:・諮商臨床與工商心理學系碩士班諮商心理學
+ 組（名額 7）\n  初試筆試（諮商心理學）取名額5倍+複
+ 試口試100%；口試<70不錄取；招生名額17名含甄試10名，
+ 基數7（甄試缺額是否流入本招生，簡章未載明）；桃園
+ 校區\n\n・諮商臨床與工商心理學系碩士班臨床心理學組
+ （名額 6）\n  初試筆試（臨床心理學）取名額3倍；複試
+ 口試50%+臨床心理學30%+書審20%；口試<70不錄取；招生名
+ 額15名含甄試9名，基數6（甄試缺額是否流入本招生，簡
+ 章未載明）；桃園校區\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:筆試放榜/複試名單
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:6ba3376d94c8da77@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:【口試】佛光 心理學系碩士班臨床心理學組、心
+ 理學系碩士班諮商心理學組
+DESCRIPTION:・心理學系碩士班臨床心理學組（名額 3）\n  
+ 初試筆試40%（心理學、心理學方法、變態心理學）+複試
+ 口試60%；甄試4名缺額可流入；非心理系畢業須補修學分
+ \n\n・心理學系碩士班諮商心理學組（名額 5）\n  初試筆
+ 試40%（心理學、心理學方法、諮商心理學）+複試口試60%
+ ；甄試7名缺額可流入；非心理系畢業須補修學分\n\n資
+ 料整理自各校 116 學年度碩士班招生簡章，實際日期以
+ 各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】佛光 心理學系碩士班臨床心理學組、
+ 心理學系碩士班諮商心理學組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:7cadc1311de67731@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:【口試】嘉義 輔導與諮商學系碩士班乙組（諮商
+ 心理組） 等 3 組
+DESCRIPTION:・輔導與諮商學系碩士班乙組（諮商心理組）
+ （名額 5）\n  初試筆試40%（諮商理論與實務、諮商心理
+ 學基礎）+複試面試60%；初試擇優至多40人；面試事宜3/12
+  16:00後公告於系網；複試榜4/7 10:00\n\n・輔導與諮商學系
+ 碩士班乙組（諮商心理組）師資公費生-嘉義縣興中國小
+ （名額 公費1）\n  限具國小教師證之非公立學校正職教
+ 師；初試（書審30%+筆試30%）+複試面試40%；師資公費生
+ 名額，不計入一般生\n\n・輔導與諮商學系碩士班乙組（
+ 諮商心理組）師資公費生-臺東縣偏遠地區學校（名額 
+ 公費1）\n  師資公費生名額，不計入一般生；限具國小
+ 教師證之非公立學校正職教師；初試（書審30%+筆試30%）
+ +複試面試40%；日期依校級表\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】嘉義 輔導與諮商學系碩士班乙組（諮
+ 商心理組） 等 3 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:07596f1fe5604f2b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:【口試】市北 心理與諮商學系碩士班諮商組
+DESCRIPTION:・心理與諮商學系碩士班諮商組（名額 8）\n  
+ 二階段：初試筆試(輔導與諮商、測驗與統計)取前60名+
+ 複試面試；複試繳費3/12-3/16\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】市北 心理與諮商學系碩士班諮商組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:30dfffb8798a7519@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:【放榜】台大 心理學系碩士班臨床心理學組、腦
+ 與心智科學研究所碩士班
+DESCRIPTION:・心理學系碩士班臨床心理學組（名額 6）\n  
+ 筆試90%（心理學方法、變態心理學、認知與發展心理學
+ ；英文A門檻）+口試10%；筆試科目（不含英文A）總平均4
+ 0分以上且總分前12名參加口試；審查文件及推薦函3/8 12:
+ 00前email；口試未達70分不錄取；第2梯次放榜；備取2\n\n
+ ・腦與心智科學研究所碩士班（名額 4）\n  審查50%（研
+ 究計畫、學經歷、推薦函1~2封，12/9 17:00前上傳）+口試50
+ %；審查70分以上參加口試；口試名單2/2公布於所網站；
+ 口試未達70分不錄取；第2梯次放榜；備取8\n\n資料整理
+ 自各校 116 學年度碩士班招生簡章，實際日期以各校最
+ 新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:de638a8589d16d70@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:【口試】銘傳 諮商臨床與工商心理學系碩士班諮
+ 商心理學組 等 2 組
+DESCRIPTION:・諮商臨床與工商心理學系碩士班諮商心理學
+ 組（名額 7）\n  初試筆試（諮商心理學）取名額5倍+複
+ 試口試100%；口試<70不錄取；招生名額17名含甄試10名，
+ 基數7（甄試缺額是否流入本招生，簡章未載明）；桃園
+ 校區\n\n・諮商臨床與工商心理學系碩士班臨床心理學組
+ （名額 6）\n  初試筆試（臨床心理學）取名額3倍；複試
+ 口試50%+臨床心理學30%+書審20%；口試<70不錄取；招生名
+ 額15名含甄試9名，基數6（甄試缺額是否流入本招生，簡
+ 章未載明）；桃園校區\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】銘傳 諮商臨床與工商心理學系碩士班
+ 諮商心理學組 等 2 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:972cf38f0c98ff51@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270325
+SUMMARY:【放榜】政大 輔導與諮商碩士學位學程、心理學
+ 系碩士班臨床組
+DESCRIPTION:・輔導與諮商碩士學位學程（名額 8）\n  筆試50
+ %+資料審查10%+面試40%；第二梯次；筆試擇優至多36名面
+ 試；審查資料3/2 17:00前上傳\n\n・心理學系碩士班臨床組
+ （名額 4）\n  筆試50%+資料審查10%+面試40%；第二梯次；
+ 筆試擇優至多30名面試；審查資料3/4 17:00前上傳\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:fd2eced46d9cee2b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270325
+SUMMARY:【放榜】台南 諮商與輔導學系碩士班
+DESCRIPTION:・諮商與輔導學系碩士班（名額 11）\n  二階段
+ ：初試筆試(諮商心理學、研究法)+複試個別面試；複試
+ 繳費3/7前；另有新住民生1名(日程相同)\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:5614c3dc610ac548@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:【放榜】淡江 教育心理與諮商研究所碩士班
+DESCRIPTION:・教育心理與諮商研究所碩士班（名額 15）\n  
+ 純筆試（英文、教育心理學、諮商心理學），不需面試
+ ；單一階段放榜\n\n資料整理自各校 116 學年度碩士班招
+ 生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:3753cea79b81a714@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:【放榜】長庚 職能治療學系行為科學碩士班臨床
+ 心理學組
+DESCRIPTION:・職能治療學系行為科學碩士班臨床心理學組
+ （名額 6）\n  筆試50%（心理學方法、心理學）+面試50%；
+ 3/11公告面試時間表，資料3/13 22:00前email；甄試2名缺額
+ 可補入；修業一般三年\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:0f27856e6fe4488a@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:【放榜】佛光 心理學系碩士班一般心理學組 等 3 
+ 組
+DESCRIPTION:・心理學系碩士班一般心理學組（名額 4）\n  
+ 僅筆試（心理學）100%；另有新住民外加1名；甄試6名缺
+ 額可流入；三組可依志願序同時報考\n\n・心理學系碩士
+ 班臨床心理學組（名額 3）\n  初試筆試40%（心理學、心
+ 理學方法、變態心理學）+複試口試60%；甄試4名缺額可
+ 流入；非心理系畢業須補修學分\n\n・心理學系碩士班諮
+ 商心理學組（名額 5）\n  初試筆試40%（心理學、心理學
+ 方法、諮商心理學）+複試口試60%；甄試7名缺額可流入
+ ；非心理系畢業須補修學分\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:6e676176c0120926@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:【口試】中正 心理學系臨床心理學碩士班
+DESCRIPTION:・心理學系臨床心理學碩士班（名額 5）\n  筆
+ 試60%+口試40%；口試日期為預計；放榜日為預定；筆試成
+ 績及複試通知3/12前寄出（非公告日）\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】中正 心理學系臨床心理學碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:0d3ebedc1d0299ee@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:【口試】彰師大 輔導與諮商學系碩士班、輔導與
+ 諮商學系婚姻與家族治療碩士班
+DESCRIPTION:・輔導與諮商學系碩士班（名額 14）\n  第二階
+ 段系所；初試筆試（輔導與諮商60%、測驗與統計40%）擇
+ 優36名面試，複試面試100%；與婚家班採志願序聯招\n\n・
+ 輔導與諮商學系婚姻與家族治療碩士班（名額 5）\n  第
+ 二階段系所；初試筆試同輔諮系，擇優25名面試；面試
+ 時間表3/23 17:00前公告\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】彰師大 輔導與諮商學系碩士班、輔導
+ 與諮商學系婚姻與家族治療碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:1e26c9936cb579cc@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:【放榜】彰師大 特殊教育學系復健諮商碩士班
+DESCRIPTION:・特殊教育學系復健諮商碩士班（名額 3）\n  
+ 第一階段系所；純筆試（特殊教育概論），無面試；與
+ 特教系聯招\n\n資料整理自各校 116 學年度碩士班招生簡
+ 章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:24dab6a0372328e4@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+SUMMARY:【口試】中教大 諮商與應用心理學系碩士班
+DESCRIPTION:・諮商與應用心理學系碩士班（名額 9）\n  二
+ 階段：初試筆試(諮商心理學、社會科學研究法)取名額4
+ 倍+複試面試；複試網路報名3/11-3/18；正取生報到5/8\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】中教大 諮商與應用心理學系碩士班
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:1a12e92e838beb4b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+SUMMARY:【筆試】南華 生死學系碩士班生死教育與諮商組
+DESCRIPTION:・生死學系碩士班生死教育與諮商組（名額 6）
+ \n  備審40%+口試40%+筆試(諮商理論)20%；筆試10:30-12:00與口
+ 試同日；可與生死學組、哲學與生命教育碩士班互填志
+ 願\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:筆試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【筆試】南華 生死學系碩士班生死教育與諮商
+ 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:0b043646cda96715@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+SUMMARY:【口試】南華 生死學系碩士班生死教育與諮商組
+DESCRIPTION:・生死學系碩士班生死教育與諮商組（名額 6）
+ \n  備審40%+口試40%+筆試(諮商理論)20%；筆試10:30-12:00與口
+ 試同日；可與生死學組、哲學與生命教育碩士班互填志
+ 願\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:口試
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:【口試】南華 生死學系碩士班生死教育與諮商
+ 組
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:f8a7a6a586647329@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270329
+DTEND;VALUE=DATE:20270330
+SUMMARY:【放榜】市北 心理與諮商學系碩士班教育心理組
+ 、心理與諮商學系碩士班諮商組
+DESCRIPTION:・心理與諮商學系碩士班教育心理組（名額 3）
+ \n  僅筆試(教育心理學、測驗與統計)，一階段；但錄取
+ 名單隨第二階段於3/29公告；與諮商組僅能擇一報考\n\n
+ ・心理與諮商學系碩士班諮商組（名額 8）\n  二階段：
+ 初試筆試(輔導與諮商、測驗與統計)取前60名+複試面試
+ ；複試繳費3/12-3/16\n\n資料整理自各校 116 學年度碩士班
+ 招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:7fee1797e386d12d@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270329
+DTEND;VALUE=DATE:20270330
+SUMMARY:【放榜】慈濟 人類發展與心理學系碩士班臨床心
+ 理學組、人類發展與心理學系碩士班諮商心理學組
+DESCRIPTION:・人類發展與心理學系碩士班臨床心理學組（
+ 名額 4）\n  書審10%+筆試55%(心理學特論、研究方法)+口試
+ 35%，筆試與口試同日；成績單3/15；名額另加甄試缺額\n\
+ n・人類發展與心理學系碩士班諮商心理學組（名額 3）\
+ n  書審10%+筆試55%(諮商心理學、研究方法)+口試35%，筆試
+ 與口試同日；116學年新增組；名額另加甄試缺額\n\n資料
+ 整理自各校 116 學年度碩士班招生簡章，實際日期以各
+ 校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:04d7a543d94569e0@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:【放榜】交大 教育研究所碩士班甲組(主修諮商心
+ 理)、教育研究所碩士班乙組(主修教育心理)
+DESCRIPTION:・教育研究所碩士班甲組(主修諮商心理)（名額
+  5）\n  筆試(心理學研究法/諮商心理學)+口試；第二梯次
+ ；名額含在職生；複試資料3/11前email\n\n・教育研究所碩
+ 士班乙組(主修教育心理)（名額 4）\n  書審+口試；第二
+ 梯次；名額含在職生\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:9f7a368c65e859ff@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:【放榜】成大 行為醫學研究所碩士班(臨床心理學
+ 組)
+DESCRIPTION:・行為醫學研究所碩士班(臨床心理學組)（名額
+  4）\n  筆試50%+面試40%+審查10%；面試日期筆試放榜後公
+ 告；名額含甄試4名；招生名額8名含甄試4名，考試入學
+ 基數4名＋甄試缺額回流\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:5b96cfe36f5bb44d@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:【放榜】清大 教育心理與諮商學系碩士班甲組(諮
+ 商心理組) 等 3 組
+DESCRIPTION:・教育心理與諮商學系碩士班甲組(諮商心理組)
+ （名額 9）\n  筆試(英文/社會科學研究法/心理學/輔導與
+ 諮商)+複試口試；複試資料3/10 17:00前寄送\n\n・教育心理
+ 與諮商學系碩士班乙組(基礎心理組)（名額 3）\n  初試
+ 資料審查+複試口試\n\n・教育心理與諮商學系碩士班丙
+ 組(工商心理組)（名額 3）\n  筆試(英文/社會科學研究法
+ /工商心理學或管理學擇一)+複試口試；複試約名額2.5倍\
+ n\n資料整理自各校 116 學年度碩士班招生簡章，實際日
+ 期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:0db40599ebe426f9@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+SUMMARY:【放榜】嘉義 輔導與諮商學系碩士班乙組（諮商
+ 心理組） 等 3 組
+DESCRIPTION:・輔導與諮商學系碩士班乙組（諮商心理組）
+ （名額 5）\n  初試筆試40%（諮商理論與實務、諮商心理
+ 學基礎）+複試面試60%；初試擇優至多40人；面試事宜3/12
+  16:00後公告於系網；複試榜4/7 10:00\n\n・輔導與諮商學系
+ 碩士班乙組（諮商心理組）師資公費生-嘉義縣興中國小
+ （名額 公費1）\n  限具國小教師證之非公立學校正職教
+ 師；初試（書審30%+筆試30%）+複試面試40%；師資公費生
+ 名額，不計入一般生\n\n・輔導與諮商學系碩士班乙組（
+ 諮商心理組）師資公費生-臺東縣偏遠地區學校（名額 
+ 公費1）\n  師資公費生名額，不計入一般生；限具國小
+ 教師證之非公立學校正職教師；初試（書審30%+筆試30%）
+ +複試面試40%；日期依校級表\n\n資料整理自各校 116 學年
+ 度碩士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d26d0e7c5c652f64@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270409
+DTEND;VALUE=DATE:20270410
+SUMMARY:【放榜】高師 諮商心理與復健諮商研究所碩士班
+ 諮商心理組
+DESCRIPTION:・諮商心理與復健諮商研究所碩士班諮商心理
+ 組（名額 12）\n  筆試(諮商心理學與輔導)40%+複試口試60%
+ ；第二階段放榜系所，3/12公告複試名單(取42名)；正取26
+ 名含甄試生14名，甄試缺額併入\n\n資料整理自各校 116 
+ 學年度碩士班招生簡章，實際日期以各校最新公告為準
+ 。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:bed834b322ffe7e0@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270409
+DTEND;VALUE=DATE:20270410
+SUMMARY:【放榜】銘傳 諮商臨床與工商心理學系碩士班諮
+ 商心理學組 等 2 組
+DESCRIPTION:・諮商臨床與工商心理學系碩士班諮商心理學
+ 組（名額 7）\n  初試筆試（諮商心理學）取名額5倍+複
+ 試口試100%；口試<70不錄取；招生名額17名含甄試10名，
+ 基數7（甄試缺額是否流入本招生，簡章未載明）；桃園
+ 校區\n\n・諮商臨床與工商心理學系碩士班臨床心理學組
+ （名額 6）\n  初試筆試（臨床心理學）取名額3倍；複試
+ 口試50%+臨床心理學30%+書審20%；口試<70不錄取；招生名
+ 額15名含甄試9名，基數6（甄試缺額是否流入本招生，簡
+ 章未載明）；桃園校區\n\n資料整理自各校 116 學年度碩
+ 士班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:40310789232b8f6e@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:【放榜】彰師大 輔導與諮商學系碩士班、輔導與
+ 諮商學系婚姻與家族治療碩士班
+DESCRIPTION:・輔導與諮商學系碩士班（名額 14）\n  第二階
+ 段系所；初試筆試（輔導與諮商60%、測驗與統計40%）擇
+ 優36名面試，複試面試100%；與婚家班採志願序聯招\n\n・
+ 輔導與諮商學系婚姻與家族治療碩士班（名額 5）\n  第
+ 二階段系所；初試筆試同輔諮系，擇優25名面試；面試
+ 時間表3/23 17:00前公告\n\n資料整理自各校 116 學年度碩士
+ 班招生簡章，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:69952d4993a707e9@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270413
+DTEND;VALUE=DATE:20270414
+SUMMARY:【放榜】輔大 臨床心理學系碩士班
+DESCRIPTION:・臨床心理學系碩士班（名額 8）\n  乙類兩階
+ 段：初試筆試（心理學方法、基礎心理學）+複試口試50%
+ ；複試時間3/15公告於系網；名額為回流前（總20名含甄
+ 試12名）\n\n資料整理自各校 116 學年度碩士班招生簡章
+ ，實際日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:b813c93a41da7fc8@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:【放榜】中教大 諮商與應用心理學系碩士班
+DESCRIPTION:・諮商與應用心理學系碩士班（名額 9）\n  二
+ 階段：初試筆試(諮商心理學、社會科學研究法)取名額4
+ 倍+複試面試；複試網路報名3/11-3/18；正取生報到5/8\n\n
+ 資料整理自各校 116 學年度碩士班招生簡章，實際日期
+ 以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2617e0989f1a7ebe@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:【放榜】南華 生死學系碩士班生死教育與諮商組
+DESCRIPTION:・生死學系碩士班生死教育與諮商組（名額 6）
+ \n  備審40%+口試40%+筆試(諮商理論)20%；筆試10:30-12:00與口
+ 試同日；可與生死學組、哲學與生命教育碩士班互填志
+ 願\n\n資料整理自各校 116 學年度碩士班招生簡章，實際
+ 日期以各校最新公告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:e0a15f884335737b@grad-admission-116
+DTSTAMP:20261204T121510Z
+DTSTART;VALUE=DATE:20270416
+DTEND;VALUE=DATE:20270417
+SUMMARY:【放榜】中正 心理學系臨床心理學碩士班
+DESCRIPTION:・心理學系臨床心理學碩士班（名額 5）\n  筆
+ 試60%+口試40%；口試日期為預計；放榜日為預定；筆試成
+ 績及複試通知3/12前寄出（非公告日）\n\n資料整理自各
+ 校 116 學年度碩士班招生簡章，實際日期以各校最新公
+ 告為準。
+CATEGORIES:放榜
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

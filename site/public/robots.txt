@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /ics
+Sitemap: https://grad-admission-116.pages.dev/sitemap-index.xml

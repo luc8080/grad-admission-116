@@ -1,0 +1,123 @@
+// Shared types and pure helpers. Runs at build time (Astro) and in the browser (islands).
+
+export type Field = '諮商' | '臨床' | '心理學' | '認知神經';
+export type Region = '北' | '中' | '南' | '東';
+
+export interface Program {
+  id: number;       // row index in this build
+  k: string;        // stable key: school code + 5 hex of sha1(code|program)
+  c: string;        // school code
+  s: string;        // school short name
+  sf: string;       // school full name
+  p: string;        // program name
+  q: string;        // quota (一般生考試入學)
+  we: string;       // written exam: ISO date, ISO~ISO, or 無
+  wr: string;       // first-stage results / interview list
+  iv: string;       // interview
+  fr: string;       // final results
+  n: string;        // note
+  f: Field;
+  city: string;
+  rg: Region;
+}
+export interface Deadline { c: string; s: string; ev: 'registration' | 'payment' | 'document_upload'; st: string; en: string; n: string }
+export interface Session { id: number; d: string; a: string; b: string; sj: string }
+export interface School { code: string; s: string; sf: string; en: string; city: string }
+export interface Data {
+  P: Program[];
+  D: Deadline[];
+  T: Session[];
+  schools: School[];
+  verified: string;
+  unpub: [string, string][];
+}
+
+export const WK = '日一二三四五六';
+export const EVN: Record<Deadline['ev'], string> = { registration: '網路報名截止', payment: '繳費截止', document_upload: '資料上傳／寄件截止' };
+export const FIELDS: Field[] = ['諮商', '臨床', '心理學', '認知神經'];
+export const REGIONS: Region[] = ['北', '中', '南', '東'];
+export const SEASON_START = new Date(2026, 10, 1);
+export const SEASON_END = new Date(2027, 3, 30);
+
+/** Local-date parse of the first YYYY-MM-DD in s. */
+export const pd = (s?: string | null): Date | null => {
+  const m = /(\d{4})-(\d\d)-(\d\d)/.exec(s || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+};
+/** [first, last] date in a value like "2027-03-11~2027-03-22", or null. */
+export const span = (v?: string | null): [Date, Date] | null => {
+  const ds = (v || '').match(/\d{4}-\d\d-\d\d/g);
+  return ds ? [pd(ds[0])!, pd(ds[ds.length - 1])!] : null;
+};
+export const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
+export const wk = (d: Date) => `（${WK[d.getDay()]}）`;
+export const fd = (d: Date) => `${md(d)}${wk(d)}`;
+export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+export const daysBetween = (a: Date, b: Date) => Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / 864e5);
+export const hm = (s?: string) => { const m = /(\d\d):(\d\d)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+export const tm = (s?: string) => (/(\d\d:\d\d)/.exec(s || '') || [])[1] || '';
+export const fspan = (v: string) => {
+  const s = span(v);
+  if (!s) return v || '未載明';
+  return +s[0] === +s[1] ? md(s[0]) : `${md(s[0])}–${md(s[1])}`;
+};
+/** Position (0–100) of a date on the Nov–Apr season axis. */
+export const seasonPos = (d: Date) => {
+  const n = daysBetween(SEASON_START, SEASON_END) + 1;
+  return Math.max(0, Math.min(100, daysBetween(SEASON_START, d) / n * 100));
+};
+export const seasonDays = () => daysBetween(SEASON_START, SEASON_END) + 1;
+
+export const registrationOf = (data: Data) => {
+  const reg: Record<string, Deadline> = {};
+  for (const d of data.D) if (d.ev === 'registration') reg[d.c] = d;
+  return reg;
+};
+export const sessionsOf = (data: Data) => {
+  const out: Record<number, Session[]> = {};
+  for (const t of data.T) (out[t.id] ||= []).push(t);
+  return out;
+};
+export const programPath = (p: Program) => `/p/${p.k}`;
+export const schoolPath = (code: string) => `/s/${code}`;
+
+// ---------- exam blocks and clashes ----------
+export interface Block { id: number; d: string; a: number; b: number; sj: string; ta?: string; tb?: string; u?: boolean }
+
+/** Written-exam blocks for one program; a day with no published timetable becomes one 08:00–18:00 "unknown" block. */
+export function blocks(p: Program, sessions: Session[] = []): Block[] {
+  const s = span(p.we);
+  if (!s) return [];
+  const timed = sessions.filter(t => hm(t.a) != null);
+  if (timed.length) return timed.map(t => ({ id: p.id, d: t.d, a: hm(t.a)!, b: hm(t.b)!, sj: t.sj, ta: t.a, tb: t.b }));
+  const out: Block[] = [];
+  for (let d = new Date(s[0]); d <= s[1]; d.setDate(d.getDate() + 1)) out.push({ id: p.id, d: ymd(d), a: 480, b: 1080, u: true, sj: '時段未公告' });
+  return out;
+}
+export const overlaps = (x: Block, y: Block) => x.id !== y.id && x.d === y.d && x.a < y.b && y.a < x.b;
+
+export interface Clash { d: string; ids: [number, number]; unknown: boolean; segs: string[] }
+/** Every pair of different programs whose written-exam blocks overlap on the same day. */
+export function clashes(ps: Program[], sess: Record<number, Session[]>): Clash[] {
+  const bl = ps.flatMap(p => blocks(p, sess[p.id]));
+  const out: Record<string, Clash> = {};
+  for (let i = 0; i < bl.length; i++) for (let j = i + 1; j < bl.length; j++) {
+    const x = bl[i], y = bl[j];
+    if (!overlaps(x, y)) continue;
+    const ids: [number, number] = [Math.min(x.id, y.id), Math.max(x.id, y.id)];
+    const k = `${x.d}|${ids.join('|')}`;
+    const c = (out[k] ||= { d: x.d, ids, unknown: false, segs: [] });
+    c.unknown ||= !!(x.u || y.u);
+    if (!x.u && !y.u) c.segs.push(`${x.ta}–${x.tb} ${x.sj} × ${y.sj}`);
+  }
+  return Object.values(out).sort((a, b) => a.d.localeCompare(b.d));
+}
+
+/** Upcoming deadlines (end date today or later), optionally limited to some schools. */
+export function upcomingDeadlines(data: Data, today: Date, codes?: Set<string>) {
+  return data.D
+    .map(d => ({ ...d, e: pd(d.en) }))
+    .filter((d): d is Deadline & { e: Date } => !!d.e && daysBetween(today, d.e) >= 0 && (!codes || codes.has(d.c)))
+    .sort((x, y) => +x.e - +y.e || x.en.localeCompare(y.en));
+}

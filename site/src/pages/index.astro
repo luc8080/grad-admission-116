@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Home from '../components/Home.tsx';
+import { loadData } from '../lib/load';
+import { sampleKeysOf } from '../lib/sample';
+import { ymd } from '../lib/model';
+const data = loadData();
+---
+<Base title="心輔碩士班考季" active="home" description={`116 學年度心理、諮商、臨床心理相關碩士班考試入學：${data.P.length} 組、${data.schools.length} 校的報名、筆試、口試、放榜日程，與跨校撞期檢查。`}>
+  <Home client:load data={data} buildDate={ymd(new Date())} sampleKeys={sampleKeysOf(data)} />
+</Base>

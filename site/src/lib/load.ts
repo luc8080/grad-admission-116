@@ -1,0 +1,129 @@
+// Build-time data loader: reads ../data/*.csv, validates, and returns the site Data object.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { z } from 'zod';
+import type { Data, Field, Program, Region } from './model';
+
+// Builds run from site/; the CSVs live in the repository's data/ folder.
+const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
+export const VERIFIED = '2026-12-04';
+
+const CITY: Record<string, string> = {
+  ccu: '嘉義', cgu: '桃園', cycu: '桃園', fgu: '宜蘭', fju: '新北', mcu: '桃園', nccu: '台北', ncku: '台南',
+  ncnu: '南投', ncu: '桃園', ncue: '彰化', ncyu: '嘉義', ndhu: '花蓮', nhu: '嘉義', nknu: '高雄', nptu: '屏東',
+  ntcu: '台中', nthu: '新竹', ntnu: '台北', ntu: '台北', ntue: '台北', ntunhs: '台北', nutn: '台南', nycu: '新竹',
+  tcu: '花蓮', tku: '新北', utaipei: '台北', ntpu: '新北', ntust: '台北', ust: '桃園', nchu: '台中',
+};
+const REGION: Record<string, Region> = {
+  台北: '北', 新北: '北', 桃園: '北', 新竹: '北', 宜蘭: '北', 台中: '中', 彰化: '中', 南投: '中',
+  嘉義: '南', 台南: '南', 高雄: '南', 屏東: '南', 花蓮: '東',
+};
+const UNPUBLISHED: [string, string][] = [
+  ['高醫', '預計 12 月中'], ['文化', '預計 12 月下旬'], ['中山醫', '預計 12 月下旬'],
+  ['亞洲', '預計 1 月初'], ['東吳', '報名時程調整，另行公告'], ['玄奘', '預計 2 月'],
+];
+
+/** RFC 4180 CSV → array of objects keyed by the header row. */
+export function parseCsv(text: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let row: string[] = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.some(c => c !== '')) rows.push(row);
+      row = [];
+    } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); if (row.some(c => c !== '')) rows.push(row); }
+  const [head, ...body] = rows;
+  return body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+const read = (name: string) => parseCsv(readFileSync(DATA_DIR + name, 'utf8'));
+
+const DATEISH = /^(\d{4}-\d\d-\d\d(~\d{4}-\d\d-\d\d)?|無)$/;
+const ProgramRow = z.object({
+  code: z.string().regex(/^[a-z]+$/),
+  school: z.string().min(1),
+  program: z.string().min(1),
+  quota: z.string().regex(/^(\d+|公費\d+)$/, 'quota'),
+  written_exam: z.string().regex(DATEISH, 'written_exam'),
+  written_results: z.string().regex(DATEISH, 'written_results'),
+  interview: z.string().regex(DATEISH, 'interview'),
+  final_results: z.string().regex(DATEISH, 'final_results'),
+  note: z.string(),
+});
+const ScheduleRow = z.object({
+  code: z.string(), event: z.string(),
+  start: z.string().regex(/^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/),
+  end: z.string().regex(/^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/),
+  note: z.string(),
+});
+const TimetableRow = z.object({
+  code: z.string(), school: z.string(), program: z.string(),
+  date: z.string().regex(/^\d{4}-\d\d-\d\d$/),
+  start: z.string().regex(/^(|\d\d:\d\d)$/), end: z.string().regex(/^(|\d\d:\d\d)$/),
+  subject: z.string().min(1), source: z.string(),
+});
+
+export function fieldOf(name: string): Field {
+  const g = name.split('碩士班').pop() || name;
+  for (const t of [g, name]) {
+    if (t.includes('教育心理學組')) return '心理學';
+    if (t.includes('臨床')) return '臨床';
+    if (/諮商|輔導/.test(t)) return '諮商';
+    if (/神經|腦與心智/.test(t)) return '認知神經';
+  }
+  return '心理學';
+}
+const cityOf = (code: string, program: string) => (code === 'nycu' && program.includes('神經') ? '台北' : CITY[code]);
+export const keyOf = (code: string, program: string) => code + createHash('sha1').update(`${code}|${program}`).digest('hex').slice(0, 5);
+
+let cache: Data | null = null;
+export function loadData(): Data {
+  if (cache) return cache;
+  const schoolRows = read('schools.csv');
+  const sch = Object.fromEntries(schoolRows.map(r => [r.code, r]));
+  const progs = read('psych_programs.csv').map((r, i) => {
+    const v = ProgramRow.safeParse(r);
+    if (!v.success) throw new Error(`psych_programs.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);
+    if (!sch[r.code]) throw new Error(`unknown school code ${r.code}`);
+    return v.data;
+  });
+  const P: Program[] = progs.map((r, i) => {
+    const city = cityOf(r.code, r.program);
+    if (!city) throw new Error(`no city for ${r.code}`);
+    return {
+      id: i, k: keyOf(r.code, r.program), c: r.code, s: r.school, sf: sch[r.code].name_zh, p: r.program, q: r.quota,
+      we: r.written_exam, wr: r.written_results, iv: r.interview, fr: r.final_results, n: r.note,
+      f: fieldOf(r.program), city, rg: REGION[city],
+    };
+  });
+  if (new Set(P.map(p => p.k)).size !== P.length) throw new Error('duplicate program keys');
+  const codes = new Set(P.map(p => p.c));
+  const D = read('schedule.csv').map((r, i) => {
+    const v = ScheduleRow.safeParse(r);
+    if (!v.success) throw new Error(`schedule.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);
+    return v.data;
+  }).filter(r => codes.has(r.code) && ['registration', 'payment', 'document_upload'].includes(r.event))
+    .map(r => ({ c: r.code, s: sch[r.code].name_zh_short, ev: r.event as Data['D'][number]['ev'], st: r.start, en: r.end, n: r.note }));
+  const pid = new Map(P.map(p => [`${p.c}|${p.p}`, p.id]));
+  const T = read('exam_timetable.csv').map((r, i) => {
+    const v = TimetableRow.safeParse(r);
+    if (!v.success) throw new Error(`exam_timetable.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);
+    const id = pid.get(`${r.code}|${r.program}`);
+    if (id == null) throw new Error(`exam_timetable.csv row ${i + 2}: program not in psych_programs.csv`);
+    return { id, d: r.date, a: r.start, b: r.end, sj: r.subject };
+  });
+  const schools = [...codes].map(code => ({ code, s: sch[code].name_zh_short, sf: sch[code].name_zh, en: sch[code].name_en, city: CITY[code] }));
+  cache = { P, D, T, schools, verified: VERIFIED, unpub: UNPUBLISHED };
+  return cache;
+}

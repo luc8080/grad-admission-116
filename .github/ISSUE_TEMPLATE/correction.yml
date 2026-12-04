@@ -1,0 +1,23 @@
+name: 資料更正
+description: 回報日期、名額、考科等錯誤，或學校發布了更正公告
+title: "[更正] "
+labels: [correction]
+body:
+  - type: input
+    id: program
+    attributes:
+      label: 學校與系所組
+      placeholder: 例如：台大 心理學系碩士班臨床心理學組
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes:
+      label: 哪裡有誤
+      description: 網站上目前寫的內容，以及正確的內容
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: 官方來源
+      description: 簡章頁碼或學校公告網址（請提供 *.edu.tw 官方來源）
+    validations: { required: true }
