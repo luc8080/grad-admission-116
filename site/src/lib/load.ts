@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { Component, Data, Extras, Field, Program, Region, Requirement } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
-const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
+export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
 export const VERIFIED = '2026-12-04';
 
 const CITY: Record<string, string> = {
@@ -47,7 +47,7 @@ export function parseCsv(text: string): Record<string, string>[] {
   const [head, ...body] = rows;
   return body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
-const read = (name: string) => parseCsv(readFileSync(DATA_DIR + name, 'utf8'));
+export const read = (name: string) => parseCsv(readFileSync(DATA_DIR + name, 'utf8'));
 
 const DATEISH = /^(\d{4}-\d\d-\d\d(~\d{4}-\d\d-\d\d)?|無)$/;
 const ProgramRow = z.object({

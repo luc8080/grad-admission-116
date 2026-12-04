@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import LineChart from '../components/LineChart.tsx';
+import { careers } from '../lib/careers';
+import { loadData } from '../lib/load';
+
+const C = careers();
+const data = loadData();
+const KINDS = [{ k: '臨床心理師', cls: 'clin', shape: 'square' as const }, { k: '諮商心理師', cls: 'couns', shape: 'circle' as const }];
+const n = (v: number) => v.toLocaleString('zh-TW');
+
+// Practitioners: national series + latest county split.
+const nat = C.practitioners.filter(r => r.region === '全國');
+const years = [...new Set(nat.map(r => +r.year))].sort();
+const lastY = years[years.length - 1], firstY = years[0];
+const natOf = (k: string, y: number) => +(nat.find(r => r.kind === k && +r.year === y)?.count ?? 0);
+const practSeries = KINDS.map(K => ({ name: K.k.replace('心理師', ''), cls: K.cls, shape: K.shape, points: years.map(y => ({ x: y, y: natOf(K.k, y) || null })) }));
+const countyY = Math.max(0, ...C.practitioners.filter(r => r.region !== '全國').map(r => +r.year));
+const county = (k: string) => C.practitioners.filter(r => r.kind === k && r.region !== '全國' && +r.year === countyY).map(r => ({ region: r.region, v: +r.count })).sort((a, b) => b.v - a.v);
+const TOPN = 8;
+
+// Exam: one point per year; years with two sittings are combined (passed ÷ attendees), sittings listed in the note.
+const eYears = [...new Set(C.exam.map(r => +r.year))].sort();
+const examYear = (k: string, y: number) => {
+  const rs = C.exam.filter(r => r.kind === k && +r.year === y);
+  if (!rs.length) return null;
+  const att = rs.reduce((s, r) => s + +r.attendees, 0), pas = rs.reduce((s, r) => s + +r.passed, 0);
+  return { rate: rs.length === 1 ? +rs[0].pass_rate : Math.round(pas / att * 10000) / 100, att, pas, note: rs.length > 1 ? rs.map(r => `${r.sitting} ${r.pass_rate}%`).join('、') : '' };
+};
+const examSeries = KINDS.map(K => ({ name: K.k.replace('心理師', ''), cls: K.cls, shape: K.shape, points: eYears.map(y => { const e = examYear(K.k, y); return { x: y, y: e?.rate ?? null, note: e ? `${e.pas}/${e.att} 人${e.note ? `（${e.note}）` : ''}` : undefined }; }) }));
+const passSeries = KINDS.map(K => ({ name: K.k.replace('心理師', ''), cls: K.cls, shape: K.shape, points: eYears.map(y => ({ x: y, y: examYear(K.k, y)?.pas ?? null })) }));
+const lastE = eYears[eYears.length - 1];
+const twoSit = C.exam.some(r => r.sitting.startsWith('第二'));
+const pracSrc = [...new Map(C.practitioners.map(r => [r.source_url, r])).values()];
+const deptName = (code: string) => data.schools.find(s => s.code === code)?.s || code;
+const outBySchool = [...new Set(C.outcomes.map(o => o.code))].map(code => ({ code, s: deptName(code), rows: C.outcomes.filter(o => o.code === code) })).sort((a, b) => data.schools.findIndex(s => s.code === a.code) - data.schools.findIndex(s => s.code === b.code));
+// Salary: latest survey year only; the occupation merges social workers and psychologists.
+const sal = (m: string, y?: number) => C.salary.filter(r => r.measure === m && (y == null || +r.year === y));
+const salY = Math.max(0, ...C.salary.filter(r => r.measure.startsWith('經常性薪資')).map(r => +r.year));
+const incY = Math.max(0, ...C.salary.filter(r => r.measure.startsWith('全年薪資所得')).map(r => +r.year));
+const ALL = '工業及服務業';
+const salInd = C.salary.filter(r => r.measure.startsWith('經常性薪資｜') && +r.year === salY).map(r => { const ind = r.measure.split('｜')[1]; return { ind, pay: +r.value, emp: +(sal(`月底受僱員工人數｜${ind}`, salY)[0]?.value ?? 0) }; });
+const pay = sal(`經常性薪資｜${ALL}`, salY)[0], inc = sal(`全年薪資所得｜${ALL}`, incY)[0], emp = sal(`月底受僱員工人數｜${ALL}`, salY)[0];
+const salTiles = [
+  pay && { label: `${salY} 年 7 月經常性薪資`, v: `${n(+pay.value)} 元`, sub: '每月平均，全體行業' },
+  inc && { label: `${incY} 年全年薪資所得`, v: `${inc.value} 萬元`, sub: '全年在職者平均，含獎金' },
+  emp && { label: `${salY} 年 7 月受僱人數`, v: n(+emp.value), sub: '本職類全時受僱者推估' },
+];
+// Openings: only cited as a caveat (the government job bank carries very few psychologist postings).
+const openNat = C.openings.filter(r => r.region === '全國');
+const openDate = openNat[0]?.date || '';
+const openAll = +(openNat.find(r => r.keyword.includes('全部'))?.count ?? 0), openPsy = +(openNat.find(r => r.keyword === '心理師')?.count ?? 0);
+const LEVEL = { department: '系所', university: '全校', career_center: '職涯中心' } as const;
+---
+<Base title="出路與執照" active="careers" description="臨床心理師、諮商心理師的國家考試及格率、執業人數與縣市分布，以及各校畢業生流向的官方資料連結。">
+  <section class="phero">
+    <div class="wrap">
+      <div class="ph-grid">
+        <div>
+          <h1>出路與執照</h1>
+          <p class="ph-sub">心理師是需要國家考試的專門職業。這裡整理政府公開的統計，協助了解考照與執業的概況。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <main class="wrap" id="main">
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#overview">概況</a><a href="#exam">心理師考試</a><a href="#practice">執業人數</a>{C.salary.length > 0 && <a href="#salary">薪資</a>}{C.outcomes.length > 0 && <a href="#outcomes">畢業生流向</a>}<a href="#sources">資料來源</a></div>
+
+    <section id="overview" class="sec" style="margin-top:0">
+      <div class="stat-row">
+        {KINDS.map(K => <div class="stile"><small>{lastY} 年底執業{K.k}</small><b class="n">{n(natOf(K.k, lastY))}</b><span>{firstY} 年為 {n(natOf(K.k, firstY))} 人</span></div>)}
+        {KINDS.map(K => { const e = examYear(K.k, lastE); return e && <div class="stile"><small>{lastE} 年{K.k}考試及格率</small><b class="n">{e.rate}%</b><span>到考 {n(e.att)} 人，及格 {n(e.pas)} 人</span></div>; })}
+      </div>
+      <p class="src-note">數字反映過去的統計，不代表未來的就業或錄取結果。各項定義與限制請見各圖下方說明。</p>
+    </section>
+
+    <section id="exam" class="sec">
+      <h2>心理師考試（專技高考）</h2>
+      <p class="lede" style="margin-bottom:14px">碩士畢業並完成全職實習後，才能報考臨床或諮商心理師考試。</p>
+      <div class="cgrid">
+        <LineChart client:visible title={`及格率，${eYears[0]}–${lastE}`} series={examSeries} unit="%" dp={2} yMax={100} />
+        <LineChart client:visible title={`及格人數，${eYears[0]}–${lastE}`} series={passSeries} unit=" 人" />
+      </div>
+      {twoSit && <p class="src-note">{eYears[0]}–2020 年每年舉辦兩次，圖中為兩次合計（及格人數 ÷ 到考人數）；各次數字見資料表。2021 年起考選部統計每年一次。</p>}
+    </section>
+
+    <section id="practice" class="sec">
+      <h2>執業人數</h2>
+      <p class="lede" style="margin-bottom:14px">領有證書並辦理執業登記的人數，涵蓋醫院、診所、心理治療所、心理諮商所、學校與社福機構等執業場所。</p>
+      <div class="cgrid">
+        <LineChart client:visible title={`全國執業人數（年底），${firstY}–${lastY}`} series={practSeries} unit=" 人" mark={{ x: 2018, label: '統計範圍擴大' }} />
+        <div class="facts">
+          {KINDS.map(K => { const a = natOf(K.k, 2018), b = natOf(K.k, lastY); return a > 0 && <div><small>{K.k}，2018 → {lastY}</small><b class="n">{n(a)} → {n(b)}</b><span>{lastY - 2018} 年間增加 {n(b - a)} 人，約 {(b / a).toFixed(1)} 倍</span></div>; })}
+          <p class="src-note">2018 年起統計範圍擴大至更多非醫療機構（如學校、社福機構），2017 年以前的數字偏低，不能直接比較。這裡以 2018 年為起點計算增幅。</p>
+        </div>
+      </div>
+      {countyY > 0 && <>
+        <h3 style="margin:28px 0 12px">{countyY} 年底，各縣市執業人數</h3>
+        <div class="cgrid">
+          {KINDS.map(K => { const rs = county(K.k), max = rs[0]?.v || 1, top = rs.slice(0, TOPN), rest = rs.slice(TOPN).reduce((s, r) => s + r.v, 0);
+            return <figure class="chart"><figcaption class="ch-title">{K.k}</figcaption>
+              <ul class="blist" style="margin-top:10px">{top.map(r => <li><span>{r.region}</span><span class="bar" style={{ width: `${r.v / max * 100}%`, background: `var(--s-${K.cls})` }} /><span class="v n">{n(r.v)}</span></li>)}
+                {rest > 0 && <li class="rest"><span>其他 {rs.length - TOPN} 縣市</span><span class="v n">{n(rest)}</span></li>}</ul>
+              <details class="ch-table"><summary>完整資料表</summary><table><thead><tr><th>縣市</th><th>人數</th></tr></thead><tbody>{rs.map(r => <tr><td>{r.region}</td><td class="n">{n(r.v)}</td></tr>)}</tbody></table></details>
+            </figure>; })}
+        </div>
+      </>}
+    </section>
+
+    {C.salary.length > 0 && <section id="salary" class="sec">
+      <h2>薪資</h2>
+      <p class="lede" style="margin-bottom:14px">勞動部職類別薪資調查沒有單獨列出心理師。最接近的職類是「社工師、心理專業人員」，數字是社工師與心理師合併的平均。</p>
+      <div class="stat-row">{salTiles.map(t => t && <div class="stile"><small>{t.label}</small><b class="n">{t.v}</b><span>{t.sub}</span></div>)}</div>
+      <table class="dtable" style="margin-top:16px"><caption class="ch-title" style="text-align:left">{salY} 年 7 月經常性薪資，依行業</caption><thead><tr><th>行業範圍</th><th>經常性薪資（元／月）</th><th>受僱人數</th></tr></thead>
+        <tbody>{salInd.map(r => <tr><td>{r.ind}</td><td class="n">{n(r.pay)}</td><td class="n">{r.emp ? n(r.emp) : '—'}</td></tr>)}</tbody></table>
+      <p class="src-note">經常性薪資不含加班費與非按月發給的獎金。調查對象是工業及服務業的全時受僱者，不含公部門、各級學校（專任輔導教師、大學諮商中心等），也不含自行開業者與兼職者。細職類樣本較少，請把數字當作參考範圍。</p>
+    </section>}
+
+    {C.outcomes.length > 0 && <section id="outcomes" class="sec">
+      <h2>各校畢業生流向</h2>
+      <p class="lede" style="margin-bottom:14px">各校公開的畢業生升學、就業調查。內容與年度依學校公告為準。</p>
+      <ul class="plist outl">{outBySchool.map(g => <li><b>{g.s}</b>{g.rows.map(o => <div><a href={o.url} target="_blank" rel="noopener">{o.department}</a> <span class="meta">（{LEVEL[o.level]}資料{o.latest ? `・${o.latest}` : ''}）</span></div>)}</li>)}</ul>
+    </section>}
+
+    <section id="sources" class="sec prose">
+      <h2>資料來源與說明</h2>
+      <ul>
+        {C.exam.length > 0 && <li>心理師考試：考選部「各種考試統計」中專門職業及技術人員高等考試心理師之報考人數、到考人數、及格人數與及格率（{eYears[0]}–{lastE}）。</li>}
+        {C.practitioners.length > 0 && <li>執業人數：衛生福利部統計處《醫事機構服務量統計年報》「機構暨人員開(執)業場所執業醫事人員數─按縣市別分」，各年年底數。<a href={pracSrc[pracSrc.length - 1]?.source_url} target="_blank" rel="noopener">最新年度原始表格</a>。</li>}
+        {C.salary.length > 0 && <li>薪資：勞動部統計處「職類別薪資調查」（112–114 年調查）表3 與表18，職類「社工師、心理專業人員」（職類代碼 263590）。112 年起行業分類改編，不與更早年度比較。</li>}
+        {openDate && <li>職缺：本站曾統計勞動力發展署「台灣就業通」開放資料，{openDate} 全部 {n(openAll)} 筆職缺中，提到「心理師」的只有 {n(openPsy)} 筆。心理師職缺多刊登於醫院、學校、政府機關或民間人力銀行，這個數字無法代表實際需求，因此不列出。</li>}
+        <li>完整的出處、表號與抽查紀錄見 <a href="https://github.com/luc8080/grad-admission-116/tree/main/data/careers">GitHub 上的 data/careers</a>。</li>
+      </ul>
+    </section>
+  </main>
+</Base>

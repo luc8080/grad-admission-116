@@ -60,7 +60,7 @@ test('program pages are indexable with dates and structured data', async ({ page
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
-  for (const path of ['/', '/list', '/plan', '/p/ntu0488c', '/s/ntu']) {
+  for (const path of ['/', '/list', '/plan', '/careers', '/p/ntu0488c', '/s/ntu']) {
     await page.goto(path);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, path).toBeLessThanOrEqual(0);
@@ -94,4 +94,19 @@ test('progress checklist ticks persist and update the count', async ({ page }) =
   await expect(page.locator('.task input').first()).toBeChecked();
   await page.goto('/');
   await expect(page.locator('.me-big')).toContainText('1／');
+});
+
+test('careers page shows licence statistics with sources', async ({ page }) => {
+  await page.goto('/careers');
+  await expect(page.getByRole('heading', { name: '出路與執照', level: 1 })).toBeVisible();
+  const chart = page.locator('.ch-plot svg').first();
+  await chart.scrollIntoViewIfNeeded();
+  await expect(page.locator('astro-island:has(.ch-plot)').first()).not.toHaveAttribute('ssr');
+  await chart.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.ch-tip').first()).toBeVisible();
+  await expect(page.locator('#sources')).toContainText('考選部');
+  await expect(page.locator('#sources')).toContainText('衛生福利部');
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('#main').getByRole('link', { name: '出路與執照' })).toBeVisible();
 });

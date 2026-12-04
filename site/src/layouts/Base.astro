@@ -5,7 +5,7 @@ import NavCount from '../components/NavCount.tsx';
 import { loadData } from '../lib/load';
 import { sampleKeysOf } from '../lib/sample';
 
-interface Props { title: string; description: string; active?: 'home' | 'list' | 'plan' | 'about'; jsonld?: object; noindex?: boolean; og?: string }
+interface Props { title: string; description: string; active?: 'home' | 'list' | 'plan' | 'careers' | 'about'; jsonld?: object; noindex?: boolean; og?: string }
 const { title, description, active, jsonld, noindex, og = '/og/site.png' } = Astro.props;
 const ogUrl = new URL(og, Astro.site).href;
 const data = loadData();
@@ -16,6 +16,7 @@ const nav = [
   { v: 'home', href: '/', label: '首頁', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
   { v: 'list', href: '/list', label: '系所', icon: 'M4 6h16M4 12h16M4 18h10' },
   { v: 'plan', href: '/plan', label: '我的清單', icon: 'M6 3h12v18l-6-4-6 4z' },
+  { v: 'careers', href: '/careers', label: '出路', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
 ];
 ---
 <!DOCTYPE html>
@@ -63,7 +64,7 @@ const nav = [
       <p>整理 116 學年度心理、諮商、臨床心理相關碩士班考試入學日程。資料整理自各校招生簡章，經程式比對與 Codex 交叉核對（{data.verified}）。本站非官方網站，日期、名額、考科以各校最新公告為準。</p>
     </div>
     <div><b>網站</b><ul><li><a href="/">首頁</a></li><li><a href="/list">系所列表</a></li><li><a href="/plan">我的清單</a></li></ul></div>
-    <div><b>資料</b><ul><li><a href="/about">關於與資料說明</a></li><li><a href="/about#log">更正紀錄</a></li><li><a href="/about#faq">常見問題</a></li></ul></div>
+    <div><b>資料</b><ul><li><a href="/careers">出路與執照</a></li><li><a href="/about">關於與資料說明</a></li><li><a href="/about#log">更正紀錄</a></li><li><a href="/about#faq">常見問題</a></li></ul></div>
     <div><b>參與</b><ul><li><a href="https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml">回報錯誤</a></li><li><a href="https://github.com/luc8080/grad-admission-116">原始碼與資料</a></li></ul></div>
   </div></footer>
   <script>

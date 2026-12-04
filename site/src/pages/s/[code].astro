@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { FieldTag, ProgramName, Route, stationsOf } from '../../components/Visual.tsx';
 import { linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
+import Outcomes from '../../components/Outcomes.astro';
 import { EVN, type School, fd, fspan, pd, startOfDay, tm } from '../../lib/model';
 
 export function getStaticPaths() {
@@ -54,5 +55,6 @@ const regEnd = reg && pd(reg.en);
         <p class="src">資料來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對日期 {data.verified}），實際內容以學校最新公告為準。<a href="/about#verify">核對方式</a></p>
       </aside>
     </div>
+    <Outcomes code={s.code} school={s.s} style="margin-top:16px" />
   </main>
 </Base>

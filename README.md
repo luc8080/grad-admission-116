@@ -20,6 +20,12 @@ data/      結構化資料（網站與 Excel 都從這裡產生）
            program_requirements.csv：口試資格、應繳資料、推薦信、報名費、簡章頁碼
            school_links.csv：各校 116 學年度簡章的官方網頁（僅 *.edu.tw，附查證日期與頁面摘錄）
            sources.md：補抓簡章的官方來源網址
+           careers/：出路與執照頁的政府統計（只取 *.gov.tw、*.edu.tw，見 SOURCES_*.md）
+             practitioners.csv：衛福部，臨床／諮商心理師執業人數（全國與各縣市）
+             licensing_exam.csv：考選部，心理師考試到考、及格人數與及格率
+             salary.csv：勞動部職類別薪資調查（職類「社工師、心理專業人員」，非僅心理師）
+             openings.csv：台灣就業通開放資料的職缺數彙總（只存數量，不存職缺內容）
+             outcome_links_*.csv：各校公開的畢業生流向頁面
            *_audit_*.md、corrections_check_*.md：核對紀錄（Codex 逐欄核對、各校更正公告檢查）
 site/      網站（Astro + Preact，部署到 Cloudflare Pages）
 scripts/   資料處理腳本（extract_text.sh、build_excel.py、build_ics.py）
@@ -58,6 +64,7 @@ npm run build      # 產生 dist/
 - 成大、市北的簡章含在職專班；中教大含博士班；台聯大是系統聯招。
 - 東華：原本的簡章只是節錄，已改用官網全文。
 - 台大、長庚、銘傳、佛光：簡章由官網補抓（見 `data/sources.md`）。
+- 出路與執照：薪資數字是社工師與心理師合併的平均；台灣就業通的心理師職缺很少，網站不列出職缺數。不使用民間人力銀行資料。
 - 尚未公告 116 簡章：高醫、東吳、中山醫、文化、亞洲、玄奘。
 
 ## 授權

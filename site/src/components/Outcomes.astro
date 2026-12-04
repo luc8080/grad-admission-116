@@ -1,0 +1,14 @@
+---
+// Graduate-outcome links published by the school, plus a pointer to the national licence statistics.
+import { careers } from '../lib/careers';
+interface Props { code: string; school: string; style?: string }
+const { code, school, style } = Astro.props;
+const rows = careers().outcomes.filter(o => o.code === code);
+const LEVEL = { department: '系所資料', university: '全校資料', career_center: '職涯中心' } as const;
+---
+<div class="tile" style={style}>
+  <h2>畢業後的出路</h2>
+  {rows.length > 0 ? <ul class="plist outl">{rows.map(o => <li><a href={o.url} target="_blank" rel="noopener">{school}{o.department} 畢業生流向</a><div class="meta">{LEVEL[o.level]}{o.latest ? `・${o.latest}` : ''}</div></li>)}</ul>
+    : <p class="meta" style="margin-top:0">{school}尚未找到公開的系所畢業生流向資料。</p>}
+  <p class="meta">心理師考試及格率、全國與各縣市執業人數，見<a href="/careers">出路與執照</a>。</p>
+</div>
