@@ -18,3 +18,13 @@ describe('exam components', () => {
     }
   });
 });
+
+describe('official links', () => {
+  it('every school with programs has a verified .edu.tw link', async () => {
+    const { linksOf } = await import('../src/lib/load');
+    const L = linksOf();
+    for (const s of loadData().schools) {
+      expect(L[s.code]?.url, s.code).toMatch(/^https:\/\/[^/]+\.edu\.tw(\/|$)/);
+    }
+  });
+});

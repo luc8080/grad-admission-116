@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AddButton from '../../components/AddButton.tsx';
-import { extrasOf, loadData } from '../../lib/load';
+import { extrasOf, linksOf, loadData } from '../../lib/load';
+import OfficialLink from '../../components/OfficialLink.astro';
 import { sampleKeysOf } from '../../lib/sample';
 import { FieldIcon, FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
 import { type Program, daysBetween, fspan, md, registrationOf, sessionsOf, span, startOfDay, tm, wk } from '../../lib/model';
@@ -68,6 +69,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
     <div class="dgrid">
       <div>
         <h2 id="timeline">完整時程</h2>
+        <OfficialLink link={linksOf()[p.c]} school={p.s} />
         <ul class="tl">
           {steps.map(s => (
             <li><span class="n">{s.when}</span><div><b>{s.what}</b>

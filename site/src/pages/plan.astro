@@ -8,6 +8,13 @@ const data = loadData();
 const site = (Astro.site?.origin || '').replace(/\/$/, '');
 ---
 <Base title="我的清單與撞期檢查" active="plan" noindex description="把想報考的碩士班加入清單，檢查筆試是否撞期，並分享清單或訂閱行事曆。">
-  <Plan client:only="preact" data={data} buildDate={ymd(new Date())} sampleKeys={sampleKeysOf(data)} site={site} />
+  <Plan client:only="preact" data={data} buildDate={ymd(new Date())} sampleKeys={sampleKeysOf(data)} site={site}>
+    <main class="wrap" id="main" slot="fallback" aria-busy="true">
+      <h1>我的清單</h1>
+      <p class="lede">正在讀取清單…</p>
+      <div class="skel" aria-hidden="true"><i /><i /><i /></div>
+      <div class="skel tall" aria-hidden="true"><i /></div>
+    </main>
+  </Plan>
   <noscript><main class="wrap"><p>撞期檢查需要開啟 JavaScript。</p></main></noscript>
 </Base>

@@ -117,6 +117,25 @@ function loadExtras(pid: Map<string, string>): Extras | undefined {
   return X;
 }
 
+const LinkRow = z.object({
+  code: z.string(), url: z.string().regex(/^https:\/\/[^/]+\.edu\.tw(\/|$)/, 'official .edu.tw https url'),
+  kind: z.enum(['landing', 'pdf', 'office_index']), status: z.string(), checked: z.string(), evidence: z.string(),
+});
+export interface OfficialLink { url: string; kind: 'landing' | 'pdf' | 'office_index'; checked: string }
+let lcache: Record<string, OfficialLink> | null = null;
+/** Verified official brochure pages by school code (only status ok). */
+export function linksOf(): Record<string, OfficialLink> {
+  if (lcache) return lcache;
+  lcache = {};
+  if (!existsSync(DATA_DIR + 'school_links.csv')) return lcache;
+  read('school_links.csv').forEach((r, i) => {
+    const v = LinkRow.safeParse(r);
+    if (!v.success) throw new Error(`school_links.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);
+    if (v.data.status === 'ok' && v.data.url) lcache![v.data.code] = { url: v.data.url, kind: v.data.kind, checked: v.data.checked };
+  });
+  return lcache;
+}
+
 export function fieldOf(name: string): Field {
   const g = name.split('碩士班').pop() || name;
   for (const t of [g, name]) {

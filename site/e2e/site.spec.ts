@@ -13,7 +13,7 @@ test('home shows a countdown and the season strip', async ({ page }) => {
 
 test('list filters by field and keeps the filter in the URL', async ({ page, isMobile }) => {
   await page.goto('/list');
-  const items = isMobile ? page.locator('.card') : page.locator('.grow');
+  const items = page.locator('.item');
   await expect(items).toHaveCount(62);
   if (isMobile) await page.getByRole('button', { name: '篩選' }).click();
   await page.getByRole('button', { name: '臨床', exact: true }).click();
@@ -27,7 +27,7 @@ test('a new visitor starts with an empty list and can add to it', async ({ page 
   await expect(page.getByText('尚未加入系所')).toBeVisible();
   await expect(page.locator('nav .cnt')).toHaveCount(0);
   await page.goto('/list?q=嘉義');
-  await page.locator('.gadd, .add').first().click();
+  await page.locator('.iadd').first().click();
   await expect(page.locator('nav .cnt')).toHaveText('1');
   await page.goto('/plan');
   await expect(page.locator('.mine li')).toHaveCount(1);
@@ -73,6 +73,7 @@ test('program page shows the route, scoring and share image', async ({ page }) =
   await expect(page.locator('.phero .route .is-next')).toHaveCount(1);
   await expect(page.locator('.wkey')).toContainText('90%');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/ntu0488c\.png$/);
+  await expect(page.locator('a.official')).toHaveAttribute('href', /^https:\/\/[^/]+\.edu\.tw/);
 });
 
 test('about page explains sources and corrections', async ({ page }) => {

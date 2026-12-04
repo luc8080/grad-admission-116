@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { FieldTag, ProgramName, Route, stationsOf } from '../../components/Visual.tsx';
-import { loadData } from '../../lib/load';
+import { linksOf, loadData } from '../../lib/load';
+import OfficialLink from '../../components/OfficialLink.astro';
 import { EVN, type School, fd, fspan, pd, startOfDay, tm } from '../../lib/model';
 
 export function getStaticPaths() {
@@ -48,6 +49,7 @@ const regEnd = reg && pd(reg.en);
         ))}</div>
       </div>
       <aside class="tile" id="dates"><h2>全校報名時程</h2>
+        <OfficialLink link={linksOf()[s.code]} school={s.s} />
         <ul class="plist">{ds.map(d => <li><b>{EVN[d.ev].replace('截止', '')}</b> <span class="n">{fspan(`${d.st} ${d.en}`)}</span>{tm(d.en) && <span class="meta">（截止 {tm(d.en)}）</span>}<div class="meta">{d.n}</div></li>)}</ul>
         <p class="src">資料來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對日期 {data.verified}），實際內容以學校最新公告為準。<a href="/about#verify">核對方式</a></p>
       </aside>
