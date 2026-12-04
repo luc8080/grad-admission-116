@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { onRequestGet } from '../functions/ics';
+import { onRequestGet, onRequestHead } from '../functions/ics';
 import { loadData } from '../src/lib/load';
 
 const { P, D, T, verified } = loadData();
@@ -18,6 +18,12 @@ describe('functions/ics', () => {
   it('offers a download when asked', async () => {
     const r: Response = await call(`?l=${P[0].k}&download=1`);
     expect(r.headers.get('content-disposition')).toMatch(/^attachment/);
+  });
+  it('answers HEAD with headers and no body', async () => {
+    const r: Response = await (onRequestHead as any)({ request: new Request(`https://x.pages.dev/ics?l=${P[0].k}`, { method: 'HEAD' }), env });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toContain('text/calendar');
+    expect(await r.text()).toBe('');
   });
   it('rejects missing or malformed lists', async () => {
     expect((await call('')).status).toBe(400);

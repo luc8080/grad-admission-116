@@ -5,6 +5,15 @@ import { buildIcs } from '../src/lib/ics';
 interface Env { ASSETS: Fetcher }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  return handle(request, env);
+};
+// Some calendar apps probe a subscription URL with HEAD before fetching it.
+export const onRequestHead: PagesFunction<Env> = async ({ request, env }) => {
+  const res = await handle(request, env);
+  return new Response(null, { status: res.status, headers: res.headers });
+};
+
+async function handle(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const keys = (url.searchParams.get('l') || '').split('-').filter(k => /^[a-z]+[0-9a-f]{5}$/.test(k)).slice(0, 80);
   if (!keys.length) return new Response('missing or invalid list (?l=)', { status: 400 });
@@ -19,4 +28,4 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       'cache-control': 'public, max-age=3600',
     },
   });
-};
+}
