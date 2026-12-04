@@ -1,14 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Plan from '../components/Plan.tsx';
-import { loadData } from '../lib/load';
+import { hintsOf, loadData } from '../lib/load';
 import { sampleKeysOf } from '../lib/sample';
 import { ymd } from '../lib/model';
 const data = loadData();
 const site = (Astro.site?.origin || '').replace(/\/$/, '');
 ---
 <Base title="我的清單與撞期檢查" active="plan" noindex description="把想報考的碩士班加入清單，檢查筆試是否撞期，並分享清單或訂閱行事曆。">
-  <Plan client:only="preact" data={data} buildDate={ymd(new Date())} sampleKeys={sampleKeysOf(data)} site={site}>
+  <Plan client:only="preact" data={data} buildDate={ymd(new Date())} sampleKeys={sampleKeysOf(data)} site={site} hints={hintsOf()}>
     <main class="wrap" id="main" slot="fallback" aria-busy="true">
       <h1>我的清單</h1>
       <p class="lede">正在讀取清單…</p>

@@ -53,7 +53,7 @@ export default function List({ data, buildDate, sampleKeys }: { data: Data; buil
   const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試']] as const).filter(([k]) => F[k] !== ALL);
   const nActive = active.length + (q ? 1 : 0);
   const empty = <div class="empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8M8 10.5h5" /></svg>
-    <p>沒有符合條件的系所</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL })}>清除篩選</button></div>;
+    <p>沒有符合條件的系所</p><p class="meta" style="font-weight:400">可以放寬篩選條件，或改用其他關鍵字。</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL })}>清除篩選</button></div>;
 
   const cell = (lab: string, v: string) => { const s = span(v); return s ? <div><small>{lab}</small><b class={`n${daysBetween(today, s[1]) < 0 ? ' past' : ''}`}>{fspan(v)}</b></div> : null; };
   // One element per program; CSS lays it out as a timeline row (wide) or a card (narrow), so nothing re-renders on resize.

@@ -4,7 +4,7 @@ import AddButton from '../../components/AddButton.tsx';
 import { extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import { sampleKeysOf } from '../../lib/sample';
-import { FieldIcon, FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
+import { FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
 import { type Program, daysBetween, fspan, md, registrationOf, sessionsOf, span, startOfDay, tm, wk } from '../../lib/model';
 
 export function getStaticPaths() {
@@ -45,7 +45,6 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
 ---
 <Base title={title} description={desc} active="list" jsonld={jsonld} og={`/og/${p.k}.png`}>
   <section class="phero" data-f={p.f} data-cd-root>
-    <div class="glyph" aria-hidden="true"><FieldIcon f={p.f} size={340} /></div>
     <div class="wrap">
       <p class="crumb"><a href="/list">系所列表</a> ／ <a href={`/s/${p.c}`}>{p.sf}</a></p>
       <div class="ph-grid">

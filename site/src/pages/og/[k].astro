@@ -2,7 +2,7 @@
 // 1200×630 share cards. Rendered to HTML at build, screenshotted to dist/og/<k>.png by scripts/og.mjs, then the HTML is removed.
 import '@fontsource-variable/archivo/wdth.css';
 import '../../styles/global.css';
-import { FieldIcon, FieldTag, ProgramName, Route, stationsOf } from '../../components/Visual.tsx';
+import { FieldTag, ProgramName, Route, stationsOf } from '../../components/Visual.tsx';
 import { loadData } from '../../lib/load';
 import type { Program } from '../../lib/model';
 
@@ -34,12 +34,10 @@ const data = loadData();
   .og .big{font-size:150px;font-weight:800;font-stretch:70%;line-height:.85}
   .og .stats{display:flex;gap:60px}
   .og .stats span{display:block;font-size:26px;opacity:.85;margin-top:8px}
-  .og .glyph{right:-30px;bottom:-60px;opacity:.14}
 </style>
 </head>
 <body>
   <section class="phero og" data-f={p?.f}>
-    {p && <div class="glyph" aria-hidden="true"><FieldIcon f={p.f} size={460} /></div>}
     <div class="top"><span class="brandrow"><span class="logo"><svg width="44" height="44" viewBox="-6 -6 30 30" aria-hidden="true"><rect x="2" y="9" width="3" height="7" rx="1" fill="#fff"/><rect x="7.5" y="4" width="3" height="12" rx="1" fill="#fff"/><rect x="13" y="7" width="3" height="9" rx="1" fill="#ff5b3a"/></svg></span><span>心輔碩士班考季・116 學年度</span></span><span>grad-admission-116.pages.dev</span></div>
     {p ? <>
       <div><FieldTag f={p.f} /><h1><ProgramName name={p.p} /></h1><div class="sch">{p.sf}・{p.city}・一般生名額 {p.q.replace('公費', '公費 ')}</div></div>

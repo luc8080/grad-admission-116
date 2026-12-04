@@ -2,20 +2,9 @@
 import type { Component, Data, Field, Program } from '../lib/model';
 import { daysBetween, md, registrationOf, span } from '../lib/model';
 
-/** Field identity: colour lives in CSS ([data-f]), the glyph lives here. `color` is for images (OG). */
-export const FIELD_STYLE: Record<Field, { color: string; icon: string }> = {
-  諮商: { color: '#0f8f86', icon: 'M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM19 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-3' },
-  臨床: { color: '#d4475e', icon: 'M2 12h4l2-5 4 10 2-5h8' },
-  心理學: { color: '#3d6fd6', icon: 'M12 3a7 7 0 0 0-7 7c0 2.3 1 3.7 2 4.8V19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-1h1.5a1.5 1.5 0 0 0 1.5-1.5V14l1.6-.8-1.6-3.2A7 7 0 0 0 12 3zM10 9.5h4M12 7.5v4' },
-  認知神經: { color: '#7c4ddb', icon: 'M12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M12 9.5V4M14.2 13.3l4.3 2.7M9.8 13.3l-4.3 2.7M12 4l-2-1.5M12 4l2-1.5M18.5 16l2.3-.3M18.5 16l.8 2.2M5.5 16l-2.3-.3M5.5 16l-.8 2.2' },
-};
-
-export function FieldIcon({ f, size = 18 }: { f: Field; size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={FIELD_STYLE[f].icon} /></svg>;
-}
-
+/** Field identity colours live in CSS ([data-f]); the tag shows a colour dot and the name. */
 export function FieldTag({ f }: { f: Field }) {
-  return <span class="tag ftag" data-f={f}><FieldIcon f={f} size={14} />{f}</span>;
+  return <span class="tag ftag" data-f={f}><i class="fdot" aria-hidden="true" />{f}</span>;
 }
 
 export interface Station { key: string; label: string; date: string; d: Date }

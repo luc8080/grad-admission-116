@@ -4,7 +4,8 @@ import {
   type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, fd, md, seasonDays, seasonPos,
   sessionsOf, span, tm, upcomingDeadlines, wk, ymd,
 } from '../lib/model';
-import { FieldIcon, Route, stationsOf } from './Visual';
+import { Route, stationsOf } from './Visual';
+import { tasksOf, useDone } from '../lib/progress';
 
 type EvType = 'rg' | 'we' | 'iv' | 'rs';
 const COL: Record<EvType, string> = { rg: '#ffb4a3', we: '#ffffff', iv: '#7fd3c8', rs: 'rgba(255,255,255,.38)' };
@@ -29,6 +30,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const today = useToday(buildDate);
   const now = useNow(buildDate);
   const sel = useSelection(sampleKeys);
+  const done = useDone();
   const by = useMemo(() => seasonEvents(data), [data]);
   const sess = useMemo(() => sessionsOf(data), [data]);
   const days = useMemo(() => { const out: Date[] = []; for (let d = new Date(SEASON_START); d <= SEASON_END; d.setDate(d.getDate() + 1)) out.push(new Date(d)); return out; }, []);
@@ -45,6 +47,9 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const allDl = upcomingDeadlines(data, now);
   const nx = myDl[0] || allDl[0];
   const dl = allDl.slice(0, 8);
+  const tasks = tasksOf(data, mine);
+  const nDone = tasks.filter(t => done.has(t.id)).length;
+  const nextTask = tasks.find(t => !done.has(t.id) && daysBetween(today, t.d[1]) >= 0);
   const nextExam = mine.map(p => ({ p, s: span(p.we) })).filter(x => x.s && daysBetween(today, x.s[0]) >= 0).sort((a, b) => +a.s![0] - +b.s![0])[0];
   const grp: Record<string, { s: string; label: string; n: number }> = {};
   for (const e of by[ymd(pickedDate)] || []) (grp[e.type + e.s] ||= { s: e.s, label: e.label, n: 0 }).n++;
@@ -75,7 +80,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           <p class="eyebrow">{myDl[0] ? '我的清單・最近截止' : '全部系所・最近截止'}</p>
           <div class="count"><span class="n">{daysBetween(today, nx.e)}</span><span>天</span></div>
           <p class="what">{nx.s} {EVN[nx.ev]}<small><span class="n" style="font-size:18px">{md(nx.e)}</span>{wk(nx.e)} {tm(nx.en)}{nx.n ? `・${nx.n}` : ''}</small></p>
-        </> : <p class="what">目前沒有尚未截止的項目</p>}</div>
+        </> : <p class="what">目前沒有即將截止的項目</p>}</div>
         <div class="stats">
           <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
           <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
@@ -119,18 +124,20 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
       <div class="col">
         <section class="tile"><h2>我的清單</h2>
           {mine.length ? <>
-            <div class="me-big"><div><b class="n">{mine.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>筆試撞期</span></div></div>
+            <div class="me-big"><div><b class="n">{mine.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>筆試撞期</span></div><div><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span></div></div>
+            <div class="pbar" role="img" aria-label={`備考進度 ${nDone}／${tasks.length}`}><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
+            {nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}</p>}
             {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}・{daysBetween(today, nextExam.s![0])} 天後<br />
               <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s}・{nextExam.p.p}</a>
               <Route stations={stationsOf(nextExam.p, data)} today={today} compact /></div>}
-            <div class="tools"><a class="btn pri" href="/plan">查看撞期與日程</a></div>
+            <div class="tools"><a class="btn pri" href="/plan#progress">查看備考進度與撞期</a></div>
           </> : <>
-            <p class="meta" style="margin-top:0">尚未加入系所。加入後可檢查跨校筆試是否撞期，並訂閱行事曆。清單只儲存在此瀏覽器。</p>
+            <p class="meta" style="margin-top:0">還沒有加入系所。挑選想報考的系所後，這裡會顯示備考進度、筆試撞期與下一個截止日。清單只儲存在這個瀏覽器。</p>
             <div class="tools"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div>
           </>}
         </section>
         <section class="tile"><h2>依領域瀏覽</h2><div class="fields">
-          {FIELDS.map(f => <a class="fbtn" data-f={f} href={`/list?f=${encodeURIComponent(f)}`} style="text-decoration:none"><FieldIcon f={f} size={26} /><b class="n">{data.P.filter(p => p.f === f).length}</b><span>{f}</span></a>)}
+          {FIELDS.map(f => <a class="fbtn" data-f={f} href={`/list?f=${encodeURIComponent(f)}`} style="text-decoration:none"><b class="n">{data.P.filter(p => p.f === f).length}</b><span>{f}</span></a>)}
         </div></section>
         <section class="tile"><h2>尚未公告 116 學年度簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>
       </div>

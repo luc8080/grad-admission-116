@@ -24,7 +24,7 @@ test('list filters by field and keeps the filter in the URL', async ({ page, isM
 
 test('a new visitor starts with an empty list and can add to it', async ({ page }) => {
   await page.goto('/plan');
-  await expect(page.getByText('尚未加入系所')).toBeVisible();
+  await expect(page.getByText('還沒有加入系所')).toBeVisible();
   await expect(page.locator('nav .cnt')).toHaveCount(0);
   await page.goto('/list?q=嘉義');
   await page.locator('.iadd').first().click();
@@ -79,6 +79,19 @@ test('program page shows the route, scoring and share image', async ({ page }) =
 test('about page explains sources and corrections', async ({ page }) => {
   await page.goto('/about');
   await expect(page.getByRole('heading', { name: '更正紀錄' })).toBeVisible();
-  await page.getByText('「我的清單」儲存在哪裡').click();
+  await page.getByText('「我的清單」與備考進度儲存在哪裡').click();
   await expect(page.getByText('僅儲存在使用者瀏覽器')).toBeVisible();
+});
+
+test('progress checklist ticks persist and update the count', async ({ page }) => {
+  await page.goto('/plan?l=ntu0488c-ntunhs5cf99');
+  await page.getByRole('button', { name: '採用這份清單' }).click();
+  const prog = page.locator('.csum .prog b');
+  await expect(prog).toContainText(/^0/);
+  await page.locator('.task input').first().check();
+  await expect(prog).toContainText(/^1/);
+  await page.reload();
+  await expect(page.locator('.task input').first()).toBeChecked();
+  await page.goto('/');
+  await expect(page.locator('.me-big')).toContainText('1／');
 });

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useSelection, useToday } from '../lib/hooks';
 import { readSelection, toggleKey, writeSelection } from '../lib/store';
-import { type Data, type Program, EVN, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, span, tm, ymd } from '../lib/model';
+import { type Data, type Program, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf } from '../lib/model';
+import { type ReqHints, type Task, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
 function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | null {
@@ -12,12 +13,14 @@ function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | n
   return { keys: q.split('-').filter(k => KEYRE.test(k) && valid.has(k)), sample: u.get('sample') === '1' };
 }
 
-export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data; buildDate: string; sampleKeys: string[]; site: string }) {
+export default function Plan({ data, buildDate, sampleKeys, site, hints }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints }) {
   const today = useToday(buildDate);
   const valid = useMemo(() => new Set(data.P.map(p => p.k)), [data]);
   const sel = useSelection(sampleKeys, valid);
   const [shared, setShared] = useState<{ keys: string[]; sample: boolean } | null>(null);
   const [msg, setMsg] = useState<{ at: 'share' | 'sub'; text: string } | null>(null);
+  const [hideDone, setHideDone] = useState(false);
+  const done = useDone();
   useEffect(() => { setShared(sharedKeys(valid)); }, []);
   const sess = useMemo(() => sessionsOf(data), [data]);
   const keys = shared ? shared.keys : sel.keys;
@@ -33,7 +36,7 @@ export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data
 
   if (!ps.length) return <main class="wrap" id="main"><h1>我的清單</h1>
     <div class="empty"><svg width="160" height="56" viewBox="0 0 160 56" fill="none" aria-hidden="true"><path d="M14 28H146" stroke="currentColor" stroke-width="3" stroke-dasharray="6 7" opacity=".45" />{[14, 47, 80, 113, 146].map((x, i) => <circle cx={x} cy="28" r={i ? 8 : 10} fill={i ? 'var(--soft)' : 'var(--coral)'} stroke={i ? 'currentColor' : 'none'} stroke-width="3" opacity={i ? .6 : 1} />)}</svg>
-      <p>尚未加入系所</p><p class="meta" style="font-weight:400">加入系所後，此頁會列出各校筆試時段、檢查跨校撞期，並提供分享與行事曆訂閱。</p>
+      <p>還沒有加入系所</p><p class="meta" style="font-weight:400">挑選想報考的系所後，這裡會整理出各校的報名步驟與筆試時段，檢查是否撞期，也能訂閱到行事曆。</p>
       <div class="tools" style="justify-content:center"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div></div></main>;
 
   const cl = clashes(ps, sess);
@@ -43,27 +46,33 @@ export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data
   const pos = (m: number) => Math.max(0, Math.min(100, (m - 480) / 720 * 100));
   const axis = <div class="axis">{[8, 10, 12, 14, 16, 18, 20].map(h => <span style={{ left: `${pos(h * 60)}%` }}>{h}</span>)}</div>;
 
-  // Every dated step for the listed programs: school-wide deadlines once per school, then each program's milestones.
-  type Item = { s: [Date, Date]; l: string; who: string; sub: string; iv?: boolean };
-  const items: Item[] = [];
-  const push = (v: string, it: Omit<Item, 's'>) => { const s = span(v); if (s) items.push({ s, ...it }); };
-  for (const c of [...new Set(ps.map(p => p.c))]) {
-    const names = ps.filter(p => p.c === c);
-    for (const d of data.D.filter(d => d.c === c)) push(d.en, { l: `${EVN[d.ev]}${tm(d.en) ? ` ${tm(d.en)}` : ''}`, who: d.s, sub: names.length > 1 ? `${names.length} 組共用` : names[0].p });
-  }
-  for (const p of ps) { push(p.wr, { l: '初試放榜／口試名單', who: p.s, sub: p.p }); push(p.iv, { l: '口試', who: p.s, sub: p.p, iv: true }); push(p.fr, { l: '放榜', who: p.s, sub: p.p }); }
-  items.sort((a, b) => +a.s[0] - +b.s[0]);
-  const ivDay: Record<string, number> = {};
-  for (const a of items) if (a.iv && +a.s[0] === +a.s[1]) ivDay[ymd(a.s[0])] = (ivDay[ymd(a.s[0])] || 0) + 1;
-  const upcoming = items.filter(a => daysBetween(today, a.s[1]) >= 0), past = items.filter(a => daysBetween(today, a.s[1]) < 0);
+  const tasks = tasksOf(data, ps, hints);
+  const own = !shared;
+  const isDone = (t: Task) => own && done.has(t.id);
+  const nDone = tasks.filter(isDone).length;
+  const nextTask = tasks.find(t => !isDone(t) && daysBetween(today, t.d[1]) >= 0);
+  const ivDays: Record<string, number> = {};
+  for (const t of tasks) if (t.id.endsWith('|iv') && +t.d[0] === +t.d[1]) { const k = +t.d[0]; ivDays[k] = (ivDays[k] || 0) + 1; }
+  const due = (t: Task) => {
+    const n = daysBetween(today, t.d[1]);
+    if (isDone(t)) return <span class="badge b-done">已完成</span>;
+    if (n < 0) return <span class="badge b-mut">日期已過</span>;
+    if (t.id.endsWith('|iv') && ivDays[+t.d[0]] > 1) return <span class="badge b-or">口試同日</span>;
+    if (t.kind !== 'deadline') return n <= 14 ? <span class="badge b-mut">{n === 0 ? '今天' : `${n} 天後`}</span> : null;
+    return n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : null;
+  };
+  const taskRow = (t: Task) => {
+    const one = +t.d[0] === +t.d[1], dn = isDone(t);
+    const date = <span class="d n">{one ? md(t.d[0]) : `${md(t.d[0])}–${md(t.d[1])}`}<small>{one ? `週${WK[t.d[0].getDay()]}` : ''}</small></span>;
+    const body = <span class="t">{t.who} {t.title}<small>{t.sub}</small>{t.hint && <small class="hint">{t.hint}</small>}</span>;
+    return own
+      ? <label class={`task${dn ? ' done' : ''}`}><input type="checkbox" checked={dn} onChange={() => toggleDone(t.id)} />{date}{body}{due(t)}</label>
+      : <div class="task ro">{date}{body}{due(t)}</div>;
+  };
   const ks = keys.join('-');
   const shareUrl = `${site}/plan?l=${ks}`;
   const subUrl = `${site}/ics?l=${ks}`;
   const wc = subUrl.replace(/^https?:/, 'webcal:');
-  const row = (a: Item) => { const one = +a.s[0] === +a.s[1];
-    return <div class="hang"><span class="d n">{one ? md(a.s[0]) : `${md(a.s[0])}–${md(a.s[1])}`}<small>{one ? `週${WK[a.s[0].getDay()]}` : ''}</small></span>
-      <span class="t">{a.who} {a.l}<small>{a.sub}</small></span>
-      {a.iv && one && ivDay[ymd(a.s[0])] > 1 ? <span class="badge b-or">口試同日</span> : null}</div>; };
 
   return <main class="wrap" id="main">
     {shared && <div class="tile banner">
@@ -78,8 +87,10 @@ export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
       <div><b class="n">{maybe.length}</b><span>可能撞期<span class="wide-only">（時段未公告）</span></span></div>
-      <div><b class="n">{ps.length}</b><span>系所組</span></div>
+      {own ? <div class="prog"><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
+        : <div><b class="n">{ps.length}</b><span>系所組</span></div>}
     </div>
+    {own && nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{daysBetween(today, nextTask.d[1]) <= 14 ? `（${daysBetween(today, nextTask.d[1]) === 0 ? '今天' : `剩 ${daysBetween(today, nextTask.d[1])} 天`}）` : ''}</p>}
     <div class="planx">
       <div class="a-list">
         <h2>清單</h2>
@@ -87,7 +98,7 @@ export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data
           <a class="link" href={`/p/${p.k}`} style="color:inherit;text-decoration:none">{p.s}・{p.p}</a>
           {!shared && <button class="btn" onClick={() => toggleKey(sampleKeys, p.k)} aria-label={`將 ${p.s} ${p.p} 移出清單`}>移除</button>}</li>)}</ul>
         {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a></div>}
-        {!shared && <p class="meta">清單只儲存在此瀏覽器，不需註冊。</p>}
+        {!shared && <p class="meta">清單與進度只儲存在這個瀏覽器，不需註冊。</p>}
       </div>
       <div class="a-main">
         {cl.length > 0 && <section class="sec"><h2>撞期明細</h2>
@@ -100,6 +111,11 @@ export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data
               {a.city !== b.city && <p class="meta" style="margin:6px 0 0">考場分別位於{a.city}、{b.city}。</p>}
             </div>; })}
         </section>}
+        <section class="sec" id="progress"><div class="sec-h"><h2>備考進度</h2>
+          {own && nDone > 0 && <label class="hide-done"><input type="checkbox" checked={hideDone} onChange={() => setHideDone(!hideDone)} />隱藏已完成</label>}</div>
+          <p class="meta" style="margin-top:0">{own ? '依各校簡章整理的報名與考試步驟，完成一項就勾一項。' : '依各校簡章整理的報名與考試步驟。'}</p>
+          <div class="tasks">{tasks.filter(t => !(hideDone && isDone(t))).map(taskRow)}</div>
+        </section>
         <section class="sec"><h2>筆試時段</h2>
           {days.length ? days.map(d => {
             const D0 = new Date(d + 'T00:00:00'), ids = [...new Set(bl.filter(b => b.d === d).map(b => b.id))], n = daysBetween(today, D0);
@@ -110,10 +126,6 @@ export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data
                   <ol class="subj">{bs.map((b, i) => <li>{b.u ? '各科時段尚未公告' : <><span class="short n">{i + 1}</span><span class="n">{b.ta}–{b.tb}</span> {b.sj}</>}</li>)}</ol></div>; })}
             </div></div>;
           }) : <p>清單中的系所都不考筆試。</p>}
-        </section>
-        <section class="sec"><h2>其他日期</h2>
-          {upcoming.map(row)}
-          {past.length > 0 && <details class="pastd"><summary>已結束的項目（{past.length}）</summary>{past.map(row)}</details>}
         </section>
       </div>
       <div class="a-tools">

@@ -189,3 +189,16 @@ export function loadData(): Data {
   cache = { P, D, T, schools, verified: VERIFIED, unpub: UNPUBLISHED };
   return cache;
 }
+
+/** Small per-program reminders for the progress checklist (kept tiny: it ships to the browser). */
+export function hintsOf(): Record<string, { docs?: boolean; rec?: string }> {
+  const X = extrasOf() || {};
+  const out: Record<string, { docs?: boolean; rec?: string }> = {};
+  for (const [k, x] of Object.entries(X)) {
+    if (!x.r) continue;
+    const docs = !!x.r.docs && x.r.docs !== '無' && !/^同等學力報考者/.test(x.r.docs) && !/^在職生：/.test(x.r.docs);
+    const rec = x.r.rec && x.r.rec !== '無' ? (/^[\d~～\-–]+\s*封/.exec(x.r.rec)?.[0].replace('~', '–') || '需要') : undefined;
+    if (docs || rec) out[k] = { ...(docs && { docs }), ...(rec && { rec }) };
+  }
+  return out;
+}
