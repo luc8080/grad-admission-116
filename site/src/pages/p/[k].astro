@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import AddButton from '../../components/AddButton.tsx';
 import { extrasOf, loadData } from '../../lib/load';
 import { sampleKeysOf } from '../../lib/sample';
-import { FieldIcon, FieldTag, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
+import { FieldIcon, FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
 import { type Program, daysBetween, fspan, md, registrationOf, sessionsOf, span, startOfDay, tm, wk } from '../../lib/model';
 
 export function getStaticPaths() {
@@ -33,7 +33,7 @@ const today = startOfDay(new Date());
 const nx = nextStation(stations, today);
 const nd = nx ? daysBetween(today, nx.d) : -1;
 const title = `${p.s} ${p.p}`;
-const desc = `${p.sf} ${p.p} 116 學年度碩士班考試入學：名額 ${p.q}，筆試 ${val(p.we)}，口試 ${val(p.iv)}，放榜 ${val(p.fr)}。${reg ? `報名 ${fspan(`${reg.st} ${reg.en}`)}。` : ''}`;
+const desc = `${p.sf} ${p.p} 116 學年度碩士班考試入學：一般生名額 ${p.q}，筆試 ${val(p.we)}，口試 ${val(p.iv)}，放榜 ${val(p.fr)}。${reg ? `報名 ${fspan(`${reg.st} ${reg.en}`)}。` : ''}`;
 const ev = (name: string, v: string) => { const s = span(v); return s ? {
   '@type': 'EducationEvent', name: `${p.sf} ${p.p} ${name}`, startDate: v.match(/\d{4}-\d\d-\d\d/g)![0], endDate: v.match(/\d{4}-\d\d-\d\d/g)!.pop(),
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
@@ -50,22 +50,24 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
       <div class="ph-grid">
         <div>
           <FieldTag f={p.f} />
-          <h1>{p.p}</h1>
-          <p class="ph-sub">{p.sf}・{p.city}・名額 <b class="n">{p.q}</b></p>
+          <h1><ProgramName name={p.p} /></h1>
+          <p class="ph-sub">{p.sf}・{p.city}・一般生名額 <b class="n">{p.q}</b></p>
+          <div class="ph-act"><AddButton client:load k={p.k} sampleKeys={sampleKeysOf(data)} variant="hero" /></div>
         </div>
         <div class="cd" data-cd aria-live="polite">
           {nx ? <><span class="cd-pre">距離<span class="cd-lab">{nx.label}</span></span>
             <span class="cd-big"><b class="n cd-n">{nd === 0 ? '今天' : nd}</b><span class="cd-u">{nd === 0 ? '' : '天'}</span></span></>
-            : <span class="cd-done">本年度招生日程已全部結束</span>}
+            : <span class="cd-done">本年度招生日程已結束</span>}
         </div>
       </div>
       <Route stations={stations} today={today} tone="dark" />
     </div>
   </section>
   <main class="wrap" id="main">
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#note">備註</a></div>
     <div class="dgrid">
       <div>
-        <h2>完整時程</h2>
+        <h2 id="timeline">完整時程</h2>
         <ul class="tl">
           {steps.map(s => (
             <li><span class="n">{s.when}</span><div><b>{s.what}</b>
@@ -75,33 +77,32 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
           ))}
         </ul>
         {x && x.c.length > 0 && <>
-          <h2 style="margin-top:28px">成績怎麼算</h2>
+          <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />
-          <p class="meta">科目後括號是簡章所列的比例；計算基準不同時（例如占初試或占總成績），看該項說明。</p>
+          <p class="meta">科目後的比例依簡章原文；計算基準（占初試或占總成績）不同時，以各項說明為準。</p>
         </>}
         {x?.r && <>
-          <h2 style="margin-top:28px">報考須知</h2>
+          <h2 id="req" style="margin-top:28px">報考須知</h2>
           <div class="reqs">
-            <div style="grid-column:1/-1"><small>誰能參加口試／複試</small>{x.r.el || '未載明'}</div>
+            <div style="grid-column:1/-1"><small>口試（複試）資格</small>{x.r.el || '未載明'}</div>
             <div><small>應繳資料</small>{x.r.docs || '未載明'}</div>
             <div><small>推薦信</small>{x.r.rec || '未載明'}</div>
             <div><small>報名費</small>{x.r.fee || '未載明'}</div>
             <div><small>簡章頁碼</small>{x.r.pages ? `第 ${x.r.pages} 頁` : '未載明'}</div>
           </div>
         </>}
-        <h2 style="margin-top:28px">考試方式與備註</h2>
+        <h2 id="note" style="margin-top:28px">考試方式與備註</h2>
         <p class="note">{p.n}</p>
       </div>
       <aside>
         <div class="tile">
-          <h2>加入清單</h2>
-          <p class="meta" style="margin-top:0">加入後可以在「我的清單」檢查和其他學校是否撞期，並訂閱行事曆。</p>
-          <AddButton client:load k={p.k} sampleKeys={sampleKeysOf(data)} variant="primary" />
-          <div class="tools"><a class="btn" href="/plan">看我的清單</a></div>
+          <h2>撞期檢查與行事曆</h2>
+          <p class="meta" style="margin-top:0">加入清單後，可在「我的清單」檢查與其他系所的筆試是否撞期，並訂閱行事曆。</p>
+          <div class="tools" style="margin-top:0"><a class="btn" href="/plan">前往我的清單</a></div>
         </div>
         {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關組別</h2>
           <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">筆試 {val(x.we)}・放榜 {val(x.fr)}</div></li>)}</ul></div>}
-        <p class="src" style="margin-top:16px">來源：{p.sf} 116 學年度碩士班考試入學招生簡章。核對：程式比對原文＋Codex 交叉核對（{data.verified}）。實際日期以學校最新公告為準。
+        <p class="src" style="margin-top:16px">資料來源：{p.sf} 116 學年度碩士班考試入學招生簡章{x?.r?.pages ? `（第 ${x.r.pages} 頁）` : ''}。經程式比對原文與 Codex 交叉核對（{data.verified}），實際內容以學校最新公告為準。
           <a href="/about#verify">核對方式</a>・<a href={`https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml&title=${encodeURIComponent(`[更正] ${p.s} ${p.p}`)}`}>回報錯誤</a></p>
       </aside>
     </div>

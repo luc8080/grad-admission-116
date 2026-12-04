@@ -112,15 +112,21 @@ export function clashes(ps: Program[], sess: Record<number, Session[]>): Clash[]
     const k = `${x.d}|${ids.join('|')}`;
     const c = (out[k] ||= { d: x.d, ids, unknown: false, segs: [] });
     c.unknown ||= !!(x.u || y.u);
-    if (!x.u && !y.u) c.segs.push(`${x.ta}–${x.tb} ${x.sj} × ${y.sj}`);
+    if (!x.u && !y.u) { const [p, q] = x.id === ids[0] ? [x, y] : [y, x]; c.segs.push(`${p.ta}–${p.tb} ${p.sj} × ${q.ta}–${q.tb} ${q.sj}`); }
   }
   return Object.values(out).sort((a, b) => a.d.localeCompare(b.d));
 }
 
-/** Upcoming deadlines (end date today or later), optionally limited to some schools. */
-export function upcomingDeadlines(data: Data, today: Date, codes?: Set<string>) {
+/** End of a deadline: the stated time if there is one (local time), otherwise the end of that day. */
+export const deadlineEnd = (en: string) => {
+  const d = pd(en); if (!d) return null;
+  const t = hm(en);
+  return t == null ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59) : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t);
+};
+/** Deadlines not yet passed at `now` (compared to the minute when a time is given), optionally limited to some schools. */
+export function upcomingDeadlines(data: Data, now: Date, codes?: Set<string>) {
   return data.D
     .map(d => ({ ...d, e: pd(d.en) }))
-    .filter((d): d is Deadline & { e: Date } => !!d.e && daysBetween(today, d.e) >= 0 && (!codes || codes.has(d.c)))
+    .filter((d): d is Deadline & { e: Date } => !!d.e && deadlineEnd(d.en)! >= now && (!codes || codes.has(d.c)))
     .sort((x, y) => +x.e - +y.e || x.en.localeCompare(y.en));
 }

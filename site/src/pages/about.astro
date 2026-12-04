@@ -5,26 +5,27 @@ const data = loadData();
 const schools = [...data.schools].sort((a, b) => a.code.localeCompare(b.code));
 const LOG = [
   { d: '2026-12-04', what: '台大 心理學系碩士班（4 組）', fix: '筆試日期由 1/30–1/31 改為 1/30', why: '台大考試節次表顯示心理系各科都在 1/30' },
-  { d: '2026-12-04', what: '台大 心理學系碩士班臨床心理學組', fix: '口試資格改為「筆試科目（不含英文A）總平均 40 分以上且總分前 12 名」', why: 'Codex 交叉核對指出原寫法漏了排除英文A' },
+  { d: '2026-12-04', what: '台大 心理學系碩士班臨床心理學組', fix: '口試資格改為「筆試科目（不含英文A）總平均 40 分以上且總分前 12 名」', why: '原寫法未排除英文A（交叉核對發現）' },
   { d: '2026-12-04', what: '銘傳 諮商與臨床心理學系', fix: '刪除「甄試缺額流入」的說法', why: '簡章沒有載明甄試缺額是否流入考試入學' },
-  { d: '2026-12-04', what: '銘傳 筆試時段', fix: '改為 09:30–10:50', why: '簡章內已有考試時間表，先前漏看' },
-  { d: '2026-12-04', what: '台大 腦與心智科學研究所', fix: '新增（審查 50%＋口試 50%，免筆試）', why: '補抓台大簡章分則' },
+  { d: '2026-12-04', what: '銘傳 筆試時段', fix: '改為 09:30–10:50', why: '依簡章所附考試時間表更正' },
+  { d: '2026-12-04', what: '各系所考科配分與報考須知（新增）', fix: '交叉核對後修正 49 個欄位，配分權重無變動', why: '補列在職生與同等學力應繳文件、報名費減免、口試資格例外等' },
+  { d: '2026-12-04', what: '台大 腦與心智科學研究所', fix: '新增（審查 50%＋口試 50%，免筆試）', why: '補收台大簡章分則' },
   { d: '2026-11-19', what: '台聯大 全校筆試', fix: '筆試日期定為 1/31', why: '台聯大公告（無心理相關系所受影響）' },
 ];
 const FAQ = [
-  ['名額是怎麼算的？', '列的是一般生考試入學名額。簡章把甄試名額一起列出的，已經扣掉甄試名額，並在該系所的備註說明。甄試缺額會不會流入考試入學，各校規定不同，請看簡章。'],
-  ['為什麼找不到某間學校？', `目前收錄 ${data.schools.length} 所已公告 116 學年度簡章的學校。${data.unpub.map(([s]) => s).join('、')} 還沒公告，公告後會補上。`],
-  ['「我的清單」存在哪裡？會被看到嗎？', '只存在你這個瀏覽器的 localStorage，不需要註冊，本站伺服器不會收到。分享網址只包含系所代碼。'],
-  ['訂閱的行事曆多久更新一次？', '行事曆會要求訂閱軟體每 12 小時重新讀取，實際頻率由 Apple、Google、Outlook 決定，通常 12–24 小時內會同步更正。清單改變後要重新訂閱。'],
-  ['撞期是怎麼判斷的？', '比對各科筆試時段（節次表）。同一天但其中一方時段尚未公告的，會標成「可能撞期」。口試多半由系所另行通知時段，只標示同日。'],
-  ['資料有錯怎麼辦？', '請到 GitHub 回報，附上官方簡章或公告的頁碼或網址，核對後會更新，並記在下方更正紀錄。'],
+  ['名額如何計算？', '本站列出一般生考試入學名額。簡章將甄試名額合併列出者，已扣除甄試名額，並於該系所備註說明。甄試缺額是否流用至考試入學，依各校規定。公費生名額另行標示，不計入一般生名額。'],
+  ['為什麼找不到某所學校？', `目前收錄已公告 116 學年度簡章、且設有心理相關碩士班的 ${data.schools.length} 所學校。${data.unpub.map(([s]) => s).join('、')}尚未公告，公告後將補上。`],
+  ['「我的清單」儲存在哪裡？', '僅儲存在使用者瀏覽器的 localStorage，不需註冊，本站伺服器不會收到。分享網址只包含系所代碼。'],
+  ['訂閱的行事曆多久更新一次？', '行事曆檔案建議訂閱軟體每 12 小時重新讀取，實際頻率由 Apple、Google、Outlook 決定，通常於 12–24 小時內同步更正。清單變更後需重新訂閱。'],
+  ['撞期如何判斷？', '比對各校公告的各科筆試時段（節次表）：時段重疊者列為「確認撞期」；同日但其中一校尚未公告時段者列為「可能撞期」。口試時段多由系所另行通知，僅標示同日。'],
+  ['發現資料錯誤如何回報？', '請至 GitHub 回報，並附上官方簡章頁碼或公告網址。核對後會更新資料，並記入更正紀錄。'],
 ];
 ---
-<Base title="關於與資料說明" active="about" description="心輔碩士班考季的資料來源、核對方式、更正紀錄與常見問題。">
+<Base title="關於與資料說明" active="about" description="本站的資料來源、核對方式、更正紀錄與常見問題。">
   <section class="phero">
     <div class="wrap">
       <div class="ph-grid">
-        <div><h1>關於這個網站</h1><p class="ph-sub">公開原始碼的考季日程工具，不是學校官方網站。</p></div>
+        <div><h1>關於本站</h1><p class="ph-sub">整理碩士班考試入學日程的開放原始碼工具，非學校官方網站。</p></div>
         <div class="ph-stats">
           <div><b class="n">{data.schools.length}</b><span>所學校簡章</span></div>
           <div><b class="n">{data.P.length}</b><span>系所組</span></div>
@@ -34,21 +35,22 @@ const FAQ = [
     </div>
   </section>
   <main class="wrap prose" id="main">
-    <h2 id="what" style="margin-top:0">這是什麼</h2>
-    <p>考心理、諮商、臨床心理碩士班的人，常會同時報考好幾間學校。每間學校的簡章從二十多頁到兩百多頁，報名、繳費、筆試、口試、放榜的日期散落在不同章節，筆試時段又在另一份節次表裡。這個網站把它們整理到同一條時間軸上，並幫你檢查跨校筆試是否撞期。</p>
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#verify">核對方式</a><a href="#log">更正紀錄</a><a href="#faq">常見問題</a><a href="#schools">收錄學校</a></div>
+    <h2 id="what" style="margin-top:0">網站用途</h2>
+    <p>報考心理、諮商、臨床心理相關碩士班者，通常同時報考多所學校。各校簡章篇幅從二十餘頁至兩百餘頁不等，報名、繳費、筆試、口試、放榜日期分散於不同章節，各科筆試時段另列於節次表。本站將上述資訊整合至同一條時間軸，並檢查跨校筆試是否撞期。</p>
 
-    <h2 id="verify">資料怎麼來、怎麼核對</h2>
+    <h2 id="verify">資料來源與核對方式</h2>
     <div class="steps3">
-      <div><b class="n">1</b><strong>從官方簡章抽取</strong><br /><span class="meta">只用各校 *.edu.tw 招生網站公告的 116 學年度碩士班考試入學簡章與考試節次表。</span></div>
-      <div><b class="n">2</b><strong>程式比對原文</strong><br /><span class="meta">每個日期、名額都附簡章行號，程式逐一回到原文確認字串存在。</span></div>
-      <div><b class="n">3</b><strong>獨立交叉核對</strong><br /><span class="meta">再由另一個 AI 模型（Codex）逐欄對照簡章，有出入的項目人工重查。最近一次：{data.verified}。</span></div>
+      <div><b class="n">1</b><strong>從官方簡章抽取</strong><br /><span class="meta">僅採用各校 *.edu.tw 招生網站公告的 116 學年度碩士班考試入學簡章與考試節次表。</span></div>
+      <div><b class="n">2</b><strong>程式比對原文</strong><br /><span class="meta">每筆日期、名額均標註簡章出處，由程式逐筆比對原文。</span></div>
+      <div><b class="n">3</b><strong>獨立交叉核對</strong><br /><span class="meta">由另一個 AI 模型（Codex）逐欄對照簡章，有出入的項目再行人工複查。最近核對日期：{data.verified}。</span></div>
     </div>
-    <p>另外會定期檢查各校招生網站的更正公告。即使如此，簡章仍可能更正，報名前請務必再看一次學校最新公告。</p>
+    <p>本站亦定期檢查各校招生網站的更正公告。簡章仍可能更正，報名前請以學校最新公告為準。</p>
 
     <h2 id="log">更正紀錄</h2>
-    <div style="overflow-x:auto"><table class="log">
+    <div class="logwrap"><table class="log">
       <thead><tr><th>日期</th><th>項目</th><th>更正</th><th>原因</th></tr></thead>
-      <tbody>{LOG.map(l => <tr><td class="n">{l.d}</td><td>{l.what}</td><td>{l.fix}</td><td class="meta">{l.why}</td></tr>)}</tbody>
+      <tbody>{LOG.map(l => <tr><td class="n" data-l="日期">{l.d}</td><td data-l="項目"><b>{l.what}</b></td><td data-l="更正">{l.fix}</td><td class="meta" data-l="原因">{l.why}</td></tr>)}</tbody>
     </table></div>
 
     <h2 id="faq">常見問題</h2>
@@ -58,6 +60,6 @@ const FAQ = [
     <p class="meta">{schools.map((s, i) => <>{i ? '・' : ''}<a href={`/s/${s.code}`}>{s.sf}</a></>)}</p>
 
     <h2 id="privacy">隱私</h2>
-    <p>本站沒有帳號、沒有追蹤程式、不放廣告。你的清單只存在你的瀏覽器。</p>
+    <p>本站不設帳號、不使用追蹤程式、不刊登廣告。清單僅儲存在使用者的瀏覽器。</p>
   </main>
 </Base>

@@ -1,5 +1,5 @@
 // "My list": program keys kept in this browser only (localStorage), shared across islands via an event.
-// Before the visitor changes anything, the list is a sample (SAMPLE_KEYS, computed at build time).
+// A new visitor starts with an empty list; the sample list is only shown on request (/plan?l=…&sample=1).
 
 const KEY = 'ga116.sel';
 const EVT = 'ga116:sel';
@@ -9,7 +9,8 @@ export interface Selection { keys: string[]; sample: boolean }
 export function readSelection(sampleKeys: string[], valid?: Set<string>): Selection {
   let raw: unknown = null;
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { raw = null; }
-  if (!Array.isArray(raw)) return { keys: sampleKeys, sample: true };
+  void sampleKeys;
+  if (!Array.isArray(raw)) return { keys: [], sample: false };
   return { keys: raw.filter((k): k is string => typeof k === 'string' && (!valid || valid.has(k))), sample: false };
 }
 export function writeSelection(keys: string[]) {

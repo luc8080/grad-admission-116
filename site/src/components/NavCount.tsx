@@ -11,5 +11,6 @@ export default function NavCount({ sampleKeys }: { sampleKeys: string[] }) {
     if (!el) return;
     el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
   }, [sel.keys.length]);
+  if (!sel.keys.length) return null;
   return <span class="cnt" ref={ref} aria-label={`清單 ${sel.keys.length} 組`}>{sel.keys.length}</span>;
 }

@@ -9,7 +9,7 @@ function mark() {
     const cd = r.closest('[data-cd-root]')?.querySelector<HTMLElement>('[data-cd]');
     if (!cd) return;
     const li = lis[next];
-    if (!li) { cd.innerHTML = '<span class="cd-done">本年度招生日程已全部結束</span>'; return; }
+    if (!li) { cd.innerHTML = '<span class="cd-done">本年度招生日程已結束</span>'; return; }
     const n = days(li.dataset.date!);
     cd.querySelector('.cd-lab')!.textContent = li.querySelector('.lab')!.textContent;
     cd.querySelector('.cd-n')!.textContent = n === 0 ? '今天' : String(n);

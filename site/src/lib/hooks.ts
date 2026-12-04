@@ -9,13 +9,20 @@ export function useToday(buildDate: string) {
   return d;
 }
 
-/** The visitor's list; during prerender it is the sample list. */
+/** The visitor's list; empty during prerender. */
 export function useSelection(sampleKeys: string[], valid?: Set<string>): Selection {
-  const [sel, setSel] = useState<Selection>({ keys: sampleKeys, sample: true });
+  const [sel, setSel] = useState<Selection>({ keys: [], sample: false });
   useEffect(() => {
     const read = () => setSel(readSelection(sampleKeys, valid));
     read();
     return onSelection(read);
   }, []);
   return sel;
+}
+
+/** The current time, refreshed every minute after hydration (build time during prerender). */
+export function useNow(buildDate: string) {
+  const [d, setD] = useState(() => new Date(buildDate + 'T00:00:00'));
+  useEffect(() => { setD(new Date()); const t = setInterval(() => setD(new Date()), 60000); return () => clearInterval(t); }, []);
+  return d;
 }

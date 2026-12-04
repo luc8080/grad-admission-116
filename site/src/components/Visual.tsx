@@ -52,24 +52,36 @@ export function Route({ stations, today, tone = 'light', compact = false }: { st
 /** The next upcoming station, for a countdown. */
 export const nextStation = (stations: Station[], today: Date) => stations.find(s => daysBetween(today, s.d) >= 0);
 
-const CP_COLOR: Record<string, string> = { 筆試: 'var(--brand2)', 口試: 'var(--coral)', 面試: 'var(--coral)', 書面審查: 'var(--amb)', 審查: 'var(--amb)' };
+// Same hues as the list timeline: written exam dark teal, interview light teal, review amber.
+const CP_COLOR: Record<string, string> = { 筆試: 'var(--brand2)', 口試: 'var(--tl2)', 面試: 'var(--tl2)', 書面審查: 'var(--amb)', 審查: 'var(--amb)' };
 const cpColor = (cp: string) => CP_COLOR[cp] || Object.entries(CP_COLOR).find(([k]) => cp.includes(k))?.[1] || 'var(--gry)';
+const pct = (w: string) => `${+(+w).toFixed(1)}%`;
 
-/** How the final score is made: one stacked bar of scored components, then each component's subjects. */
+/** How the final score is made: a strictly proportional bar, a legend, then each component's subjects. */
 export function Weights({ comps }: { comps: Component[] }) {
   const scored = comps.filter(c => c.role === '計分' && +c.w > 0);
   const other = comps.filter(c => !scored.includes(c));
   const total = scored.reduce((n, c) => n + +c.w, 0);
   return <div class="weights">
-    {scored.length > 0 && <div class="wbar" role="img" aria-label={scored.map(c => `${c.cp} ${c.w}%`).join('、')}>
-      {scored.map(c => <div style={{ flexGrow: +c.w, background: cpColor(c.cp) }}><b class="n">{c.w}%</b><span>{c.cp}</span></div>)}
-    </div>}
-    {total > 0 && Math.abs(total - 100) > 0.5 && <p class="meta">各項權重合計 {total}%，詳見備註。</p>}
+    {scored.length > 0 && <>
+      <div class="wbar" role="img" aria-label={`總成績組成：${scored.map(c => `${c.cp} ${pct(c.w)}`).join('、')}`}>
+        {scored.map(c => <i style={{ flexBasis: `${+c.w}%`, background: cpColor(c.cp) }} />)}
+      </div>
+      <div class="wkey" aria-hidden="true">{scored.map(c => <span><i style={{ background: cpColor(c.cp) }} />{c.cp}<b class="n">{pct(c.w)}</b></span>)}</div>
+    </>}
+    {total > 0 && Math.abs(total - 100) > 0.5 && <p class="meta">各項權重合計 {total}%，詳見說明。</p>}
     <ul class="wlist">{[...scored, ...other].map(c => <li>
       <span class="wdot" style={{ background: scored.includes(c) ? cpColor(c.cp) : 'transparent', borderColor: cpColor(c.cp) }} />
-      <div><b>{c.cp}</b>{c.role !== '計分' ? <span class="badge b-mut wrole">{c.role}・不計分</span> : <span class="n wpct">{c.w}%</span>}
+      <div><b>{c.cp}</b>{c.role !== '計分' ? <span class="badge b-mut wrole">{c.role}，不計分</span> : <span class="n wpct">{pct(c.w)}</span>}
         {c.sj.length > 0 && <div class="wsj">{c.sj.map(x => <span>{x.t}{x.w && <b class="n">{x.w}</b>}</span>)}</div>}
         {c.n && <div class="meta">{c.n}</div>}</div>
     </li>)}</ul>
   </div>;
+}
+
+/** Program name split after 碩士班 / 學位學程 so it wraps at a meaningful point. */
+export function ProgramName({ name }: { name: string }) {
+  const m = /^(.*?(?:碩士班|碩士學位學程|學位學程))(.+)$/.exec(name);
+  if (!m) return <>{name}</>;
+  return <><span class="nb">{m[1]}</span><span class="nb">{m[2]}</span></>;
 }

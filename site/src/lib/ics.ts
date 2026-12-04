@@ -13,9 +13,9 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'>, keys: s
   const esc = (s: string) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   const hash = (s: string) => { let h = 5381; for (const c of s) h = (h * 33 + c.codePointAt(0)!) >>> 0; return h.toString(36); };
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const note = `資料整理自各校 116 學年度碩士班招生簡章（核對 ${data.verified}），非官方，實際日期以各校最新公告為準。`;
+  const note = `資料整理自各校 116 學年度碩士班招生簡章（核對日期 ${data.verified}）。本行事曆非官方資料，實際日期以各校最新公告為準。`;
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//grad-admission-116//psych//ZH-TW', 'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH', 'X-WR-CALNAME:我的碩士班考試', 'X-WR-TIMEZONE:Asia/Taipei', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
+    'METHOD:PUBLISH', 'X-WR-CALNAME:碩士班考試日程', 'X-WR-TIMEZONE:Asia/Taipei', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
     'X-PUBLISHED-TTL:PT12H'];
   const seen = new Set();
   const ev = (uidKey: string, summary: string, value: string, desc: string, alarmDays: number) => {
@@ -30,9 +30,9 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'>, keys: s
   };
   for (const p of ps) {
     const r = reg[p.c];
-    if (r) ev(`reg|${p.c}`, `【報名截止】${p.s} 碩士班 ${(r.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), r.en, `網路報名：${r.st} ～ ${r.en}\n${r.n}`, 3);
+    if (r) ev(`reg|${p.c}`, `【報名截止】${p.s} 碩士班 ${(r.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), r.en, `網路報名：${r.st} – ${r.en}\n${r.n}`, 3);
     const times = (sess[p.id] || []).map(t => t.a ? `${t.d} ${t.a}–${t.b} ${t.sj}` : `${t.d} 各科時段尚未公告`).join('\n');
-    const head = `${p.sf} ${p.p}\n名額 ${p.q || '未載明'}`;
+    const head = `${p.sf} ${p.p}\n一般生名額 ${p.q || '未載明'}`;
     ev(`we|${p.k}`, `【筆試】${p.s} ${p.p}`, p.we, `${head}\n${times}\n\n${p.n}`, 2);
     ev(`wr|${p.k}`, `【初試放榜】${p.s} ${p.p}`, p.wr, head, 0);
     ev(`iv|${p.k}`, `【口試】${p.s} ${p.p}`, p.iv, `${head}\n\n${p.n}`, 2);

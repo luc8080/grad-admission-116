@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { FieldTag, Route, stationsOf } from '../../components/Visual.tsx';
+import { FieldTag, ProgramName, Route, stationsOf } from '../../components/Visual.tsx';
 import { loadData } from '../../lib/load';
-import { EVN, type School, fspan, startOfDay, tm } from '../../lib/model';
+import { EVN, type School, fd, fspan, pd, startOfDay, tm } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().schools.map(s => ({ params: { code: s.code }, props: { s } }));
@@ -12,7 +12,11 @@ const data = loadData();
 const ps = data.P.filter(p => p.c === s.code);
 const ds = data.D.filter(d => d.c === s.code);
 const today = startOfDay(new Date());
-const quota = ps.reduce((n, p) => n + (parseInt(p.q.replace(/\D/g, '')) || 0), 0);
+// 一般生名額 only: plain numbers. 公費生 places are listed separately.
+const quota = ps.reduce((n, p) => n + (/^\d+$/.test(p.q) ? +p.q : 0), 0);
+const gov = ps.filter(p => p.q.startsWith('公費')).reduce((n, p) => n + +p.q.replace(/\D/g, ''), 0);
+const reg = ds.find(d => d.ev === 'registration');
+const regEnd = reg && pd(reg.en);
 ---
 <Base title={`${s.sf} 心理相關碩士班`} active="list" description={`${s.sf} 116 學年度心理相關碩士班考試入學（${ps.length} 組）：報名、筆試、口試、放榜日程與名額。`}>
   <section class="phero">
@@ -21,11 +25,12 @@ const quota = ps.reduce((n, p) => n + (parseInt(p.q.replace(/\D/g, '')) || 0), 0
       <div class="ph-grid">
         <div>
           <h1>{s.sf}</h1>
-          <p class="ph-sub">{s.en}・{s.city}</p>
+          <p class="ph-sub"><span lang="en">{s.en}</span>・{s.city}</p>
+          {reg && regEnd && <p class="ph-reg">網路報名 <b class="n">{fspan(`${reg.st} ${reg.en}`)}</b>，截止 <b class="n">{fd(regEnd)}{tm(reg.en) ? ` ${tm(reg.en)}` : ''}</b><a class="ph-more" href="#dates">全校報名時程</a></p>}
         </div>
         <div class="ph-stats">
           <div><b class="n">{ps.length}</b><span>心理相關組別</span></div>
-          <div><b class="n">{quota}</b><span>一般生名額</span></div>
+          <div><b class="n">{quota}</b><span>一般生名額{gov ? `（另有公費 ${gov} 名）` : ''}</span></div>
         </div>
       </div>
     </div>
@@ -36,15 +41,15 @@ const quota = ps.reduce((n, p) => n + (parseInt(p.q.replace(/\D/g, '')) || 0), 0
         <h2>系所組</h2>
         <div class="pcards">{ps.map(p => (
           <a class="pcard" href={`/p/${p.k}`} data-f={p.f}>
-            <div class="pc-top"><FieldTag f={p.f} /><span class="meta">名額 <b class="n">{p.q}</b></span></div>
-            <h3>{p.p}</h3>
+            <div class="pc-top"><FieldTag f={p.f} /><span class="meta">名額 <b class="n">{p.q.replace('公費', '公費 ')}</b></span></div>
+            <h3><ProgramName name={p.p} /></h3>
             <Route stations={stationsOf(p, data)} today={today} compact />
           </a>
         ))}</div>
       </div>
-      <aside class="tile"><h2>全校報名時程</h2>
+      <aside class="tile" id="dates"><h2>全校報名時程</h2>
         <ul class="plist">{ds.map(d => <li><b>{EVN[d.ev].replace('截止', '')}</b> <span class="n">{fspan(`${d.st} ${d.en}`)}</span>{tm(d.en) && <span class="meta">（截止 {tm(d.en)}）</span>}<div class="meta">{d.n}</div></li>)}</ul>
-        <p class="src">來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對 {data.verified}）。以學校最新公告為準。<a href="/about#verify">核對方式</a></p>
+        <p class="src">資料來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對日期 {data.verified}），實際內容以學校最新公告為準。<a href="/about#verify">核對方式</a></p>
       </aside>
     </div>
   </main>
