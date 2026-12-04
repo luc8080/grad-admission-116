@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { FieldTag, ProgramName } from '../components/Visual.tsx';
+import { loadData } from '../lib/load';
+import { EQUIV_TEXT, GROUPS, INSERV_TEXT, eligibilityOf, groupOf } from '../lib/eligibility';
+const data = loadData();
+const E = eligibilityOf();
+const rows = data.P.filter(p => E[p.k]).map(p => ({ p, e: E[p.k], g: groupOf(E[p.k].bg) }));
+const by = (g: string) => rows.filter(r => r.g === g);
+const ID = { 不限背景: 'open', 入學後補修: 'remedial', 有報考門檻: 'threshold' } as const;
+const LEAD = {
+  不限背景: '簡章沒有限制科系，也沒有要求錄取後補修。',
+  入學後補修: '不限科系報考，但非本科系的錄取者要補修大學部課程；有些依修課紀錄個別認定。',
+  有報考門檻: '報考前就要符合特定條件，例如證照或工作年資。',
+} as const;
+const equivSpecial = rows.filter(r => !['moe_default', 'no_art7'].includes(r.e.equiv));
+const noArt7 = rows.filter(r => r.e.equiv === 'no_art7').length;
+const inServ = rows.filter(r => ['separate', 'shared', 'welcome'].includes(r.e.in_service));
+const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note].filter(Boolean).join('；');
+---
+<Base title="跨考生與在職者" description={`${rows.length} 個心理、諮商、臨床碩士班對非本科系、同等學力與在職考生的規定：哪些不限背景、哪些錄取後要補修、哪些有報考門檻。`}>
+  <section class="phero"><div class="wrap"><div class="ph-grid"><div>
+    <h1>跨考生與在職者</h1>
+    <p class="ph-sub">非心理系畢業、以同等學力報考，或一邊工作一邊準備？這裡整理各系所簡章對背景的規定。</p>
+  </div></div></div></section>
+  <main class="wrap" id="main">
+    <div class="jump" role="navigation" aria-label="本頁內容">{GROUPS.map(g => <a href={`#${ID[g]}`}>{g}</a>)}<a href="#equiv">同等學力</a><a href="#inservice">在職生</a></div>
+    <div class="stat-row">
+      {GROUPS.map(g => <a class="stile" href={`#${ID[g]}`} style="text-decoration:none;color:inherit"><small>{g}</small><b class="n">{by(g).length}</b><span>{LEAD[g].split('，')[0]}</span></a>)}
+    </div>
+    <p class="src-note">共 {rows.length} 組。沒有任何一組限定「相關科系畢業」才能報考。整理自各校 116 學年度簡章；補修科目與學分常由系所在錄取後認定，報名前請以簡章與系所公告為準。</p>
+
+    {GROUPS.map(g => <section class="sec" id={ID[g]}>
+      <h2>{g}<span class="meta" style="font-size:16px;font-weight:400">・{by(g).length} 組</span></h2>
+      <p class="lede" style="margin-bottom:12px">{LEAD[g]}</p>
+      <ul class="plist glist">{by(g).map(r => <li data-f={r.p.f}>
+        <div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a> <FieldTag f={r.p.f} /></div>
+        {note(r) && <div class="meta">{note(r)}</div>}
+      </li>)}</ul>
+    </section>)}
+
+    <section class="sec" id="equiv">
+      <h2>同等學力</h2>
+      <p>沒有學士學位的人，可依教育部《大學同等學力認定標準》報考碩士班，例如三年制專科畢業後離校 2 年以上，或二年制、五年制專科畢業後離校 3 年以上。實際條件以認定標準和各校簡章為準。</p>
+      <p>本站收錄的 {rows.length} 組中，{noArt7} 組不受理第七條（以專業領域卓越成就認定）。下列各組另有規定：</p>
+      <ul class="plist glist">{equivSpecial.map(r => <li><div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a></div><div class="meta">{EQUIV_TEXT[r.e.equiv]}{r.e.equiv_note && `：${r.e.equiv_note}`}</div></li>)}</ul>
+    </section>
+
+    <section class="sec" id="inservice">
+      <h2>在職生</h2>
+      <p>本站收錄的簡章中沒有心理、諮商類的碩士在職專班（在職專班通常另有簡章）。多數組別只招一般生，在職者以一般生身分報考，錄取後須依規定修業。下列各組對在職者另有說明：</p>
+      <ul class="plist glist">{inServ.map(r => <li><div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a></div><div class="meta">{INSERV_TEXT[r.e.in_service]}{r.e.in_service_note && `：${r.e.in_service_note}`}</div></li>)}</ul>
+    </section>
+
+    <p class="src">資料來源：各校 116 學年度碩士班考試入學招生簡章的共同規定與系所分則，每列都記錄簡章出處行號（見 <a href="https://github.com/luc8080/grad-admission-116/blob/main/data/program_eligibility.csv">data/program_eligibility.csv</a>）。<a href="/report">回報錯誤</a></p>
+  </main>
+</Base>

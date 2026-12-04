@@ -141,6 +141,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <div class="tools"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div>
           </>}
         </section>
+        <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有任何一組限定相關科系。看哪些組不限背景、哪些錄取後要補修，以及同等學力與在職生的規定。</p><span class="more">跨考生與在職者 →</span></a>
         <section class="tile"><h2>依領域瀏覽</h2><div class="fields">
           {FIELDS.map(f => <a class="fbtn" data-f={f} href={`/list?f=${encodeURIComponent(f)}`} style="text-decoration:none"><b class="n">{data.P.filter(p => p.f === f).length}</b><span>{f}</span></a>)}
         </div></section>

@@ -5,13 +5,14 @@ import { FieldTag, ProgramName } from './Visual';
 import { type Data, type Program, FIELDS, REGIONS, daysBetween, fspan, md, pd, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
 
 type Sort = 'we' | 'fr' | 'q' | 's';
-interface Filters { q: string; f: string; rg: string; w: string; sort: Sort }
+interface Filters { q: string; f: string; rg: string; w: string; b: string; sort: Sort }
+const BGS = ['不限背景', '入學後補修', '有報考門檻'];
 const ALL = '全部';
 
 function readFilters(): Filters {
   const u = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   const pick = (k: string, ok: string[]) => (ok.includes(u.get(k) || '') ? u.get(k)! : ALL);
-  return { q: u.get('q') || '', f: pick('f', FIELDS), rg: pick('rg', REGIONS), w: pick('w', ['有筆試', '免筆試']), sort: (['we', 'fr', 'q', 's'].includes(u.get('sort') || '') ? u.get('sort') : 'we') as Sort };
+  return { q: u.get('q') || '', f: pick('f', FIELDS), rg: pick('rg', REGIONS), w: pick('w', ['有筆試', '免筆試']), b: pick('b', BGS), sort: (['we', 'fr', 'q', 's'].includes(u.get('sort') || '') ? u.get('sort') : 'we') as Sort };
 }
 function writeFilters(F: Filters) {
   const u = new URLSearchParams();
@@ -19,24 +20,25 @@ function writeFilters(F: Filters) {
   if (F.f !== ALL) u.set('f', F.f);
   if (F.rg !== ALL) u.set('rg', F.rg);
   if (F.w !== ALL) u.set('w', F.w);
+  if (F.b !== ALL) u.set('b', F.b);
   if (F.sort !== 'we') u.set('sort', F.sort);
   history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
 }
-export default function List({ data, buildDate, sampleKeys }: { data: Data; buildDate: string; sampleKeys: string[] }) {
+export default function List({ data, buildDate, sampleKeys, bg = {} }: { data: Data; buildDate: string; sampleKeys: string[]; bg?: Record<string, string> }) {
   const today = useToday(buildDate);
   const sel = useSelection(sampleKeys);
-  const [F, setF] = useState<Filters>({ q: '', f: ALL, rg: ALL, w: ALL, sort: 'we' });
+  const [F, setF] = useState<Filters>({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, sort: 'we' });
   const [open, setOpen] = useState(false);
   useEffect(() => { setF(readFilters()); }, []);
   const set = (patch: Partial<Filters>) => { const n = { ...F, ...patch }; setF(n); writeFilters(n); };
   const reg = registrationOf(data);
   const q = F.q.trim();
-  const ps = data.P.filter(p => (F.f === ALL || p.f === F.f) && (F.rg === ALL || p.rg === F.rg) && (F.w === ALL || (F.w === '有筆試') === !!span(p.we)) && (!q || (p.s + p.sf + p.p + p.city).includes(q)));
+  const ps = data.P.filter(p => (F.f === ALL || p.f === F.f) && (F.rg === ALL || p.rg === F.rg) && (F.w === ALL || (F.w === '有筆試') === !!span(p.we)) && (F.b === ALL || bg[p.k] === F.b) && (!q || (p.s + p.sf + p.p + p.city).includes(q)));
   const far = new Date(2099, 0);
   const sk: Record<Sort, (p: Program) => Date | number | string> = { we: p => span(p.we)?.[0] || far, fr: p => span(p.fr)?.[0] || far, q: p => -(parseInt(p.q.replace(/\D/g, '')) || 0), s: p => p.c };
   ps.sort((x, y) => { const a = sk[F.sort](x), b = sk[F.sort](y); return a < b ? -1 : a > b ? 1 : 0; });
 
-  const seg = (name: string, key: 'f' | 'rg' | 'w', opts: string[]) => (
+  const seg = (name: string, key: 'f' | 'rg' | 'w' | 'b', opts: string[]) => (
     <div class="seg" role="group" aria-label={name}>{[ALL, ...opts].map(o =>
       <button class="chip" aria-pressed={F[key] === o} onClick={() => set({ [key]: o } as Partial<Filters>)}>{o === ALL ? ALL + name : o}</button>)}</div>);
   const N = seasonDays();
@@ -50,10 +52,10 @@ export default function List({ data, buildDate, sampleKeys }: { data: Data; buil
   const short = (l: string, v: string) => span(v) ? <span>{l} <b class="n">{fspan(v)}</b></span> : null;
   const dates = (p: Program) => [short('筆試', p.we), short('初試放榜', p.wr), short('口試', p.iv), short('放榜', p.fr)].filter(Boolean).flatMap((x, i) => i ? ['・', x] : [x]);
   const regTo = (p: Program) => { const r = reg[p.c], e = r && pd(r.en); return e ? `報名至 ${md(e)}${tm(r.en) ? ` ${tm(r.en)}` : ''}` : ''; };
-  const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試']] as const).filter(([k]) => F[k] !== ALL);
+  const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試'], ['b', '背景要求']] as const).filter(([k]) => F[k] !== ALL);
   const nActive = active.length + (q ? 1 : 0);
   const empty = <div class="empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8M8 10.5h5" /></svg>
-    <p>沒有符合條件的系所</p><p class="meta" style="font-weight:400">可以放寬篩選條件，或改用其他關鍵字。</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL })}>清除篩選</button></div>;
+    <p>沒有符合條件的系所</p><p class="meta" style="font-weight:400">可以放寬篩選條件，或改用其他關鍵字。</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL })}>清除篩選</button></div>;
 
   const cell = (lab: string, v: string) => { const s = span(v); return s ? <div><small>{lab}</small><b class={`n${daysBetween(today, s[1]) < 0 ? ' past' : ''}`}>{fspan(v)}</b></div> : null; };
   // One element per program; CSS lays it out as a timeline row (wide) or a card (narrow), so nothing re-renders on resize.
@@ -90,7 +92,7 @@ export default function List({ data, buildDate, sampleKeys }: { data: Data; buil
         </select>
         <button class="btn ftoggle" aria-expanded={open} aria-controls="fpanel" onClick={() => setOpen(!open)}>篩選{active.length ? `（${active.length}）` : ''}</button>
       </div>
-      <div class={`frow fpanel${open ? ' open' : ''}`} id="fpanel">{seg('領域', 'f', FIELDS)}{seg('地區', 'rg', REGIONS)}{seg('考試', 'w', ['有筆試', '免筆試'])}</div>
+      <div class={`frow fpanel${open ? ' open' : ''}`} id="fpanel">{seg('領域', 'f', FIELDS)}{seg('地區', 'rg', REGIONS)}{seg('考試', 'w', ['有筆試', '免筆試'])}{Object.keys(bg).length > 0 && seg('背景要求', 'b', BGS)}</div>
       {nActive > 0 && <div class="achips">{q && <button class="achip" onClick={() => set({ q: '' })} aria-label={`清除搜尋「${q}」`}>「{q}」<span aria-hidden="true">×</span></button>}
         {active.map(([k, n]) => <button class="achip" onClick={() => set({ [k]: ALL } as Partial<Filters>)} aria-label={`清除${n}：${F[k]}`}>{n}：{F[k]}<span aria-hidden="true">×</span></button>)}
         <button class="achip clear" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL })}>全部清除</button></div>}

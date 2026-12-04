@@ -60,7 +60,7 @@ test('program pages are indexable with dates and structured data', async ({ page
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
-  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/p/ntu0488c', '/s/ntu']) {
+  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/guide', '/p/ntu0488c', '/s/ntu']) {
     await page.goto(path);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, path).toBeLessThanOrEqual(0);
@@ -141,4 +141,18 @@ test('report form validates and submits without an account', async ({ page }) =>
   await page.getByRole('button', { name: '送出回報' }).click();
   await expect(page.getByRole('heading', { name: '已收到，謝謝你' })).toBeVisible();
   expect(sent).toMatchObject({ token: 'tok', source: 'https://www.aca.ntu.edu.tw/x.pdf' });
+});
+
+test('guide groups programs by background requirement and the list can filter by it', async ({ page, isMobile }) => {
+  await page.goto('/guide');
+  const n = async (id: string) => page.locator(`#${id} .glist li`).count();
+  const [a, b, c] = [await n('open'), await n('remedial'), await n('threshold')];
+  expect(a + b + c).toBe(62);
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('.reqs')).toContainText('非本科系背景');
+  await page.goto('/list');
+  if (isMobile) await page.getByRole('button', { name: /^篩選/ }).click();
+  await page.getByRole('button', { name: '有報考門檻' }).click();
+  await expect(page.locator('.lede b')).toHaveText(String(c));
+  await expect(page).toHaveURL(/b=/);
 });

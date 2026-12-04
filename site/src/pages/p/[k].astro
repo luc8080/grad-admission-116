@@ -5,6 +5,7 @@ import { extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
 import ShareBar from '../../components/ShareBar.tsx';
+import { BG_TEXT, EQUIV_TEXT, INSERV_TEXT, eligibilityOf } from '../../lib/eligibility';
 import { sampleKeysOf } from '../../lib/sample';
 import { FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
 import { type Program, daysBetween, fspan, md, registrationOf, sessionsOf, span, startOfDay, tm, wk } from '../../lib/model';
@@ -19,6 +20,7 @@ const docs = data.D.filter(d => d.c === p.c && d.ev === 'document_upload');
 const pay = data.D.filter(d => d.c === p.c && d.ev === 'payment');
 const sess = sessionsOf(data)[p.id] || [];
 const siblings = data.P.filter(x => x.c === p.c && x.id !== p.id);
+const el = eligibilityOf()[p.k];
 const val = (v: string) => (span(v) ? fspan(v) : v || '未載明');
 const wday = (v: string) => { const s = span(v); return s && +s[0] === +s[1] ? wk(s[0]) : ''; };
 const steps = [
@@ -92,7 +94,13 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
             <div><small>推薦信</small>{x.r.rec || '未載明'}</div>
             <div><small>報名費</small>{x.r.fee || '未載明'}</div>
             <div><small>簡章頁碼</small>{x.r.pages ? `第 ${x.r.pages} 頁` : '未載明'}</div>
+            {el && <>
+              <div style="grid-column:1/-1"><small>非本科系背景</small>{BG_TEXT[el.bg]}{el.threshold_note && `：${el.threshold_note}`}{el.remedial_note && <span class="meta">（{el.remedial_note}）</span>}</div>
+              <div><small>同等學力</small>{EQUIV_TEXT[el.equiv]}{el.equiv_note && <span class="meta">（{el.equiv_note}）</span>}</div>
+              <div><small>在職生</small>{INSERV_TEXT[el.in_service]}{el.in_service_note && <span class="meta">（{el.in_service_note}）</span>}</div>
+            </>}
           </div>
+          {el && <p class="meta" style="margin-top:8px">跨考或在職報考？<a href="/guide">看各校比較</a>。</p>}
         </>}
         <h2 id="note" style="margin-top:28px">考試方式與備註</h2>
         <p class="note">{p.n}</p>

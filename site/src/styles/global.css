@@ -588,3 +588,10 @@ ul.outl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));c
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .ts{min-height:65px}
 ol.plain{padding-left:1.3em;margin:0 0 10px;line-height:1.7}
+.glist li>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.glist .meta{margin-top:4px}
+a.tlink{display:block;text-decoration:none;color:inherit}
+a.tlink:hover h2{text-decoration:underline}
+a.tlink .more{display:inline-block;margin-top:10px;font-weight:700;color:light-dark(#0f6a70,#7fd3c8)}
+ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));column-gap:28px}
+@media(max-width:420px){ul.glist{grid-template-columns:minmax(0,1fr)}}
