@@ -156,3 +156,12 @@ test('guide groups programs by background requirement and the list can filter by
   await expect(page.locator('.lede b')).toHaveText(String(c));
   await expect(page).toHaveURL(/b=/);
 });
+
+test('program pages show official admission statistics or say none were published', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('.stbl')).toBeVisible();
+  await expect(page.locator('.stbl thead')).toContainText('最低錄取分數');
+  await page.goto('/list?q=輔仁');
+  await page.locator('.item h3 a').first().click();
+  await expect(page.locator('#stats + p')).toContainText('沒有公布');
+});

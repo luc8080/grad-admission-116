@@ -24,7 +24,7 @@ function writeFilters(F: Filters) {
   if (F.sort !== 'we') u.set('sort', F.sort);
   history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
 }
-export default function List({ data, buildDate, sampleKeys, bg = {} }: { data: Data; buildDate: string; sampleKeys: string[]; bg?: Record<string, string> }) {
+export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }: { data: Data; buildDate: string; sampleKeys: string[]; bg?: Record<string, string>; apps?: Record<string, [string, number]> }) {
   const today = useToday(buildDate);
   const sel = useSelection(sampleKeys);
   const [F, setF] = useState<Filters>({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, sort: 'we' });
@@ -66,7 +66,7 @@ export default function List({ data, buildDate, sampleKeys, bg = {} }: { data: D
         <div class="meta"><a href={`/s/${p.c}`} style="color:inherit">{p.s}</a>・{p.city}<FieldTag f={p.f} /></div>
         <h3 class="gname"><a href={`/p/${p.k}`}><ProgramName name={p.p} /></a></h3>
         <div class="gd">{regTo(p) && <><b class="n">{regTo(p)}</b>・</>}{dates(p)}</div>
-        <div class="i-sub meta">名額 <b class="n">{p.q || '未載明'}</b>{regTo(p) && <>・<span class="n">{regTo(p)}</span></>}</div>
+        <div class="i-sub meta">名額 <b class="n">{p.q || '未載明'}</b>{regTo(p) && <>・<span class="n">{regTo(p)}</span></>}{apps[p.k] && <>・<span>{apps[p.k][0]} 學年度報名 <b class="n">{apps[p.k][1]}</b> 人</span></>}</div>
         <div class="dates">{span(p.we) ? cell('筆試', p.we) : <div><small>筆試</small><b class="none">免筆試</b></div>}{cell('初試放榜', p.wr)}{cell('口試', p.iv)}{cell('放榜', p.fr)}</div>
       </div>
       <div class="gq n" aria-label={`名額 ${p.q || '未載明'}`}>{p.q || '—'}</div>

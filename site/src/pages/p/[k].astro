@@ -5,6 +5,7 @@ import { extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
 import ShareBar from '../../components/ShareBar.tsx';
+import { statsOf } from '../../lib/stats';
 import { BG_TEXT, EQUIV_TEXT, INSERV_TEXT, eligibilityOf } from '../../lib/eligibility';
 import { sampleKeysOf } from '../../lib/sample';
 import { FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
@@ -21,6 +22,10 @@ const pay = data.D.filter(d => d.c === p.c && d.ev === 'payment');
 const sess = sessionsOf(data)[p.id] || [];
 const siblings = data.P.filter(x => x.c === p.c && x.id !== p.id);
 const el = eligibilityOf()[p.k];
+const st = statsOf()[p.k] || [];
+const stCols = { quota: st.some(r => r.quota), admitted: st.some(r => r.admitted), rate: st.some(r => r.admit_rate), min: st.some(r => r.min_score) };
+const ratio = st.find(r => r.applicants && r.admitted && +r.admitted > 0);
+const fmtN = (v: string) => v ? (+v).toLocaleString('zh-TW') : '—';
 const val = (v: string) => (span(v) ? fspan(v) : v || '未載明');
 const wday = (v: string) => { const s = span(v); return s && +s[0] === +s[1] ? wk(s[0]) : ''; };
 const steps = [
@@ -68,7 +73,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
     </div>
   </section>
   <main class="wrap" id="main">
-    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#note">備註</a></div>
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名</a>{x?.r && <a href="#req">報考須知</a>}<a href="#note">備註</a></div>
     <div class="dgrid">
       <div>
         <h2 id="timeline">完整時程</h2>
@@ -86,6 +91,16 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
           <Weights comps={x.c} />
           <p class="meta">科目後的比例依簡章原文；計算基準（占初試或占總成績）不同時，以各項說明為準。</p>
         </>}
+        <h2 id="stats" style="margin-top:28px">歷年報名與錄取</h2>
+        {st.length > 0 ? <>
+          {ratio && <p class="lede" style="margin:0 0 10px">{ratio.year} 學年度約 <b class="n">{Math.round(+ratio.applicants / +ratio.admitted)}</b> 人報名錄取 1 人。</p>}
+          <div class="tscroll"><table class="dtable stbl">
+            <thead><tr><th>學年度</th>{stCols.quota && <th>名額</th>}<th>報名</th>{stCols.admitted && <th>錄取</th>}{stCols.rate && <th>錄取率</th>}{stCols.min && <th>最低錄取分數</th>}</tr></thead>
+            <tbody>{st.map(r => <tr><td class="n">{r.year}</td>{stCols.quota && <td class="n">{fmtN(r.quota)}</td>}<td class="n">{fmtN(r.applicants)}{r.passed && <sup title="資格審查合格人數">†</sup>}{r.whole && <sup title="全所合計">‡</sup>}</td>{stCols.admitted && <td class="n">{fmtN(r.admitted)}</td>}{stCols.rate && <td class="n">{r.admit_rate ? `${r.admit_rate}%` : '—'}</td>}{stCols.min && <td class="n">{r.min_score || '—'}</td>}</tr>)}</tbody>
+          </table></div>
+          <p class="meta">報名人數為一般生，取自學校公布的統計表。{stCols.rate && '錄取率依學校原表，為錄取人數 ÷ 報名人數；學校沒有公布到考人數。'}{st.some(r => r.passed) && '† 為通過資格審查的人數。'}{st.some(r => r.whole) && '‡ 為全所合計，未分組。'}名額可能含甄試流用，詳見說明。</p>
+          <details class="ch-table"><summary>各年度說明與出處</summary><ul class="plain-ul">{st.map(r => <li><b class="n">{r.year}</b> <a href={r.source_url} target="_blank" rel="noopener">{r.table}</a>{r.note && <div class="meta">{r.note}</div>}</li>)}</ul></details>
+        </> : <p class="meta">學校沒有公布這個組的報名與錄取統計。</p>}
         {x?.r && <>
           <h2 id="req" style="margin-top:28px">報考須知</h2>
           <div class="reqs">
