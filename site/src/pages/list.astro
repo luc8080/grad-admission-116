@@ -8,7 +8,7 @@ import { eligibilityOf, groupOf } from '../lib/eligibility';
 import { statsOf } from '../lib/stats';
 const data = loadData();
 // Latest year's applicant count, only when it counts this group's applicants (not review-passed or whole-institute figures).
-const apps = Object.fromEntries(Object.entries(statsOf()).flatMap(([k, rs]) => { const r = rs.find(r => r.applicants); return r && !r.passed && !r.whole ? [[k, [r.year, +r.applicants]]] : []; }));
+const apps = Object.fromEntries(Object.entries(statsOf()).flatMap(([k, rs]) => { const r = rs.find(r => r.applicants); return r && !r.passed && !r.whole ? [[k, [r.year, +r.applicants] as [string, number]]] : []; }));
 const bg = Object.fromEntries(Object.entries(eligibilityOf()).map(([k, e]) => [k, groupOf(e.bg)]));
 ---
 <Base title="系所列表" active="list" description={`${data.P.length} 個心理相關碩士班組的名額與報名、筆試、口試、放榜日期，可依領域、地區、考試方式篩選。`}>

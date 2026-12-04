@@ -4,6 +4,7 @@ import AddButton from '../../components/AddButton.tsx';
 import { extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
+import PastPapers from '../../components/PastPapers.astro';
 import ShareBar from '../../components/ShareBar.tsx';
 import { statsOf } from '../../lib/stats';
 import { BG_TEXT, EQUIV_TEXT, INSERV_TEXT, eligibilityOf } from '../../lib/eligibility';
@@ -128,6 +129,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
         </div>
         <div class="tile" style="margin-top:16px"><h2>分享這個系所</h2>
           <ShareBar client:idle url={new URL(`/p/${p.k}`, Astro.site).href} title={`${p.s} ${p.p}｜116 碩士班考試日程`} label="分享這個系所" /></div>
+        <PastPapers code={p.c} school={p.s} style="margin-top:16px" />
         <Outcomes code={p.c} school={p.s} style="margin-top:16px" />
         {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關組別</h2>
           <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">筆試 {val(x.we)}・放榜 {val(x.fr)}</div></li>)}</ul></div>}

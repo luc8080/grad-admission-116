@@ -165,3 +165,10 @@ test('program pages show official admission statistics or say none were publishe
   await page.locator('.item h3 a').first().click();
   await expect(page.locator('#stats + p')).toContainText('沒有公布');
 });
+
+test('past papers link to the official page, or say they are not public', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('.pp a')).toHaveAttribute('href', /^https:\/\/exam\.lib\.ntu\.edu\.tw\//);
+  await page.goto('/s/nthu');
+  await expect(page.locator('.pp')).toContainText('試題不公開');
+});

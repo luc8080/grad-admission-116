@@ -19,6 +19,7 @@ data/      結構化資料（網站與 Excel 都從這裡產生）
            exam_components.csv：各系所成績組成（筆試／口試／書面審查的權重、考科、門檻）
            program_requirements.csv：口試資格、應繳資料、推薦信、報名費、簡章頁碼
            admission_stats.csv：歷年報名、錄取人數（只收學校公布的統計表，不從榜單計算；見 SOURCES_admission_stats.md）
+           past_papers.csv：各校官方考古題頁面（只放連結，不收錄試題）
            program_eligibility.csv：跨考生與在職者規定（背景要求、補修、同等學力、在職生），每列附簡章行號
            school_links.csv：各校 116 學年度簡章的官方網頁（僅 *.edu.tw，附查證日期與頁面摘錄）
            sources.md：補抓簡章的官方來源網址
