@@ -8,5 +8,5 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [preact(), sitemap({ filter: page => !/\/(plan|404)$|\/og\//.test(page) })],
+  integrations: [preact(), sitemap({ filter: page => !/\/(plan|404|report)$|\/(og|promo)\//.test(page) })],
 });

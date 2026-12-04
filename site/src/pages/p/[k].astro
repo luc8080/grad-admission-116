@@ -4,6 +4,7 @@ import AddButton from '../../components/AddButton.tsx';
 import { extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
+import ShareBar from '../../components/ShareBar.tsx';
 import { sampleKeysOf } from '../../lib/sample';
 import { FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
 import { type Program, daysBetween, fspan, md, registrationOf, sessionsOf, span, startOfDay, tm, wk } from '../../lib/model';
@@ -102,11 +103,13 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
           <p class="meta" style="margin-top:0">加入清單後，可在「我的清單」檢查與其他系所的筆試是否撞期，並訂閱行事曆。</p>
           <div class="tools" style="margin-top:0"><a class="btn" href="/plan">前往我的清單</a></div>
         </div>
+        <div class="tile" style="margin-top:16px"><h2>分享這個系所</h2>
+          <ShareBar client:idle url={new URL(`/p/${p.k}`, Astro.site).href} title={`${p.s} ${p.p}｜116 碩士班考試日程`} label="分享這個系所" /></div>
         <Outcomes code={p.c} school={p.s} style="margin-top:16px" />
         {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關組別</h2>
           <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">筆試 {val(x.we)}・放榜 {val(x.fr)}</div></li>)}</ul></div>}
         <p class="src" style="margin-top:16px">資料來源：{p.sf} 116 學年度碩士班考試入學招生簡章{x?.r?.pages ? `（第 ${x.r.pages} 頁）` : ''}。經程式比對原文與 Codex 交叉核對（{data.verified}），實際內容以學校最新公告為準。
-          <a href="/about#verify">核對方式</a>・<a href={`https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml&title=${encodeURIComponent(`[更正] ${p.s} ${p.p}`)}`}>回報錯誤</a></p>
+          <a href="/about#verify">核對方式</a>・<a href={`/report?k=${p.k}`}>回報錯誤</a></p>
       </aside>
     </div>
   </main>

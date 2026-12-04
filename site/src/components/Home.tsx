@@ -76,6 +76,11 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   return (<>
     <section class="hero"><div class="wrap">
       <div class="hgrid">
+        <div class="h-pitch">
+          <h1>116 學年度心理、諮商、臨床碩士班考季</h1>
+          <p>{data.P.length} 個系所組的報名、筆試、放榜日期與考科配分，整理自 {data.schools.length} 校官方簡章並逐筆核對。免費、免註冊，加入清單就能檢查筆試撞期。</p>
+          <ul class="trust"><li>來源：各校官方簡章</li><li>核對日期 <span class="n">{data.verified}</span></li><li>清單只存在你的瀏覽器</li></ul>
+        </div>
         <div class="h-count">{nx ? <>
           <p class="eyebrow">{myDl[0] ? '我的清單・最近截止' : '全部系所・最近截止'}</p>
           <div class="count"><span class="n">{daysBetween(today, nx.e)}</span><span>天</span></div>

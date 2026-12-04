@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import LineChart from '../components/LineChart.tsx';
 import { careers } from '../lib/careers';
 import { loadData } from '../lib/load';
+import ShareBar from '../components/ShareBar.tsx';
 
 const C = careers();
 const data = loadData();
@@ -71,6 +72,7 @@ const LEVEL = { department: '系所', university: '全校', career_center: '職�
         {KINDS.map(K => <div class="stile"><small>{lastY} 年底執業{K.k}</small><b class="n">{n(natOf(K.k, lastY))}</b><span>{firstY} 年為 {n(natOf(K.k, firstY))} 人</span></div>)}
         {KINDS.map(K => { const e = examYear(K.k, lastE); return e && <div class="stile"><small>{lastE} 年{K.k}考試及格率</small><b class="n">{e.rate}%</b><span>到考 {n(e.att)} 人，及格 {n(e.pas)} 人</span></div>; })}
       </div>
+      <ShareBar client:idle url={new URL('/careers', Astro.site).href} title="心理師考試及格率與執業人數｜出路與執照" label="分享這一頁" />
       <p class="src-note">數字反映過去的統計，不代表未來的就業或錄取結果。各項定義與限制請見各圖下方說明。</p>
     </section>
 

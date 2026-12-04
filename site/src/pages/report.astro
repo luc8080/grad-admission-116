@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import ReportForm from '../components/ReportForm.tsx';
+import { loadData } from '../lib/load';
+const data = loadData();
+const options = [...data.P.map(p => ({ k: p.k, label: `${p.s} ${p.p}` })), { k: '', label: '其他（全站或非特定系所）' }];
+// Turnstile's public test key always passes; the real site key is set at build time.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || '1x00000000000000000000AA';
+const ghUrl = 'https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml';
+---
+<Base title="回報資料錯誤" description="回報日期、名額、考科等資料錯誤，或學校發布的更正公告。不需要帳號。" noindex>
+  <section class="phero"><div class="wrap"><div class="ph-grid"><div>
+    <h1>回報資料錯誤</h1>
+    <p class="ph-sub">發現日期、名額、考科有誤，或學校發布了更正公告，請告訴我們。不需要帳號，核對官方來源後會更新。</p>
+  </div></div></div></section>
+  <main class="wrap" id="main">
+    <div class="rgrid">
+      <ReportForm client:load options={options} siteKey={siteKey} ghUrl={ghUrl} />
+      <aside class="tile">
+        <h2>處理方式</h2>
+        <ol class="plain">
+          <li>收到回報後，對照你提供的官方來源。</li>
+          <li>確認有誤就更新網站，並寫進<a href="/about#log">更正紀錄</a>。</li>
+          <li>回報內容會公開在 GitHub，方便大家追蹤進度。</li>
+        </ol>
+        <p class="meta">有 GitHub 帳號也可以<a href={ghUrl}>直接開 Issue</a>。</p>
+      </aside>
+    </div>
+  </main>
+</Base>

@@ -1,3 +1,4 @@
+import ShareBar from './ShareBar';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useSelection, useToday } from '../lib/hooks';
 import { readSelection, toggleKey, writeSelection } from '../lib/store';
@@ -131,8 +132,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
       <div class="a-tools">
         <section class="tile" id="share"><h2>分享清單</h2><p class="meta" style="margin-top:0">開啟此網址即可看到同一份清單與撞期結果，可傳給他人或在其他裝置使用。網址只包含系所代碼。</p>
           <input type="text" readOnly class="url" value={shareUrl} aria-label="分享網址" onFocus={e => (e.target as HTMLInputElement).select()} />
-          <div class="tools"><button class="btn pri" onClick={() => copy('share', shareUrl, '已複製分享網址。')}>複製分享網址</button></div>
-          {msg?.at === 'share' && <p class="meta" role="status">{msg.text}</p>}</section>
+          <ShareBar url={shareUrl} title={`${ps.length} 個碩士班的考試清單`} label="分享清單" /></section>
         <section class="tile" id="subscribe"><h2>訂閱行事曆</h2>
           <p class="meta" style="margin-top:0">簡章更正會自動同步（約 12–24 小時）。報名截止前 3 天、筆試與口試前 2 天提醒。</p>
           <input type="text" readOnly class="url" value={subUrl} aria-label="訂閱網址" onFocus={e => (e.target as HTMLInputElement).select()} />

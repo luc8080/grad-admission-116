@@ -60,7 +60,7 @@ test('program pages are indexable with dates and structured data', async ({ page
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
-  for (const path of ['/', '/list', '/plan', '/careers', '/p/ntu0488c', '/s/ntu']) {
+  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/p/ntu0488c', '/s/ntu']) {
     await page.goto(path);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, path).toBeLessThanOrEqual(0);
@@ -109,4 +109,36 @@ test('careers page shows licence statistics with sources', async ({ page }) => {
   await expect(page.locator('#sources')).toContainText('衛生福利部');
   await page.goto('/p/ntu0488c');
   await expect(page.locator('#main').getByRole('link', { name: '出路與執照' })).toBeVisible();
+});
+
+test('home states what the site offers under the new name', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/心理碩士班考季/);
+  await expect(page.locator('.h-pitch h1')).toBeVisible();
+  await expect(page.locator('.trust li')).toHaveCount(3);
+  await expect(page.locator('.brand')).toHaveText(/心理碩士班考季/);
+});
+
+test('program page can be shared to LINE', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  const line = page.getByRole('link', { name: '傳到 LINE' });
+  await expect(line).toHaveAttribute('href', /^https:\/\/social-plugins\.line\.me\/lineit\/share\?url=https%3A%2F%2F.+%2Fp%2Fntu0488c$/);
+});
+
+test('report form validates and submits without an account', async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.turnstile={render:(el,o)=>{setTimeout(()=>o.callback("tok"),0);return "w"},reset(){}}' }));
+  let sent: any = null;
+  await page.route('**/api/report', async r => { sent = r.request().postDataJSON(); await r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, number: 7, url: 'https://github.com/luc8080/grad-admission-116/issues/7' }) }); });
+  await page.goto('/report?k=ntu0488c');
+  const prog = page.getByLabel('學校與系所組');
+  await expect(prog).toHaveValue(/^台大 /);
+  await page.getByLabel('哪裡有誤').fill('筆試日期應為 1/30，網站寫成 1/31。');
+  await page.getByLabel('官方來源網址').fill('https://www.ptt.cc/x');
+  await page.getByRole('button', { name: '送出回報' }).click();
+  await expect(page.locator('#rf-e-source')).toContainText('官方網址');
+  expect(sent).toBeNull();
+  await page.getByLabel('官方來源網址').fill('https://www.aca.ntu.edu.tw/x.pdf');
+  await page.getByRole('button', { name: '送出回報' }).click();
+  await expect(page.getByRole('heading', { name: '已收到，謝謝你' })).toBeVisible();
+  expect(sent).toMatchObject({ token: 'tok', source: 'https://www.aca.ntu.edu.tw/x.pdf' });
 });
