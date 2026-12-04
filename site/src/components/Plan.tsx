@@ -34,7 +34,8 @@ export default function Plan({ data, buildDate, sampleKeys, site }: { data: Data
   };
 
   if (!ps.length) return <main class="wrap" id="main"><h1>我的清單</h1>
-    <div class="empty"><p>還沒有加入任何系所。</p><a class="btn pri" href="/list">到系所列表挑選</a></div></main>;
+    <div class="empty"><svg width="160" height="56" viewBox="0 0 160 56" fill="none" aria-hidden="true"><path d="M14 28H146" stroke="currentColor" stroke-width="3" stroke-dasharray="6 7" opacity=".45" />{[14, 47, 80, 113, 146].map((x, i) => <circle cx={x} cy="28" r={i ? 8 : 10} fill={i ? 'var(--soft)' : 'var(--coral)'} stroke={i ? 'currentColor' : 'none'} stroke-width="3" opacity={i ? .6 : 1} />)}</svg>
+      <p>還沒有加入任何系所</p><p class="meta" style="font-weight:400">挑幾個想考的系所，這裡會排出你的考季路線、檢查跨校撞期。</p><a class="btn pri" href="/list">到系所列表挑選</a></div></main>;
 
   const cl = clashes(ps, sess);
   const bl = ps.flatMap(p => blocks(p, sess[p.id]));

@@ -5,3 +5,4 @@ text/
 web/
 scripts/build_site.py
 .DS_Store
+data/_parts/

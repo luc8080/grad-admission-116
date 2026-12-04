@@ -5,8 +5,9 @@ import NavCount from '../components/NavCount.tsx';
 import { loadData } from '../lib/load';
 import { sampleKeysOf } from '../lib/sample';
 
-interface Props { title: string; description: string; active?: 'home' | 'list' | 'plan'; jsonld?: object; noindex?: boolean }
-const { title, description, active, jsonld, noindex } = Astro.props;
+interface Props { title: string; description: string; active?: 'home' | 'list' | 'plan' | 'about'; jsonld?: object; noindex?: boolean; og?: string }
+const { title, description, active, jsonld, noindex, og = '/og/site.png' } = Astro.props;
+const ogUrl = new URL(og, Astro.site).href;
 const data = loadData();
 const sampleKeys = sampleKeysOf(data);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -32,6 +33,10 @@ const nav = [
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:locale" content="zh_TW" />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0c4a4f" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -52,11 +57,17 @@ const nav = [
     </nav>
   </div></header>
   <slot />
-  <footer><div class="wrap">
-    資料整理自各校 116 學年度碩士班考試入學招生簡章，經程式比對及 Codex 交叉核對（{data.verified}）。本站非官方網站，日期、名額、考科請以各校最新公告為準。
-    <a href="https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml">回報錯誤</a>・<a href="https://github.com/luc8080/grad-admission-116">原始碼與資料</a>
+  <footer><div class="wrap fgrid">
+    <div class="fbrand">
+      <b>心輔碩士班考季</b>
+      <p>整理 116 學年度心理、諮商、臨床心理相關碩士班考試入學的日程。資料來自各校招生簡章，經程式比對與 Codex 交叉核對（{data.verified}）。本站非官方網站，日期、名額、考科請以各校最新公告為準。</p>
+    </div>
+    <div><b>網站</b><ul><li><a href="/">首頁</a></li><li><a href="/list">系所列表</a></li><li><a href="/plan">我的清單</a></li></ul></div>
+    <div><b>資料</b><ul><li><a href="/about">關於與資料說明</a></li><li><a href="/about#log">更正紀錄</a></li><li><a href="/about#faq">常見問題</a></li></ul></div>
+    <div><b>參與</b><ul><li><a href="https://github.com/luc8080/grad-admission-116/issues/new?template=correction.yml">回報錯誤</a></li><li><a href="https://github.com/luc8080/grad-admission-116">原始碼與資料</a></li></ul></div>
   </div></footer>
   <script>
+    import '../scripts/route';
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js');
   </script>
 </body>

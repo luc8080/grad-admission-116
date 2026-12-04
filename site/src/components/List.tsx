@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useSelection, useToday } from '../lib/hooks';
 import { toggleKey } from '../lib/store';
+import { FieldTag } from './Visual';
 import { type Data, type Program, FIELDS, REGIONS, daysBetween, fspan, registrationOf, seasonDays, seasonPos, span } from '../lib/model';
 
 type Sort = 'we' | 'fr' | 'q' | 's';
@@ -59,12 +60,13 @@ export default function List({ data, buildDate, sampleKeys }: { data: Data; buil
   };
   const short = (l: string, v: string) => span(v) ? <span>{l} <b class="n">{fspan(v)}</b></span> : null;
   const dates = (p: Program) => [short('筆試', p.we), short('初試放榜', p.wr), short('口試', p.iv), short('放榜', p.fr)].filter(Boolean).flatMap((x, i) => i ? ['・', x] : [x]);
-  const empty = <div class="empty">沒有符合條件的系所，試著放寬篩選。</div>;
+  const empty = <div class="empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8M8 10.5h5" /></svg>
+    <p>沒有符合條件的系所</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL })}>清除篩選</button></div>;
 
   const row = (p: Program) => {
     const r = reg[p.c], rs = r && span(`${r.st} ${r.en}`);
-    return <div class="grow">
-      <div><div class="meta"><a href={`/s/${p.c}`} style="color:inherit">{p.s}</a>・{p.city}<span class="tag">{p.f}</span></div>
+    return <div class="grow" data-f={p.f}>
+      <div><div class="meta"><a href={`/s/${p.c}`} style="color:inherit">{p.s}</a>・{p.city}<FieldTag f={p.f} /></div>
         <a class="gname" href={`/p/${p.k}`}>{p.p}</a><div class="gd">{dates(p)}</div></div>
       <div class="gq n">{p.q || '—'}</div>
       <div class="gt" style={{ '--m': mw }}>
@@ -84,8 +86,8 @@ export default function List({ data, buildDate, sampleKeys }: { data: Data; buil
   };
   const card = (p: Program) => {
     const r = reg[p.c], on = sel.keys.includes(p.k);
-    return <article class="card">
-      <div class="meta">{p.s}・{p.city}<span class="tag">{p.f}</span></div>
+    return <article class="card" data-f={p.f}>
+      <div class="meta">{p.s}・{p.city}<FieldTag f={p.f} /></div>
       <h3><a href={`/p/${p.k}`} style="color:inherit;text-decoration:none">{p.p}</a></h3>
       <div class="meta">名額 <b class="n" style="color:var(--ink);font-size:18px">{p.q || '未載明'}</b>　報名 <span class="n">{r ? fspan(`${r.st} ${r.en}`) : '—'}</span></div>
       {mini(p)}

@@ -23,6 +23,9 @@ export interface Program {
 export interface Deadline { c: string; s: string; ev: 'registration' | 'payment' | 'document_upload'; st: string; en: string; n: string }
 export interface Session { id: number; d: string; a: string; b: string; sj: string }
 export interface School { code: string; s: string; sf: string; en: string; city: string }
+export interface Component { cp: string; sj: { t: string; w: string }[]; w: string; role: string; n: string }
+export interface Requirement { el: string; docs: string; rec: string; fee: string; pages: string }
+export type Extras = Record<string, { c: Component[]; r?: Requirement }>;
 export interface Data {
   P: Program[];
   D: Deadline[];

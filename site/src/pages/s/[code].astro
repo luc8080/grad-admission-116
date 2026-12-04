@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { FieldTag, Route, stationsOf } from '../../components/Visual.tsx';
 import { loadData } from '../../lib/load';
-import { EVN, type School, fspan, span, tm } from '../../lib/model';
+import { EVN, type School, fspan, startOfDay, tm } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().schools.map(s => ({ params: { code: s.code }, props: { s } }));
@@ -10,22 +11,40 @@ const { s } = Astro.props as { s: School };
 const data = loadData();
 const ps = data.P.filter(p => p.c === s.code);
 const ds = data.D.filter(d => d.c === s.code);
-const val = (v: string) => (span(v) ? fspan(v) : v || '未載明');
+const today = startOfDay(new Date());
+const quota = ps.reduce((n, p) => n + (parseInt(p.q.replace(/\D/g, '')) || 0), 0);
 ---
 <Base title={`${s.sf} 心理相關碩士班`} active="list" description={`${s.sf} 116 學年度心理相關碩士班考試入學（${ps.length} 組）：報名、筆試、口試、放榜日程與名額。`}>
+  <section class="phero">
+    <div class="wrap">
+      <p class="crumb"><a href="/list">系所列表</a></p>
+      <div class="ph-grid">
+        <div>
+          <h1>{s.sf}</h1>
+          <p class="ph-sub">{s.en}・{s.city}</p>
+        </div>
+        <div class="ph-stats">
+          <div><b class="n">{ps.length}</b><span>心理相關組別</span></div>
+          <div><b class="n">{quota}</b><span>一般生名額</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
   <main class="wrap" id="main">
-    <p class="crumb"><a href="/list">系所列表</a></p>
-    <h1>{s.sf}</h1>
-    <p class="meta">{s.en}・{s.city}・心理相關碩士班 {ps.length} 組</p>
     <div class="dgrid">
       <div>
-        <h2 style="margin-top:24px">系所組</h2>
-        <ul class="plist">{ps.map(p => <li><a href={`/p/${p.k}`}>{p.p}</a><span class="tag">{p.f}</span>
-          <div class="meta">名額 {p.q}・筆試 {val(p.we)}・初試放榜 {val(p.wr)}・口試 {val(p.iv)}・放榜 {val(p.fr)}</div></li>)}</ul>
+        <h2>系所組</h2>
+        <div class="pcards">{ps.map(p => (
+          <a class="pcard" href={`/p/${p.k}`} data-f={p.f}>
+            <div class="pc-top"><FieldTag f={p.f} /><span class="meta">名額 <b class="n">{p.q}</b></span></div>
+            <h3>{p.p}</h3>
+            <Route stations={stationsOf(p, data)} today={today} compact />
+          </a>
+        ))}</div>
       </div>
-      <aside class="tile" style="margin-top:24px"><h2>全校報名時程</h2>
+      <aside class="tile"><h2>全校報名時程</h2>
         <ul class="plist">{ds.map(d => <li><b>{EVN[d.ev].replace('截止', '')}</b> <span class="n">{fspan(`${d.st} ${d.en}`)}</span>{tm(d.en) && <span class="meta">（截止 {tm(d.en)}）</span>}<div class="meta">{d.n}</div></li>)}</ul>
-        <p class="src">來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對 {data.verified}）。以學校最新公告為準。</p>
+        <p class="src">來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對 {data.verified}）。以學校最新公告為準。<a href="/about#verify">核對方式</a></p>
       </aside>
     </div>
   </main>

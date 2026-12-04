@@ -4,6 +4,7 @@ import {
   type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, fd, md, seasonDays, seasonPos,
   sessionsOf, span, tm, upcomingDeadlines, wk, ymd,
 } from '../lib/model';
+import { FieldIcon, Route, stationsOf } from './Visual';
 
 type EvType = 'rg' | 'we' | 'iv' | 'rs';
 const COL: Record<EvType, string> = { rg: '#ffb4a3', we: '#ffffff', iv: '#7fd3c8', rs: 'rgba(255,255,255,.38)' };
@@ -99,11 +100,12 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
         <section class="tile"><h2>我的清單{sel.sample && <span class="meta" style="font-weight:400">（範例）</span>}</h2>
           <div class="me-big"><div><b class="n">{sel.keys.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>處撞期</span></div></div>
           {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}・{daysBetween(today, nextExam.s![0])} 天後<br />
-            <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s}・{nextExam.p.p}</a></div>}
+            <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s}・{nextExam.p.p}</a>
+            <Route stations={stationsOf(nextExam.p, data)} today={today} compact /></div>}
           <div class="tools"><a class="btn pri" href="/plan">查看撞期與日程</a></div>
         </section>
         <section class="tile"><h2>依領域找</h2><div class="fields">
-          {FIELDS.map(f => <a class="fbtn" href={`/list?f=${encodeURIComponent(f)}`} style="color:inherit;text-decoration:none"><b class="n">{data.P.filter(p => p.f === f).length}</b>{f}</a>)}
+          {FIELDS.map(f => <a class="fbtn" data-f={f} href={`/list?f=${encodeURIComponent(f)}`} style="text-decoration:none"><FieldIcon f={f} size={26} /><b class="n">{data.P.filter(p => p.f === f).length}</b><span>{f}</span></a>)}
         </div></section>
         <section class="tile"><h2>尚未公告簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>
       </div>

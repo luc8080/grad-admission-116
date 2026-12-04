@@ -1,0 +1,57 @@
+---
+// 1200×630 share cards. Rendered to HTML at build, screenshotted to dist/og/<k>.png by scripts/og.mjs, then the HTML is removed.
+import '@fontsource-variable/archivo/wdth.css';
+import '../../styles/global.css';
+import { FieldIcon, FieldTag, Route, stationsOf } from '../../components/Visual.tsx';
+import { loadData } from '../../lib/load';
+import type { Program } from '../../lib/model';
+
+export function getStaticPaths() {
+  const data = loadData();
+  return [{ params: { k: 'site' }, props: { p: null } }, ...data.P.map(p => ({ params: { k: p.k }, props: { p } }))];
+}
+const { p } = Astro.props as { p: Program | null };
+const data = loadData();
+---
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>og</title>
+<style is:global>
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+  .og{width:1200px;height:630px;padding:64px 72px 56px;display:flex;flex-direction:column;justify-content:space-between}
+  .og .top{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;opacity:.9}
+  .og .top .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14)}
+  .og .brandrow{display:flex;align-items:center;gap:14px}
+  .og h1{font-size:68px;line-height:1.12;margin:16px 0 8px;color:#fff;max-width:1000px}
+  .og .sch{font-size:30px;opacity:.88}
+  .og .ftag{font-size:22px;padding:6px 16px;gap:8px}
+  .og .route .lab{font-size:22px;height:30px;line-height:30px}
+  .og .route .dot{width:26px;height:26px;border-width:4px}
+  .og .route .dt{font-size:36px}
+  .og .route .st{gap:10px}
+  .og .route .st::before{top:51px;border-top-width:4px}
+  .og .route .is-next .dot{animation:none}
+  .og .big{font-size:150px;font-weight:800;font-stretch:70%;line-height:.85}
+  .og .stats{display:flex;gap:60px}
+  .og .stats span{display:block;font-size:26px;opacity:.85;margin-top:8px}
+  .og .glyph{right:-30px;bottom:-60px;opacity:.14}
+</style>
+</head>
+<body>
+  <section class="phero og" data-f={p?.f}>
+    {p && <div class="glyph" aria-hidden="true"><FieldIcon f={p.f} size={460} /></div>}
+    <div class="top"><span class="brandrow"><span class="logo"><svg width="44" height="44" viewBox="-6 -6 30 30" aria-hidden="true"><rect x="2" y="9" width="3" height="7" rx="1" fill="#fff"/><rect x="7.5" y="4" width="3" height="12" rx="1" fill="#fff"/><rect x="13" y="7" width="3" height="9" rx="1" fill="#ff5b3a"/></svg></span><span>心輔碩士班考季・116 學年度</span></span><span>grad-admission-116.pages.dev</span></div>
+    {p ? <>
+      <div><FieldTag f={p.f} /><h1>{p.p}</h1><div class="sch">{p.sf}・{p.city}・名額 {p.q}</div></div>
+      <Route stations={stationsOf(p, data)} today={new Date()} tone="dark" />
+    </> : <>
+      <div><h1 style="font-size:84px">報名、筆試、口試、放榜<br />一條時間軸看完</h1><div class="sch">心理・諮商・臨床心理碩士班考試入學</div></div>
+      <div class="stats">
+        <div><b class="n big">{data.schools.length}</b><span>所學校</span></div>
+        <div><b class="n big">{data.P.length}</b><span>系所組</span></div>
+        <div><b class="n big">{data.T.length}</b><span>筆試時段</span></div>
+      </div>
+    </>}
+  </section>
+</body>
+</html>

@@ -41,7 +41,7 @@ test('a shared list can be adopted', async ({ page }) => {
 test('program pages are indexable with dates and structured data', async ({ page }) => {
   await page.goto('/p/ntu0488c');
   await expect(page).toHaveTitle(/台大 心理學系碩士班臨床心理學組/);
-  await expect(page.locator('.kv')).toContainText('1/30');
+  await expect(page.locator('.route')).toContainText('1/30');
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || '{}');
   expect(ld['@graph'][0].startDate).toBe('2027-01-30');
   await page.getByRole('button', { name: /加入我的清單|已在我的清單/ }).click();
@@ -53,4 +53,19 @@ test('no horizontal scroll on any main page', async ({ page }) => {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, path).toBeLessThanOrEqual(0);
   }
+});
+
+test('program page shows the route, scoring and share image', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('.phero .route .st')).toHaveCount(5);
+  await expect(page.locator('.phero .route .is-next')).toHaveCount(1);
+  await expect(page.locator('.wbar')).toContainText('90%');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/ntu0488c\.png$/);
+});
+
+test('about page explains sources and corrections', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.getByRole('heading', { name: '更正紀錄' })).toBeVisible();
+  await page.getByText('「我的清單」存在哪裡').click();
+  await expect(page.getByText('只存在你這個瀏覽器')).toBeVisible();
 });

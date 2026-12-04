@@ -1,9 +1,9 @@
 // Build-time data loader: reads ../data/*.csv, validates, and returns the site Data object.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import type { Data, Field, Program, Region } from './model';
+import type { Component, Data, Extras, Field, Program, Region, Requirement } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -73,6 +73,49 @@ const TimetableRow = z.object({
   start: z.string().regex(/^(|\d\d:\d\d)$/), end: z.string().regex(/^(|\d\d:\d\d)$/),
   subject: z.string().min(1), source: z.string(),
 });
+
+const ComponentRow = z.object({
+  code: z.string(), program: z.string(), component: z.string().min(1), subjects: z.string(),
+  weight: z.string().regex(/^(\d+(\.\d+)?|)$/, 'weight'), role: z.string().min(1), note: z.string(), source: z.string(),
+});
+const RequirementRow = z.object({
+  code: z.string(), program: z.string(), interview_eligibility: z.string(), documents: z.string(),
+  recommendation_letters: z.string(), fee: z.string(), brochure_pages: z.string(), source: z.string(),
+});
+/** "英文(20%)；教育心理學(40%)" → [{t:'英文', w:'20%'}, …]; the weight is whatever sits in the last parentheses. */
+export function splitSubjects(v: string) {
+  return v.split('；').map(x => x.trim()).filter(Boolean).map(x => {
+    const m = /^(.*)[（(]([^()（）]*(?:%|％|×[\d.]+|倍)[^()（）]*)[)）]$/.exec(x);
+    return m ? { t: m[1].trim(), w: m[2].trim() } : { t: x, w: '' };
+  });
+}
+let xcache: Extras | undefined | null = null;
+/** Scoring components and requirements by program key; build-time only, kept out of island props. */
+export function extrasOf(): Extras | undefined {
+  if (xcache === null) xcache = loadExtras(new Map(loadData().P.map(p => [`${p.c}|${p.p}`, p.k])));
+  return xcache;
+}
+function loadExtras(pid: Map<string, string>): Extras | undefined {
+  if (!existsSync(DATA_DIR + 'exam_components.csv')) return undefined;
+  const X: Extras = {};
+  read('exam_components.csv').forEach((r, i) => {
+    const v = ComponentRow.safeParse(r);
+    if (!v.success) throw new Error(`exam_components.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);
+    const k = pid.get(`${r.code}|${r.program}`);
+    if (!k) throw new Error(`exam_components.csv row ${i + 2}: program not in psych_programs.csv`);
+    const c: Component = { cp: r.component, sj: splitSubjects(r.subjects), w: r.weight, role: r.role, n: r.note };
+    (X[k] ||= { c: [] }).c.push(c);
+  });
+  if (existsSync(DATA_DIR + 'program_requirements.csv')) read('program_requirements.csv').forEach((r, i) => {
+    const v = RequirementRow.safeParse(r);
+    if (!v.success) throw new Error(`program_requirements.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);
+    const k = pid.get(`${r.code}|${r.program}`);
+    if (!k) throw new Error(`program_requirements.csv row ${i + 2}: program not in psych_programs.csv`);
+    const req: Requirement = { el: r.interview_eligibility, docs: r.documents, rec: r.recommendation_letters, fee: r.fee, pages: r.brochure_pages };
+    (X[k] ||= { c: [] }).r = req;
+  });
+  return X;
+}
 
 export function fieldOf(name: string): Field {
   const g = name.split('碩士班').pop() || name;

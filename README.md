@@ -16,6 +16,8 @@ data/      結構化資料（網站與 Excel 都從這裡產生）
            key_dates.csv：各校報名／筆試／筆試放榜／口試／口試放榜摘要
            psych_programs.csv：心理相關碩士班 62 組的名額、筆試、初試放榜、口試、放榜
            exam_timetable.csv：上述系所各科筆試時段
+           exam_components.csv：各系所成績組成（筆試／口試／書面審查的權重、考科、門檻）
+           program_requirements.csv：口試資格、應繳資料、推薦信、報名費、簡章頁碼
            sources.md：補抓簡章的官方來源網址
            *_audit_*.md、corrections_check_*.md：核對紀錄（Codex 逐欄核對、各校更正公告檢查）
 site/      網站（Astro + Preact，部署到 Cloudflare Pages）
@@ -38,7 +40,8 @@ npm run build      # 產生 dist/
 ```
 
 - 建置時讀 `../data/*.csv`，用 zod 檢查欄位格式，格式錯誤會直接讓建置失敗。
-- 頁面：首頁 `/`、系所列表 `/list`、我的清單 `/plan`，以及系所頁 `/p/<代碼>` 和學校頁 `/s/<學校>`。系所頁含 schema.org 結構化資料。
+- 頁面：首頁 `/`、系所列表 `/list`、我的清單 `/plan`、關於與資料說明 `/about`，以及系所頁 `/p/<代碼>` 和學校頁 `/s/<學校>`。系所頁含 schema.org 結構化資料。
+- 分享圖：`npm run build` 會用 Playwright（系統 Chrome）把 `/og/<代碼>` 截成 1200×630 PNG。
 - 「我的清單」只存在瀏覽器的 localStorage，不需註冊、不蒐集個資。
   - 分享網址：`/plan?l=<代碼>-<代碼>`
   - 訂閱行事曆：`/ics?l=<代碼>-<代碼>`，由 `site/functions/ics.ts` 產生（Cloudflare Pages Function）。
