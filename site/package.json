@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/og.mjs",
+    "build": "astro build && node scripts/og.mjs && node scripts/promo.mjs",
     "preview": "wrangler pages dev dist",
     "test": "vitest run",
     "e2e": "playwright test",

@@ -1,0 +1,102 @@
+---
+// 1080×1350 carousel cards for social posts. Rendered at build, screenshotted to docs/promo/img by `node scripts/promo.mjs --render`;
+// the HTML is always removed from dist so it is never deployed.
+import '@fontsource-variable/archivo/wdth.css';
+import '../../styles/global.css';
+import { loadData } from '../../lib/load';
+import { EVN, md, upcomingDeadlines, wk } from '../../lib/model';
+import { statsOf } from '../../lib/stats';
+import { eligibilityOf, groupOf } from '../../lib/eligibility';
+import { careers } from '../../lib/careers';
+
+export function getStaticPaths() { return [1, 2, 3, 4, 5].map(n => ({ params: { n: String(n) } })); }
+const n = +Astro.params.n!;
+const data = loadData();
+const now = new Date();
+const dl = upcomingDeadlines(data, now).filter(d => d.ev === 'registration').slice(0, 5);
+const S = statsOf();
+const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
+// Programs with an admitted count in their latest year, most competitive first.
+const comp = Object.entries(S).map(([k, rs]) => ({ p: byKey[k], r: rs.find(r => r.applicants && r.admitted) })).filter(x => x.r)
+  .map(x => ({ ...x, ratio: Math.round(+x.r!.applicants / +x.r!.admitted) })).sort((a, b) => b.ratio - a.ratio).slice(0, 4);
+const nStatSchools = new Set(Object.values(S).flat().map(r => r.code)).size;
+const E = Object.values(eligibilityOf());
+const g = (x: string) => E.filter(e => groupOf(e.bg) === x).length;
+const C = careers();
+const ex = (k: string) => C.exam.filter(r => r.kind === k).sort((a, b) => +b.year - +a.year)[0];
+const nat = (k: string) => C.practitioners.filter(r => r.kind === k && r.region === '全國').sort((a, b) => +b.year - +a.year)[0];
+const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim();
+---
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>promo {n}</title>
+<style is:global>
+  html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+  .pc{width:1080px;height:1350px;box-sizing:border-box;padding:80px 84px 72px;display:flex;flex-direction:column;background:var(--brand);color:#fff}
+  .pc .top{display:flex;justify-content:space-between;font-size:26px;font-weight:700;opacity:.85}
+  .pc .pg{font-family:var(--num)}
+  .pc h1{font-size:76px;line-height:1.15;margin:56px 0 24px;font-weight:900;text-wrap:balance}
+  .pc .sub{font-size:34px;line-height:1.5;opacity:.9;margin:0}
+  .pc .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px}
+  .pc .pk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:24px 34px;box-sizing:border-box}
+  .pc .pr{display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:34px;font-weight:700}
+  .pc .pr b{font-family:var(--num);font-size:52px;font-weight:800;white-space:nowrap}
+  .pc .pr small{display:block;font-size:24px;font-weight:400;opacity:.75;margin-top:4px}
+  .pc .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .pc .trio .pk b{display:block;font-family:var(--num);font-size:96px;font-weight:800;line-height:1;margin-bottom:10px}
+  .pc .trio .pk span{font-size:28px;opacity:.85;line-height:1.35;display:block}
+  .pc .foot{display:flex;justify-content:space-between;align-items:center;font-size:26px;opacity:.85;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,.2)}
+  .pc .pu{font-family:var(--num);font-weight:700;font-size:30px}
+  .pc .chips{display:flex;flex-wrap:wrap;gap:14px}
+  .pc .chips span{font-size:28px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+  .pc .accent{color:#ffb4a3}
+</style>
+</head>
+<body>
+<section class="phero pc">
+  <div class="top"><span>心理碩士班考季・116 學年度</span><span class="pg">{n} / 5</span></div>
+  {n === 1 && <>
+    <h1>心理、諮商、臨床碩士班<br />考試日程一次看</h1>
+    <p class="sub">報名、筆試、放榜日期與考科配分，整理自各校官方簡章，逐筆核對。</p>
+    <div class="body">
+      <div class="trio">
+        <div class="pk"><b>{data.P.length}</b><span>系所組</span></div>
+        <div class="pk"><b>{data.schools.length}</b><span>所學校</span></div>
+        <div class="pk"><b>0</b><span>元，免註冊</span></div>
+      </div>
+      <div class="chips"><span>筆試撞期檢查</span><span>備考進度清單</span><span>行事曆訂閱</span><span>歷年報名人數</span><span>考古題連結</span></div>
+    </div>
+  </>}
+  {n === 2 && <>
+    <h1>報名截止<span class="accent">倒數</span></h1>
+    <p class="sub">接下來的網路報名截止日（{md(now)} 起）。實際時間以簡章為準。</p>
+    <div class="body">{dl.map(d => <div class="pk pr"><span>{d.s}<small>{EVN[d.ev]}</small></span><b>{md(d.e)}<span style="font-size:28px;font-weight:600">{wk(d.e)}</span></b></div>)}</div>
+  </>}
+  {n === 3 && <>
+    <h1>幾個人搶一個名額？</h1>
+    <p class="sub">{nStatSchools} 校公布了歷年報名統計，其中有錄取人數的例子：</p>
+    <div class="body">{comp.map(c => <div class="pk pr"><span>{c.p.s}<small>{short(c.p.p)}・{c.r!.year} 學年度 {c.r!.applicants} 人報名</small></span><b>{c.ratio}<span style="font-size:30px;font-weight:600"> 取 1</span></b></div>)}
+      <p class="sub" style="font-size:26px;opacity:.75">報名人數 ÷ 錄取人數，取自學校公布的統計表。</p></div>
+  </>}
+  {n === 4 && <>
+    <h1>非心理系，<br />也能報考嗎？</h1>
+    <p class="sub">{E.length} 組中，沒有任何一組限定相關科系畢業。</p>
+    <div class="body"><div class="trio">
+      <div class="pk"><b>{g('不限背景')}</b><span>組不限背景，也不用補修</span></div>
+      <div class="pk"><b>{g('入學後補修')}</b><span>組錄取後要補修</span></div>
+      <div class="pk"><b>{g('有報考門檻')}</b><span>組報考前有門檻</span></div>
+    </div><p class="sub" style="font-size:30px">同等學力、在職生的規定也整理好了。</p></div>
+  </>}
+  {n === 5 && <>
+    <h1>考上之後呢？</h1>
+    <p class="sub">心理師考試及格率與執業人數，資料來自考選部、衛福部。</p>
+    <div class="body">
+      {['臨床心理師', '諮商心理師'].map(k => <div class="pk pr"><span>{k}<small>{ex(k)?.year} 年考試及格率・{nat(k)?.year} 年底執業 {(+nat(k)!.count).toLocaleString('zh-TW')} 人</small></span><b>{ex(k)?.pass_rate}%</b></div>)}
+      <p class="sub" style="font-size:32px;margin-top:20px">撞期檢查、備考清單、完整資料：</p>
+      <p class="pu" style="font-size:48px;margin:0">grad-admission-116.pages.dev</p>
+    </div>
+  </>}
+  <div class="foot"><span>非官方整理，以各校簡章為準</span><span class="pu">grad-admission-116.pages.dev</span></div>
+</section>
+</body>
+</html>
