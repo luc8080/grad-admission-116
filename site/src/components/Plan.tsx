@@ -103,7 +103,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
       <div class="a-list">
         <h2>清單</h2>
         <ul class="mine">{ps.map(p => <li>
-          <a class="link" href={`/p/${p.k}`} style="color:inherit;text-decoration:none">{p.s}・{p.p}</a>
+          <a class="link" href={`/p/${p.k}`} style="color:inherit;text-decoration:none">{p.s} {p.p}</a>
           {!shared && <button class="btn" onClick={() => toggleKey(sampleKeys, p.k)} aria-label={`將 ${p.s} ${p.p} 移出清單`}>移除</button>}</li>)}</ul>
         {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a>{ps.length > 1 && <a class="btn" href={`/compare?l=${ps.slice(0, 4).map(p => p.k).join('-')}`}>並排比較</a>}<button class="btn" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button></div>}
         {!shared && <p class="meta">清單與進度只儲存在這個瀏覽器，不需註冊。</p>}
@@ -128,9 +128,9 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
         <section class="sec" id="exams"><h2>筆試時段</h2>
           {days.length ? days.map(d => {
             const D0 = new Date(d + 'T00:00:00'), ids = [...new Set(bl.filter(b => b.d === d).map(b => b.id))], n = daysBetween(today, D0);
-            return <div class="board"><div class="d n">{md(D0)}<small>週{WK[D0.getDay()]}・{n >= 0 ? `${n} 天後` : '已結束'}</small></div><div>{axis}
+            return <div class="board"><div class="d n">{md(D0)}<small>週{WK[D0.getDay()]}，{n >= 0 ? `${n} 天後` : '已結束'}</small></div><div>{axis}
               {ids.map(id => { const p = byId[id], bs = bl.filter(b => b.d === d && b.id === id);
-                return <div class="row"><div class="who">{p.s}・{p.p} <span class="meta">{p.city}</span></div>
+                return <div class="row"><div class="who">{p.s} {p.p} <span class="meta">{p.city}</span></div>
                   <div class="track">{bs.map((b, i) => <div class={`blk${b.u ? ' u' : bl.some(o => overlaps(o, b)) ? ' x' : ''}`} style={{ left: `${pos(b.a)}%`, width: `${pos(b.b) - pos(b.a)}%` }} title={`${b.ta ? `${b.ta}–${b.tb} ` : ''}${b.sj}`}><span class="full">{b.sj}</span><span class="short n">{b.u ? '?' : i + 1}</span></div>)}</div>
                   <ol class="subj">{bs.map((b, i) => <li>{b.u ? '各科時段尚未公告' : <><span class="short n">{i + 1}</span><span class="n">{b.ta}–{b.tb}</span> {b.sj}</>}</li>)}</ol></div>; })}
             </div></div>;

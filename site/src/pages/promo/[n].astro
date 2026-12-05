@@ -33,29 +33,31 @@ const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim
 <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>promo {n}</title>
 <style is:global>
   html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
-  .pc{width:1080px;height:1350px;box-sizing:border-box;padding:80px 84px 72px;display:flex;flex-direction:column;background:var(--brand);color:#fff}
-  .pc .top{display:flex;justify-content:space-between;font-size:26px;font-weight:700;opacity:.85}
-  .pc .pg{font-family:var(--num)}
-  .pc h1{font-size:76px;line-height:1.15;margin:56px 0 24px;font-weight:900;text-wrap:balance}
-  .pc .sub{font-size:34px;line-height:1.5;opacity:.9;margin:0}
-  .pc .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px}
-  .pc .pk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:24px 34px;box-sizing:border-box}
-  .pc .pr{display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:34px;font-weight:700}
-  .pc .pr b{font-family:var(--num);font-size:52px;font-weight:800;white-space:nowrap}
-  .pc .pr small{display:block;font-size:24px;font-weight:400;opacity:.75;margin-top:4px}
-  .pc .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .pc .trio .pk b{display:block;font-family:var(--num);font-size:96px;font-weight:800;line-height:1;margin-bottom:10px}
-  .pc .trio .pk span{font-size:28px;opacity:.85;line-height:1.35;display:block}
-  .pc .foot{display:flex;justify-content:space-between;align-items:center;font-size:26px;opacity:.85;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,.2)}
-  .pc .pu{font-family:var(--num);font-weight:700;font-size:30px}
-  .pc .chips{display:flex;flex-wrap:wrap;gap:14px}
-  .pc .chips span{font-size:28px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
-  .pc .accent{color:#ffb4a3}
+  .pc{width:1080px;height:1350px;box-sizing:border-box;padding:80px 84px 72px;display:flex;flex-direction:column;background:#fff;color:var(--ink)}
+  .pc>.wrap{display:none}
+  .pc .top{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+  .pc .top .brandrow{display:flex;align-items:center;gap:14px}
+  .pc .pg{font-family:var(--num);color:var(--red)}
+  .pc h1{font-family:var(--serif);font-size:78px;line-height:1.2;margin:64px 0 24px;font-weight:700;text-wrap:balance}
+  .pc .sub{font-size:34px;line-height:1.55;color:var(--mut);margin:0}
+  .pc .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:0}
+  .pc .pk{border-left:2px solid var(--rule);padding:6px 0 6px 26px;box-sizing:border-box}
+  .pc .pr{display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:36px;font-weight:700;border-left:0;padding:22px 0;border-top:1px solid var(--line)}
+  .pc .pr:last-of-type{border-bottom:1px solid var(--line)}
+  .pc .pr b{font-family:var(--num);font-stretch:80%;font-size:58px;font-weight:800;white-space:nowrap}
+  .pc .pr small{display:block;font-size:24px;font-weight:400;color:var(--mut);margin-top:4px}
+  .pc .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:44px}
+  .pc .trio .pk b{display:block;font-family:var(--num);font-stretch:75%;font-size:120px;font-weight:800;line-height:1;margin-bottom:10px}
+  .pc .trio .pk span{font-size:28px;color:var(--red);line-height:1.35;display:block}
+  .pc .foot{display:flex;justify-content:space-between;align-items:center;font-size:24px;color:var(--mut);margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}
+  .pc .pu{font-family:var(--num);font-weight:700;font-size:30px;color:var(--ink)}
+  .pc .chips{display:flex;flex-wrap:wrap;gap:14px 32px}
+  .pc .chips span{font-size:30px;font-weight:700;padding:6px 0;border-bottom:2px solid var(--ink)}
 </style>
 </head>
 <body>
 <section class="phero pc">
-  <div class="top"><span>心理碩士班考季・116 學年度</span><span class="pg">{n} / 5</span></div>
+  <div class="top"><span class="brandrow"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#1f2024"/><path d="M17.5 24h2.5M28.5 24h2.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="11" cy="24" r="4.5" fill="#fff"/><circle cx="24" cy="24" r="3.7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="37" cy="24" r="5.5" fill="#e8384f"/></svg>心理碩士班考季　116 學年度</span><span class="pg">{n} / 5</span></div>
   {n === 1 && <>
     <h1>心理、諮商、臨床碩士班<br />考試日程一次看</h1>
     <p class="sub">報名、筆試、放榜日期與考科配分，整理自各校官方簡章，逐筆核對。</p>
@@ -69,15 +71,15 @@ const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim
     </div>
   </>}
   {n === 2 && <>
-    <h1>報名截止<span class="accent">倒數</span></h1>
+    <h1>報名截止倒數</h1>
     <p class="sub">接下來的網路報名截止日（{md(now)} 起）。實際時間以簡章為準。</p>
     <div class="body">{dl.map(d => <div class="pk pr"><span>{d.s}<small>{EVN[d.ev]}</small></span><b>{md(d.e)}<span style="font-size:28px;font-weight:600">{wk(d.e)}</span></b></div>)}</div>
   </>}
   {n === 3 && <>
     <h1>幾個人搶一個名額？</h1>
     <p class="sub">{nStatSchools} 校公布了歷年報名統計，其中有錄取人數的例子：</p>
-    <div class="body">{comp.map(c => <div class="pk pr"><span>{c.p.s}<small>{short(c.p.p)}・{c.r!.year} 學年度 {c.r!.applicants} 人報名</small></span><b>{c.ratio}<span style="font-size:30px;font-weight:600"> 取 1</span></b></div>)}
-      <p class="sub" style="font-size:26px;opacity:.75">報名人數 ÷ 錄取人數，取自學校公布的統計表。</p></div>
+    <div class="body">{comp.map(c => <div class="pk pr"><span>{c.p.s}<small>{short(c.p.p)}，{c.r!.year} 學年度 {c.r!.applicants} 人報名</small></span><b>{c.ratio}<span style="font-size:30px;font-weight:600"> 取 1</span></b></div>)}
+      <p class="sub" style="font-size:26px;margin-top:20px">報名人數 ÷ 錄取人數，取自學校公布的統計表。</p></div>
   </>}
   {n === 4 && <>
     <h1>非心理系，<br />也能報考嗎？</h1>
@@ -92,7 +94,7 @@ const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim
     <h1>考上之後呢？</h1>
     <p class="sub">心理師考試及格率與執業人數，資料來自考選部、衛福部。</p>
     <div class="body">
-      {['臨床心理師', '諮商心理師'].map(k => <div class="pk pr"><span>{k}<small>{ex(k)?.year} 年考試及格率・{nat(k)?.year} 年底執業 {(+nat(k)!.count).toLocaleString('zh-TW')} 人</small></span><b>{ex(k)?.pass_rate}%</b></div>)}
+      {['臨床心理師', '諮商心理師'].map(k => <div class="pk pr"><span>{k}<small>{ex(k)?.year} 年考試及格率，{nat(k)?.year} 年底執業 {(+nat(k)!.count).toLocaleString('zh-TW')} 人</small></span><b>{ex(k)?.pass_rate}%</b></div>)}
       <p class="sub" style="font-size:32px;margin-top:20px">撞期檢查、備考清單、完整資料：</p>
       <p class="pu" style="font-size:48px;margin:0">grad-admission-116.pages.dev</p>
     </div>

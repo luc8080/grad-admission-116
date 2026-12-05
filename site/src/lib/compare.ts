@@ -29,7 +29,7 @@ export function compareRows(): CompareRow[] {
       reg: e ? `${fd(e)}${tm(r!.en)}` : '—',
       we: span(p.we) ? fspan(p.we) : '免筆試', wr: val(p.wr), iv: val(p.iv), fr: val(p.fr),
       subjects: written.join('、') || (span(p.we) ? '依簡章' : '—'),
-      weights: scored.map(c => `${c.cp} ${c.w}`).join('・') || '依簡章',
+      weights: scored.map(c => `${c.cp} ${c.w}`).join('，') || '依簡章',
       bg: el ? groupOf(el.bg) : '—', bgNote: el ? el.threshold_note || el.remedial_note : '',
       apps: st ? `${st.year} 學年度 ${(+st.applicants).toLocaleString('zh-TW')} 人${st.passed ? '通過資審' : '報名'}${st.admitted ? `、錄取 ${st.admitted} 人${ratio}` : ''}` : '學校未公布',
       papers: PAPERS[PP[p.c]?.status || ''] || '尚未確認',

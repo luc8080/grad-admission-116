@@ -14,9 +14,9 @@ const none = rows.filter(r => !r.topics.length);
   <main class="wrap" id="main">
     <Subjects client:load rows={rows} topics={[...TOPICS]} notes={TOPIC_NOTE} />
     <section class="sec" id="no-exam">
-      <h2>不考筆試<span class="meta" style="font-size:16px;font-weight:400">・{none.length} 組</span></h2>
+      <h2>不考筆試<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{none.length} 組</span></h2>
       <p class="lede" style="margin-bottom:12px">以書面審查、口試等方式評分，不考筆試。</p>
-      <ul class="plist glist">{none.map(r => <li><a href={`/p/${r.k}`}>{r.s}・{r.p}</a></li>)}</ul>
+      <ul class="plist glist">{none.map(r => <li><a href={`/p/${r.k}`}>{r.s} {r.p}</a></li>)}</ul>
     </section>
     <section class="sec prose" id="how">
       <h2>怎麼歸類</h2>

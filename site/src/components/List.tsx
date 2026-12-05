@@ -57,7 +57,7 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
     return <i class={cls} style={style} title={`${t} ${fspan(v)}`} />;
   };
   const short = (l: string, v: string) => span(v) ? <span>{l} <b class="n">{fspan(v)}</b></span> : null;
-  const dates = (p: Program) => [short('筆試', p.we), short('初試放榜', p.wr), short('口試', p.iv), short('放榜', p.fr)].filter(Boolean).flatMap((x, i) => i ? ['・', x] : [x]);
+  const dates = (p: Program) => [short('筆試', p.we), short('初試放榜', p.wr), short('口試', p.iv), short('放榜', p.fr)].filter(Boolean).flatMap((x, i) => i ? ['，', x] : [x]);
   const regTo = (p: Program) => { const r = reg[p.c], e = r && pd(r.en); return e ? `${isOpen(p) ? '報名至' : '報名已於'} ${md(e)}${tm(r.en) ? ` ${tm(r.en)}` : ''}${isOpen(p) ? '' : ' 截止'}` : ''; };
   const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試'], ['b', '背景要求'], ['o', '報名']] as const).filter(([k]) => F[k] !== ALL);
   const nActive = active.length + (q ? 1 : 0);
@@ -70,10 +70,10 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
     const r = reg[p.c], rs = r && span(`${r.st} ${r.en}`), on = sel.keys.includes(p.k), name = `${p.s} ${p.p}`;
     return <article class="item" data-f={p.f}>
       <div class="i-info">
-        <div class="meta"><a href={`/s/${p.c}`} style="color:inherit">{p.s}</a>・{p.city}<FieldTag f={p.f} /></div>
+        <div class="meta"><a href={`/s/${p.c}`} style="color:inherit">{p.s}</a> {p.city}<FieldTag f={p.f} /></div>
         <h3 class="gname"><a href={`/p/${p.k}`}><ProgramName name={p.p} /></a></h3>
-        <div class="gd">{regTo(p) && <><b class="n">{regTo(p)}</b>・</>}{dates(p)}</div>
-        <div class="i-sub meta">名額 <b class="n">{p.q || '未載明'}</b>{regTo(p) && <>・<span class="n">{regTo(p)}</span></>}{apps[p.k] && <>・<span>{apps[p.k][0]} 學年度報名 <b class="n">{apps[p.k][1]}</b> 人</span></>}</div>
+        <div class="gd">{regTo(p) && <><b class="n">{regTo(p)}</b>，</>}{dates(p)}</div>
+        <div class="i-sub meta">名額 <b class="n">{p.q || '未載明'}</b>{regTo(p) && <>，<span class="n">{regTo(p)}</span></>}{apps[p.k] && <>，<span>{apps[p.k][0]} 學年度報名 <b class="n">{apps[p.k][1]}</b> 人</span></>}</div>
         <div class="dates">{span(p.we) ? cell('筆試', p.we) : <div><small>筆試</small><b class="none">免筆試</b></div>}{cell('初試放榜', p.wr)}{cell('口試', p.iv)}{cell('放榜', p.fr)}</div>
       </div>
       <div class="gq n" aria-label={`名額 ${p.q || '未載明'}`}>{p.q || '—'}</div>

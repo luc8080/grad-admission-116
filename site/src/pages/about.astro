@@ -55,7 +55,7 @@ const FAQ = [
     {FAQ.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
 
     <h2 id="schools">收錄的學校</h2>
-    <p class="meta">{schools.map((s, i) => <>{i ? '・' : ''}<a href={`/s/${s.code}`}>{s.sf}</a></>)}</p>
+    <p class="meta">{schools.map((s, i) => <>{i ? '、' : ''}<a href={`/s/${s.code}`}>{s.sf}</a></>)}</p>
 
     <h2 id="privacy">隱私</h2>
     <p>本站不設帳號、不使用追蹤程式、不刊登廣告。清單僅儲存在使用者的瀏覽器。</p>

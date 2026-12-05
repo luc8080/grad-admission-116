@@ -8,7 +8,7 @@ const LEVEL = { department: '系所資料', university: '全校資料', career_c
 ---
 <div class="tile" style={style}>
   <h2>畢業後的出路</h2>
-  {rows.length > 0 ? <ul class="plist outl">{rows.map(o => <li><a href={o.url} target="_blank" rel="noopener">{o.level === 'department' ? `${o.department}畢業生流向` : `${school}畢業生流向調查`}</a><div class="meta">{LEVEL[o.level]}{o.level !== 'department' ? '，非單一系所的統計' : ''}{o.latest ? `・${o.latest}` : ''}</div></li>)}</ul>
+  {rows.length > 0 ? <ul class="plist outl">{rows.map(o => <li><a href={o.url} target="_blank" rel="noopener">{o.level === 'department' ? `${o.department}畢業生流向` : `${school}畢業生流向調查`}</a><div class="meta">{LEVEL[o.level]}{o.level !== 'department' ? '，非單一系所的統計' : ''}{o.latest ? `，${o.latest}` : ''}</div></li>)}</ul>
     : <p class="meta" style="margin-top:0">{school}尚未找到公開的系所畢業生流向資料。</p>}
   <p class="meta">心理師考試及格率、全國與各縣市執業人數，見<a href="/careers">出路與執照</a>。</p>
 </div>

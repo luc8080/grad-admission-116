@@ -31,10 +31,10 @@ const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note]
     <p class="src-note">共 {rows.length} 組。沒有任何一組限定「相關科系畢業」才能報考。整理自各校 116 學年度簡章；補修科目與學分常由系所在錄取後認定，報名前請以簡章與系所公告為準。</p>
 
     {GROUPS.map(g => <section class="sec" id={ID[g]}>
-      <h2>{g}<span class="meta" style="font-size:16px;font-weight:400">・{by(g).length} 組</span></h2>
+      <h2>{g}<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{by(g).length} 組</span></h2>
       <p class="lede" style="margin-bottom:12px">{LEAD[g]}</p>
       <ul class="plist glist">{by(g).map(r => <li data-f={r.p.f}>
-        <div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a> <FieldTag f={r.p.f} /></div>
+        <div><a href={`/p/${r.p.k}`}>{r.p.s} <ProgramName name={r.p.p} /></a> <FieldTag f={r.p.f} /></div>
         {note(r) && <div class="meta">{note(r)}</div>}
       </li>)}</ul>
       <p class="more-row"><a href={`/list?b=${encodeURIComponent(g)}`}>在系所列表比較這 {by(g).length} 組的日期與名額 →</a></p>
@@ -44,13 +44,13 @@ const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note]
       <h2>同等學力</h2>
       <p>沒有學士學位的人，可依教育部《大學同等學力認定標準》報考碩士班，例如三年制專科畢業後離校 2 年以上，或二年制、五年制專科畢業後離校 3 年以上。實際條件以認定標準和各校簡章為準。</p>
       <p>本站收錄的 {rows.length} 組中，{noArt7} 組不受理第七條（以專業領域卓越成就認定）。下列各組另有規定：</p>
-      <ul class="plist glist">{equivSpecial.map(r => <li><div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a></div><div class="meta">{EQUIV_TEXT[r.e.equiv]}{r.e.equiv_note && `：${r.e.equiv_note}`}</div></li>)}</ul>
+      <ul class="plist glist">{equivSpecial.map(r => <li><div><a href={`/p/${r.p.k}`}>{r.p.s} <ProgramName name={r.p.p} /></a></div><div class="meta">{EQUIV_TEXT[r.e.equiv]}{r.e.equiv_note && `：${r.e.equiv_note}`}</div></li>)}</ul>
     </section>
 
     <section class="sec" id="inservice">
       <h2>在職生</h2>
       <p>本站收錄的簡章中沒有心理、諮商類的碩士在職專班（在職專班通常另有簡章）。多數系所組只招一般生，在職者以一般生身分報考，錄取後須依規定修業。下列各組對在職者另有說明：</p>
-      <ul class="plist glist">{inServ.map(r => <li><div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a></div><div class="meta">{INSERV_TEXT[r.e.in_service]}{r.e.in_service_note && `：${r.e.in_service_note}`}</div></li>)}</ul>
+      <ul class="plist glist">{inServ.map(r => <li><div><a href={`/p/${r.p.k}`}>{r.p.s} <ProgramName name={r.p.p} /></a></div><div class="meta">{INSERV_TEXT[r.e.in_service]}{r.e.in_service_note && `：${r.e.in_service_note}`}</div></li>)}</ul>
     </section>
 
     <p class="src">資料來源：各校 116 學年度碩士班考試入學招生簡章的共同規定與系所分則，每列都記錄簡章出處行號（見 <a href="https://github.com/luc8080/grad-admission-116/blob/main/data/program_eligibility.csv">data/program_eligibility.csv</a>）。<a href="/report">回報錯誤</a></p>

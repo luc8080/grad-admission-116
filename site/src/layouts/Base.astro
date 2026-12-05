@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/noto-sans-tc/wght.css';
+import '@fontsource/noto-serif-tc/700.css';
 import '../styles/global.css';
 import NavCount from '../components/NavCount.tsx';
 import { loadData } from '../lib/load';
@@ -40,7 +41,8 @@ const nav = [
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#0c4a4f" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -49,7 +51,7 @@ const nav = [
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
   <header><div class="wrap bar">
-    <a class="brand" href="/"><span class="logo"><svg width="26" height="26" viewBox="5 5 38 38" aria-hidden="true"><path d="M17.5 24h2.5M28.5 24h2.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><circle cx="11" cy="24" r="4.5" fill="#fff"/><circle cx="24" cy="24" r="3.7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="37" cy="24" r="5.5" fill="#ff5b3a"/></svg></span>心理碩士班考季</a>
+    <a class="brand" href="/"><span class="logo"><svg width="26" height="26" viewBox="5 5 38 38" aria-hidden="true"><path class="lw" d="M17.5 24h2.5M28.5 24h2.5" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle class="lf" cx="11" cy="24" r="4.5"/><circle class="lw" cx="24" cy="24" r="3.7" fill="none" stroke-width="2.6"/><circle class="lr" cx="37" cy="24" r="5.5"/></svg></span>心理碩士班考季</a>
     <nav aria-label="主選單">
       {nav.map(n => (
         <a href={n.href} aria-current={active === n.v ? 'page' : undefined}>
@@ -64,7 +66,7 @@ const nav = [
     <div class="fbrand">
       <b>心理碩士班考季</b>
       <p>整理 116 學年度心理、諮商、臨床心理相關碩士班考試入學日程。資料整理自各校招生簡章，經程式比對原文與獨立交叉核對（{data.verified}）。本站非官方網站，日期、名額、考科以各校最新公告為準。</p>
-      <p class="fver"><span class="n">資料更新 {LAST_UPDATE}</span>・已公開 {N_FIX} 筆更正・<a href="/about#log">看更正紀錄</a></p>
+      <p class="fver">資料更新於 <span class="n">{LAST_UPDATE}</span>，已公開 <span class="n">{N_FIX}</span> 筆更正。<a href="/about#log">看更正紀錄</a></p>
     </div>
     <div><b>網站</b><ul><li><a href="/">首頁</a></li><li><a href="/list">系所列表</a></li><li><a href="/plan">我的清單</a></li></ul></div>
     <div><b>資料</b><ul><li><a href="/subjects">依考科找系所</a></li><li><a href="/compare">系所比較</a></li><li><a href="/guide">跨考生與在職者</a></li><li><a href="/careers">出路與執照</a></li><li><a href="/about">關於與資料說明</a></li><li><a href="/about#log">更正紀錄</a></li><li><a href="/about#faq">常見問題</a></li></ul></div>

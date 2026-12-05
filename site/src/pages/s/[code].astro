@@ -30,7 +30,7 @@ const regEnd = reg && pd(reg.en);
       <div class="ph-grid">
         <div>
           <h1>{s.sf}</h1>
-          <p class="ph-sub"><span lang="en">{s.en}</span>・{s.city}</p>
+          <p class="ph-sub"><span lang="en">{s.en}</span>，{s.city}</p>
           {reg && regEnd && <p class="ph-reg">網路報名 <b class="n">{fspan(`${reg.st} ${reg.en}`)}</b>，截止 <b class="n">{fd(regEnd)}{tm(reg.en) ? ` ${tm(reg.en)}` : ''}</b><a class="ph-more" href="#dates">全校重要日期</a></p>}
         </div>
         <div class="ph-stats">

@@ -35,8 +35,8 @@ const fmtN = (v: string) => v ? (+v).toLocaleString('zh-TW') : '—';
 const val = (v: string) => (span(v) ? fspan(v) : v || '未載明');
 const wday = (v: string) => { const s = span(v); return s && +s[0] === +s[1] ? wk(s[0]) : ''; };
 const steps = [
-  reg && { when: fspan(`${reg.st} ${reg.en}`), what: '網路報名', more: [tm(reg.en) && `截止 ${tm(reg.en)}`, reg.n].filter(Boolean).join('・') },
-  ...pay.map(d => ({ when: fspan(`${d.st} ${d.en}`), what: '繳費', more: [tm(d.en) && `截止 ${tm(d.en)}`, d.n].filter(Boolean).join('・') })),
+  reg && { when: fspan(`${reg.st} ${reg.en}`), what: '網路報名', more: [tm(reg.en) && `截止 ${tm(reg.en)}`, reg.n].filter(Boolean).join('，') },
+  ...pay.map(d => ({ when: fspan(`${d.st} ${d.en}`), what: '繳費', more: [tm(d.en) && `截止 ${tm(d.en)}`, d.n].filter(Boolean).join('，') })),
   ...docs.map(d => ({ when: fspan(`${d.st} ${d.en}`), what: '資料上傳／寄件', more: d.n })),
   { when: val(p.we) + wday(p.we), what: '筆試', more: '' , sessions: true },
   { when: val(p.wr) + wday(p.wr), what: '初試放榜／口試名單', more: '' },
@@ -68,7 +68,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
         <div>
           <FieldTag f={p.f} />
           <h1><ProgramName name={p.p} /></h1>
-          <p class="ph-sub">{p.sf}・{p.city}・一般生名額 <b class="n">{p.q}</b></p>
+          <p class="ph-sub">{p.sf}，{p.city}，一般生名額 <b class="n">{p.q}</b></p>
           <div class="ph-act"><AddButton client:load k={p.k} sampleKeys={sampleKeysOf(data)} variant="hero" /></div>
         </div>
         <div class="cd" data-cd aria-live="polite">
@@ -84,7 +84,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
     <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名</a>{pp && <a href="#papers">考古題</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#note">備註</a></div>
     <div class="psum">
       <a href="#timeline"><small>報名截止</small><b>{regEnd ? <><span class="n">{fd(regEnd)}</span>{tm(reg!.en) && <span class="n">{tm(reg!.en)}</span>}</> : '未載明'}</b><span>{span(p.we) ? <>筆試 <span class="n">{val(p.we)}</span></> : '免筆試'}</span></a>
-      {scored.length > 0 && <a href="#score"><small>成績計算</small><b>{scored.map(c => `${c.cp} ${c.w}`).join('・')}</b><span>{(scored.find(c => c.cp === '筆試')?.sj || []).map(j => j.t).slice(0, 4).join('、') || '依簡章'}</span></a>}
+      {scored.length > 0 && <a href="#score"><small>成績計算</small><b>{scored.map(c => `${c.cp} ${c.w}`).join('，')}</b><span>{(scored.find(c => c.cp === '筆試')?.sj || []).map(j => j.t).slice(0, 4).join('、') || '依簡章'}</span></a>}
       {el && <a href="#req"><small>非本科系背景</small><b>{groupOf(el.bg)}</b><span>{el.threshold_note || el.remedial_note || '其他資格依簡章規定'}</span></a>}
       <a href="#stats"><small>歷年報名</small><b>{latest ? <>{latest.year} 學年度 <span class="n">{fmtN(latest.applicants)}</span> 人{latest.passed ? '通過資審' : '報名'}</> : '學校未公布'}</b><span>{latest?.admitted ? `錄取 ${latest.admitted} 人${latest.admit_rate ? `（${latest.admit_rate}%）` : ''}` : pp?.status === 'ok' ? '另有官方考古題' : ' '}</span></a>
     </div>
@@ -147,9 +147,9 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           <ShareBar client:idle url={new URL(`/p/${p.k}`, Astro.site).href} title={`${p.s} ${p.p}｜116 碩士班考試日程`} label="分享這個系所" /></div>
         <Outcomes code={p.c} school={p.s} style="margin-top:16px" />
         {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關系所組</h2>
-          <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">{span(x.we) ? <>筆試 {val(x.we)}</> : '免筆試'}・放榜 {val(x.fr)}</div></li>)}</ul></div>}
+          <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">{span(x.we) ? <>筆試 {val(x.we)}</> : '免筆試'}，放榜 {val(x.fr)}</div></li>)}</ul></div>}
         <p class="src" style="margin-top:16px">資料來源：{p.sf} 116 學年度碩士班考試入學招生簡章{x?.r?.pages ? `（第 ${x.r.pages} 頁）` : ''}。經兩道獨立核對（{data.verified}），實際內容以學校最新公告為準。
-          <a href="/about#verify">核對方式</a>・<a href={`/report?k=${p.k}`}>回報錯誤</a></p>
+          <a href="/about#verify">核對方式</a>　<a href={`/report?k=${p.k}`}>回報錯誤</a></p>
       </aside>
     </div>
   </main>

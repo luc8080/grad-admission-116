@@ -120,7 +120,7 @@ const LEVEL = { department: '系所', university: '全校', career_center: '職�
     {C.outcomes.length > 0 && <section id="outcomes" class="sec">
       <h2>各校畢業生流向</h2>
       <p class="lede" style="margin-bottom:14px">各校公開的畢業生升學、就業調查。內容與年度依學校公告為準。</p>
-      <ul class="plist outl">{outBySchool.map(g => <li><b>{g.s}</b>{g.rows.map(o => <div><a href={o.url} target="_blank" rel="noopener">{o.department}</a> <span class="meta">（{LEVEL[o.level]}資料{o.latest ? `・${o.latest}` : ''}）</span></div>)}</li>)}</ul>
+      <ul class="plist outl">{outBySchool.map(g => <li><b>{g.s}</b>{g.rows.map(o => <div><a href={o.url} target="_blank" rel="noopener">{o.department}</a> <span class="meta">（{LEVEL[o.level]}資料{o.latest ? `，${o.latest}` : ''}）</span></div>)}</li>)}</ul>
     </section>}
 
     <section id="sources" class="sec prose">

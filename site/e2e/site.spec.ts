@@ -1,15 +1,20 @@
 import { expect, test } from '@playwright/test';
 
-test('home shows a countdown and the season strip', async ({ page }) => {
+test('home shows a countdown and the season answer sheet', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.count .n')).toHaveText(/^\d+$/);
-  await expect(page.locator('.strip .day')).toHaveCount(181);
-  await page.locator('.strip').scrollIntoViewIfNeeded();
-  const box = (await page.locator('.strip').boundingBox())!;
-  await page.mouse.click(box.x + box.width * 86.5 / 181, box.y + box.height / 2);
-  await expect(page.locator('.dayinfo')).toContainText('1/26');
-  await page.locator('.strip').press('ArrowRight');
-  await expect(page.locator('.dayinfo')).toContainText('1/27');
+  await expect(page.locator('.bubbles .b')).toHaveCount(181);
+  const jan26 = page.locator('.bubbles .b[data-i="86"]');
+  await jan26.scrollIntoViewIfNeeded();
+  await jan26.click();
+  await expect(page.locator('.h-day')).toContainText('1/26');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.h-day')).toContainText('1/27');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.h-day')).toContainText('2/3');
+  await expect(page.locator('.bubbles .b[data-i="94"]')).toBeFocused();
+  await page.getByRole('button', { name: '下一個有事項的日子' }).click();
+  await expect(page.locator('.h-day')).not.toContainText('當天沒有排定事項');
 });
 
 test('list filters by field and keeps the filter in the URL', async ({ page, isMobile }) => {
@@ -131,7 +136,7 @@ test('home states what the site offers under the new name', async ({ page }) => 
   await page.goto('/');
   await expect(page).toHaveTitle(/心理碩士班考季/);
   await expect(page.locator('.h-pitch h1')).toBeVisible();
-  await expect(page.locator('.trust li')).toHaveCount(3);
+  await expect(page.locator('.trust')).toContainText('最後核對');
   await expect(page.locator('.brand')).toHaveText(/心理碩士班考季/);
 });
 

@@ -29,14 +29,14 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
     <div class="tools cmp-pick">
       {cur.length < MAX && <select aria-label="加入比較" value="" onChange={e => { const v = (e.target as HTMLSelectElement).value; if (v && !cur.includes(v)) set([...cur, v]); }}>
         <option value="">＋ 加入要比較的系所組（{cur.length}／{MAX}）</option>
-        {schools.map(s => <optgroup label={s}>{rows.filter(r => r.s === s && !cur.includes(r.k)).map(r => <option value={r.k}>{r.s}・{r.p}</option>)}</optgroup>)}
+        {schools.map(s => <optgroup label={s}>{rows.filter(r => r.s === s && !cur.includes(r.k)).map(r => <option value={r.k}>{r.s} {r.p}</option>)}</optgroup>)}
       </select>}
       {sel.keys.length > 0 && keys && <button class="btn" onClick={() => set(sel.keys.filter(k => by[k]).slice(0, MAX))}>改用我的清單</button>}
     </div>
     {cols.length === 0 ? <p class="lede">從上方選擇 2 到 4 個系所組。若已在「我的清單」加入系所，這裡會自動帶入前 4 組。</p> :
       <div class="tscroll"><table class="dtable cmp-t" style={{ '--n': cols.length } as Record<string, number>}>
         <thead><tr><th scope="col" class="cmp-h">項目</th>{cols.map(r => <th scope="col" data-f={r.f}>
-          <div class="meta">{r.s}・{r.city} <FieldTag f={r.f as Field} /></div>
+          <div class="meta">{r.s} {r.city} <FieldTag f={r.f as Field} /></div>
           <a href={`/p/${r.k}`} class="cmp-name"><ProgramName name={r.p} /></a>
           <button class="linkbtn" onClick={() => set(cur.filter(k => k !== r.k))} aria-label={`從比較移除 ${r.s} ${r.p}`}>移除</button>
         </th>)}</tr></thead>

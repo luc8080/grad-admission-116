@@ -1,14 +1,13 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
 import {
-  type Data, EVN, deadlineEnd, registrationOf, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, fd, md, seasonDays, seasonPos,
+  type Data, EVN, deadlineEnd, registrationOf, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, md,
   type Upcoming, sessionsOf, span, tm, upcomingEvents, wk, ymd,
 } from '../lib/model';
 import { Route, stationsOf } from './Visual';
 import { dueTime, nextOf, tasksOf, useDone } from '../lib/progress';
 
 type EvType = 'rg' | 'we' | 'iv' | 'rs';
-const COL: Record<EvType, string> = { rg: '#ffb4a3', we: '#ffffff', iv: '#7fd3c8', rs: 'rgba(255,255,255,.38)' };
 const TYN: Record<EvType, string> = { we: '筆試', iv: '口試', rs: '放榜', rg: '報名截止' };
 
 function seasonEvents(data: Data) {
@@ -34,12 +33,10 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const by = useMemo(() => seasonEvents(data), [data]);
   const sess = useMemo(() => sessionsOf(data), [data]);
   const days = useMemo(() => { const out: Date[] = []; for (let d = new Date(SEASON_START); d <= SEASON_END; d.setDate(d.getDate() + 1)) out.push(new Date(d)); return out; }, []);
-  const max = Math.max(...days.map(d => (by[ymd(d)] || []).length), 1);
   const [picked, setPicked] = useState<number | null>(null);
   const defIdx = Math.max(0, days.findIndex(d => d >= today && by[ymd(d)]));
   const idx = picked ?? defIdx;
   const pickedDate = days[idx];
-  const stripRef = useRef<HTMLDivElement>(null);
 
   const mine = data.P.filter(p => sel.keys.includes(p.k));
   const cl = clashes(mine, sess);
@@ -64,69 +61,77 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   for (const e of by[ymd(pickedDate)] || []) (grp[e.type + e.s] ||= { s: e.s, label: e.label, n: 0 }).n++;
   const badge = (n: number) => n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : <span class="badge b-mut">{n} 天後</span>;
   const soon = (n: number) => <span class="badge b-mut">{n === 0 ? '今天' : `${n} 天後`}</span>;
-  const N = seasonDays();
   const rel = (d: Date) => { const n = daysBetween(today, d); return n === 0 ? '今天' : n > 0 ? `${n} 天後` : `${-n} 天前`; };
   const tipOf = (d: Date) => {
     const c: Partial<Record<EvType, number>> = {};
     for (const e of by[ymd(d)] || []) c[e.type] = (c[e.type] || 0) + 1;
     const parts = (Object.entries(c) as [EvType, number][]).map(([t, n]) => `${TYN[t]} ${n} 項`);
-    return `${fd(d)}：${parts.length ? parts.join('、') : '無排定事項'}`;
+    return `${md(d)}（${WK[d.getDay()]}）${parts.length ? parts.join('、') : '無排定事項'}`;
   };
-  // The strip is one slider: drag or tap to scrub, arrow keys to step.
-  const fromX = (x: number) => { const r = stripRef.current!.getBoundingClientRect(); setPicked(Math.max(0, Math.min(days.length - 1, Math.floor((x - r.left) / r.width * days.length)))); };
+  // The answer sheet: one bubble per day, weeks as columns and weekdays as rows, like the bubbles of an exam answer card.
+  const lead = SEASON_START.getDay(), weeks = Math.ceil((lead + days.length) / 7);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const go = (n: number) => { const i = Math.max(0, Math.min(days.length - 1, n)); setPicked(i); requestAnimationFrame(() => sheetRef.current?.querySelector<HTMLElement>(`[data-i="${i}"]`)?.focus()); };
   const onKey = (e: KeyboardEvent) => {
-    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -7, PageUp: 7 };
-    if (e.key in step) setPicked(Math.max(0, Math.min(days.length - 1, idx + step[e.key])));
-    else if (e.key === 'Home') setPicked(0);
-    else if (e.key === 'End') setPicked(days.length - 1);
+    const step: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
+    if (e.key in step) go(idx + step[e.key]);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(days.length - 1);
     else return;
     e.preventDefault();
   };
+  const busy = (i: number) => (by[ymd(days[i])] || []).length > 0;
+  const hop = (dir: 1 | -1) => { for (let i = idx + dir; i >= 0 && i < days.length; i += dir) if (busy(i)) return setPicked(i); };
+  const level = (n: number) => n >= 6 ? ' l3' : n >= 3 ? ' l2' : n >= 1 ? ' l1' : '';
+  const months = Array.from({ length: weeks }, (_, w) => {
+    for (let r = 0; r < 7; r++) { const i = w * 7 + r - lead; if (i >= 0 && i < days.length && days[i].getDate() === 1) return `${days[i].getMonth() + 1} 月`; }
+    return '';
+  });
 
   return (<>
     <section class="hero"><div class="wrap">
-      <div class="hgrid">
+      <div class="h-top">
         <div class="h-pitch">
-          <h1>116 學年度心理、諮商、臨床碩士班考季</h1>
-          <p>{data.P.length} 個系所組的報名、筆試、放榜日期與考科配分，整理自 {data.schools.length} 校官方簡章並逐筆核對。免費、免註冊，加入清單就能檢查筆試撞期。</p>
-          <ul class="trust"><li>來源：各校官方簡章</li><li>核對日期 <span class="n">{data.verified}</span></li><li>清單只存在你的瀏覽器</li></ul>
-          <div class="h-cta"><a class="hbtn" href="/list?sort=reg">找系所</a>{!mine.length && <a class="hbtn on" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a>}</div>
+          <h1><span class="nb">116 學年度</span><span class="nb">心理、諮商、臨床</span><span class="nb">碩士班考季</span></h1>
+          <p><span class="n">{data.P.length}</span> 個系所組的報名、筆試、放榜日期與考科配分，整理自 <span class="n">{data.schools.length}</span> 校官方簡章並逐筆核對。免費、免註冊，加入清單就能檢查筆試撞期。</p>
+          <p class="trust">最後核對 <span class="n">{data.verified}</span>。清單只存在你的瀏覽器，不必登入。</p>
+          <div class="h-cta"><a class="btn pri" href="/list?sort=reg">找系所</a>{!mine.length && <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a>}</div>
         </div>
-        <div class="h-count">{nx ? <>
-          <p class="eyebrow">{myUp.some(act) ? '我的清單' : '全部系所'}・{nx.kind === 'deadline' ? '最近截止' : '下一件事'}</p>
-          <div class="count"><span class="n">{daysBetween(today, nx.day)}</span><span>天</span></div>
-          <p class="what">{nx.s} {nx.label}<small><span class="n" style="font-size:18px">{md(nx.day)}</span>{wk(nx.day)}{nx.time}{nx.note ? `・${nx.note}` : ''}</small></p>
-        </> : <p class="what">目前沒有即將截止的項目</p>}</div>
-        <div class="stats">
-          <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
-          <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
-          {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
-            : <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{nOpen}</b><span>組尚可報名</span></a>}
-        </div>
-        <div class="dayinfo" aria-live="polite">
-          <div><span class="n">{md(pickedDate)}</span>{wk(pickedDate)}<div class="rel">{rel(pickedDate)}</div></div>
-          <ul>{Object.values(grp).length ? Object.values(grp).map(g => <li>{g.s} {g.label}{g.n > 1 ? ` ×${g.n}` : ''}</li>) : <li>當日無排定事項</li>}</ul>
-        </div>
-        <div class="strip-wrap">
-          <div class="strip" ref={stripRef} role="slider" tabIndex={0} aria-label="考季日期" aria-valuemin={0} aria-valuemax={days.length - 1} aria-valuenow={idx} aria-valuetext={tipOf(pickedDate)}
-            onKeyDown={onKey}
-            onPointerDown={e => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); fromX(e.clientX); }}
-            onPointerMove={e => { if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) fromX(e.clientX); }}>
-            {days.map((d, i) => {
-              const c: Partial<Record<EvType, number>> = {};
-              for (const e of by[ymd(d)] || []) c[e.type] = (c[e.type] || 0) + 1;
-              return <span class={`day${i === idx ? ' on' : ''}`} title={tipOf(d)}>
-                {(['rg', 'we', 'iv', 'rs'] as EvType[]).filter(t => c[t]).map(t => <i style={{ height: `${c[t]! / max * 100}%`, background: COL[t] }} />)}
-              </span>;
-            })}
+        <div class="h-next">{nx ? <>
+          <p class="h-lab">{myUp.some(act) ? '我的清單中，' : ''}{nx.kind === 'deadline' ? '最近的截止' : '下一件事'}</p>
+          <div class="count"><span class="n">{daysBetween(today, nx.day)}</span><span>{daysBetween(today, nx.day) === 0 ? '今天' : '天後'}</span></div>
+          <p class="what">{nx.s} {nx.label}<small><span class="n">{md(nx.day)}</span>（{WK[nx.day.getDay()]}）{nx.time && <span class="n"> {nx.time}</span>}{nx.note ? `，${nx.note}` : ''}</small></p>
+        </> : <p class="what">目前沒有即將截止的項目</p>}
+          <div class="stats">
+            <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
+            <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
+            {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
+              : <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{nOpen}</b><span>組尚可報名</span></a>}
           </div>
-          {today >= SEASON_START && today <= SEASON_END && <div class="today" style={{ left: `${seasonPos(today)}%` }}><span>今天</span></div>}
-          <div class="months">{Array.from({ length: 6 }, (_, m) => {
-            const s = new Date(2026, 10 + m, 1), e = new Date(2026, 11 + m, 0);
-            return <span style={{ width: `${(daysBetween(s, e) + 1) / N * 100}%` }}>{s.getMonth() + 1} 月</span>;
-          })}</div>
         </div>
-        <div class="legend">{(Object.entries(TYN) as [EvType, string][]).map(([t, n]) => <span><b style={{ background: COL[t] }} />{n}</span>)}<span class="hint">拖曳圖表或使用方向鍵選擇日期</span></div>
+      </div>
+      <div class="sheet">
+        <h2>考季劃記卡</h2>
+        <p class="how">11 月到 4 月，每一格是一天。塗得越深，當天的筆試、口試與放榜越多；紅圈是網路報名截止。點一格看當天事項，也可以用方向鍵移動。</p>
+        <div class="bubbles" ref={sheetRef} role="group" aria-label="考季日期" style={{ '--w': weeks }} onKeyDown={onKey}>
+          <span />{months.map(m => <span class={`bm${m ? ' on' : ''}`}>{m}</span>)}
+          {Array.from({ length: 7 }, (_, r) => <>
+            <span class="bw">{WK[r]}</span>
+            {Array.from({ length: weeks }, (_, w) => {
+              const i = w * 7 + r - lead;
+              if (i < 0 || i >= days.length) return <span />;
+              const d = days[i], ev = by[ymd(d)] || [];
+              return <button type="button" data-i={i} tabIndex={i === idx ? 0 : -1} aria-pressed={i === idx} aria-current={ymd(d) === ymd(today) ? 'date' : undefined} aria-label={tipOf(d)} title={tipOf(d)}
+                class={`b${level(ev.length)}${ev.some(e => e.type === 'rg') ? ' rg' : ''}${ymd(d) === ymd(today) ? ' td' : ''}${i === idx ? ' on' : ''}`} onClick={() => setPicked(i)} />;
+            })}
+          </>)}
+        </div>
+        <div class="bkey" aria-hidden="true"><span><i />無排定</span><span><i class="l1" />1–2 項</span><span><i class="l2" />3–5 項</span><span><i class="l3" />6 項以上</span><span><i class="rg" />報名截止</span></div>
+        <div class="h-day" aria-live="polite">
+          <div class="h-date"><span class="n">{md(pickedDate)}</span><small>週{WK[pickedDate.getDay()]}，{rel(pickedDate)}</small></div>
+          <p>{Object.values(grp).length ? Object.values(grp).map(g => `${g.s} ${g.label}${g.n > 1 ? ` ×${g.n}` : ''}`).join('、') : '當天沒有排定事項。'}</p>
+          <div class="h-hop"><button type="button" class="btn" onClick={() => hop(-1)} aria-label="上一個有事項的日子">‹</button><button type="button" class="btn" onClick={() => hop(1)} aria-label="下一個有事項的日子">›</button></div>
+        </div>
       </div>
     </div></section>
 
@@ -137,7 +142,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
         {dl.map(g => <div class="hang">
           <span class="d n">{md(g.e)}<small>週{WK[g.e.getDay()]}</small></span>
           <span class="t"><a href={`/s/${g.c}`} class="hl">{g.s}</a>
-            {g.items.map(d => <small>{d.label}{d.time && <> <span class="n">{d.time}</span></>}{(d.kind === 'exam' || d.kind === 'result') && d.note && <span class="meta">・{d.note}</span>}</small>)}</span>
+            {g.items.map(d => <small>{d.label}{d.time && <> <span class="n">{d.time}</span></>}{(d.kind === 'exam' || d.kind === 'result') && d.note && <span class="meta">，{d.note}</span>}</small>)}</span>
           {g.items.some(d => d.kind === 'deadline' || d.kind === 'after') ? badge(daysBetween(today, g.e)) : soon(daysBetween(today, g.e))}
         </div>)}
         {!dl.length && <p class="meta">目前沒有排定的日期。</p>}
@@ -154,8 +159,8 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <div class="me-big"><div><b class="n">{mine.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>筆試撞期</span></div><div><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span></div></div>
             <div class="pbar" role="img" aria-label={`備考進度 ${nDone}／${tasks.length}`}><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
             {nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{dueTime(nextTask) && `（${dueTime(nextTask)} 截止）`}</p>}
-            {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}・{daysBetween(today, nextExam.s![0])} 天後<br />
-              <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s}・{nextExam.p.p}</a>
+            {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}，{daysBetween(today, nextExam.s![0])} 天後<br />
+              <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s} {nextExam.p.p}</a>
               <Route stations={stationsOf(nextExam.p, data)} today={today} compact /></div>}
             <div class="tools"><a class="btn pri" href="/plan#progress">查看備考進度與撞期</a></div>
           </> : <>
