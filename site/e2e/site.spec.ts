@@ -327,3 +327,20 @@ test('letters due soon are flagged at the top of my list, and the list filters b
   await page.goto('/list?r=%E9%9C%80%E6%8E%A8%E8%96%A6%E4%BF%A1');
   await expect(page.locator('.lede b')).toHaveText('12');
 });
+
+test('my list adds up fees, and trips once a starting city and fares are given', async ({ page }) => {
+  await page.goto('/plan');
+  const ks = await page.evaluate(async () => { const P = ((await (await fetch('/data.json')).json()) as { P: any[] }).P;
+    return [P.find((p: any) => p.c === 'ntu' && p.p.includes('臨床')).k, P.find((p: any) => p.c === 'ncku' && p.p.includes('行為')).k]; });
+  await page.evaluate(k => { localStorage.setItem('ga116.sel', JSON.stringify(k)); localStorage.removeItem('ga116.cost'); }, ks);
+  await page.reload();
+  const sec = page.locator('#cost');
+  await expect(sec.locator('tfoot')).toContainText('2,800 元');
+  await sec.getByLabel('從哪裡出發').selectOption('台北');
+  await expect(sec).toContainText('筆試：1 趟，約住 1 晚');
+  await sec.getByLabel('跨區來回交通').fill('1000');
+  await sec.getByLabel('住宿').fill('1500');
+  await expect(sec.locator('.cost-sum')).toContainText('筆試階段約 5,300 元');
+  await page.reload();
+  await expect(sec.getByLabel('從哪裡出發')).toHaveValue('台北');
+});

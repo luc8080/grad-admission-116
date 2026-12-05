@@ -4,6 +4,9 @@ import { useNow, useSelection, useSites, useToday } from '../lib/hooks';
 import { mergeSites, readSelection, toggleKey, writeSelection, writeSite } from '../lib/store';
 import { type Move, decodeMove, encodeMove } from '../lib/move';
 import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
+import type { Fee } from '../lib/fees';
+import { costOf } from '../lib/cost';
+import type { Region } from '../lib/model';
 import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, sharedPapers, siteText, trips, withSite, ymd } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, mergeDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
@@ -16,7 +19,7 @@ function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | n
   return { keys: q.split('-').filter(k => KEYRE.test(k) && valid.has(k)), sample: u.get('sample') === '1' };
 }
 
-export default function Plan({ data, buildDate, sampleKeys, site, hints, rules = {} }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints; rules?: Record<string, EnrolRule[]> }) {
+export default function Plan({ data, buildDate, sampleKeys, site, hints, rules = {}, fees = {} }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints; rules?: Record<string, EnrolRule[]>; fees?: Record<string, Fee> }) {
   const today = useToday(buildDate);
   const now = useNow(buildDate);
   const valid = useMemo(() => new Set(data.P.map(p => p.k)), [data]);
@@ -30,6 +33,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const [justDone, setJustDone] = useState('');
   const done = useDone();
   const sites = useSites();
+  // 報考花費: where the visitor starts from and their own fares (stored in this browser only; nothing is estimated for them).
+  const [cost, setCostState] = useState<{ home: string; near: string; far: string; night: string }>({ home: '', near: '', far: '', night: '' });
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem('ga116.cost') || 'null'); if (v && typeof v === 'object') setCostState(c => ({ ...c, ...v })); } catch { /* ignore */ } }, []);
+  const setCost = (patch: Partial<typeof cost>) => setCostState(c => { const n = { ...c, ...patch }; try { localStorage.setItem('ga116.cost', JSON.stringify(n)); } catch { /* private mode */ } return n; });
   useEffect(() => {
     setShared(sharedKeys(valid)); setCanShare(typeof navigator.share === 'function');
     // A move link opened in a tab already on /plan only changes the fragment, so listen as well.
@@ -76,6 +83,17 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const tr = trips(ps, sess);
   const sh = sharedPapers(ps, sess);
   const of = offersOf(data, ps);
+  const regionOf: Record<string, Region> = {};
+  for (const p of data.P) { regionOf[p.city] = p.rg; for (const w of p.ws || []) regionOf[w.city] = w.rg; }
+  const cities = Object.keys(regionOf).sort((a, b) => 'ˇ北中南東'.indexOf(regionOf[a]) - 'ˇ北中南東'.indexOf(regionOf[b]) || a.localeCompare(b, 'zh-Hant'));
+  const co = costOf(ps, fees, cost.home, regionOf);
+  const money = (n: number) => n.toLocaleString('zh-TW');
+  const price = (v: string) => (/^\d+$/.test(v.trim()) ? +v : null);
+  const tripCost = (ts: typeof co.trips) => { const near = price(cost.near), far = price(cost.far), night = price(cost.night);
+    let sum = 0, ok = true;
+    for (const t of ts) { const fare = t.far ? far : near; if (fare == null || (t.nights && night == null)) ok = false; else sum += fare + t.nights * (night || 0); }
+    return ok ? sum : null; };
+  const examTotal = tripCost(co.examTrips), ivTotal = tripCost(co.ivTrips);
   const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分鐘`);
   // "嘉義（嘉義）" reads oddly: use the full name when the short name is the city.
   const nm = (p: Program) => (p.s === p.city || p.s === p.city.replace('台', '臺') ? p.sf.replace(/^國立/, '') : p.s);
@@ -131,7 +149,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#offers">放榜與報到</a>{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#cost">報考花費</a><a href="#offers">放榜與報到</a>{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
@@ -205,6 +223,27 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
           }) : <p>清單中的系所都不考筆試。</p>}
           {sh.length > 0 && <div class="shared"><h3>共同科目</h3><p class="meta" style="margin-top:0">同校不同組、同一時段的同一科，是同一場考試，不算撞期。</p>
             <ul class="plain-ul">{sh.map(x => <li><span class="n">{dd(x.d)} {x.ta}–{x.tb}</span> {byId[x.ids[0]].s}「{x.sj}」：{x.ids.map(i => byId[i].p).join('、')}</li>)}</ul></div>}
+        </section>
+        <section class="sec" id="cost"><h2>報考花費</h2>
+          <p class="meta" style="margin-top:0">報名費依各校簡章；交通與住宿只算趟數和晚數，金額由你自己填，本站不估價。</p>
+          <div class="tscroll"><table class="dtable cost-t"><thead><tr><th>系所組</th><th>報名費</th><th>若進口試另繳</th></tr></thead>
+            <tbody>{co.fees.map(({ p, f }) => <tr><td>{p.s} {p.p}{f.note && <div class="meta">減免：{f.note}</div>}</td><td class="n">{money(f.base)}</td><td class="n">{f.second ? money(f.second) : '—'}</td></tr>)}</tbody>
+            <tfoot><tr><th>合計</th><th class="n">{money(co.base)} 元</th><th class="n">{co.second ? `${money(co.second)} 元` : '—'}</th></tr></tfoot></table></div>
+          {co.missing.length > 0 && <p class="meta">{co.missing.map(p => p.s).join('、')}的報名費未載明，未計入。</p>}
+          <div class="cost-in">
+            <label>從哪裡出發<select value={cost.home} onChange={e => setCost({ home: (e.target as HTMLSelectElement).value })}><option value="">選擇城市</option>{cities.map(c => <option value={c}>{c}</option>)}</select></label>
+            {cost.home && <>
+              <label>區內來回交通<input inputMode="numeric" placeholder="元／趟" value={cost.near} onInput={e => setCost({ near: (e.target as HTMLInputElement).value })} /></label>
+              <label>跨區來回交通<input inputMode="numeric" placeholder="元／趟" value={cost.far} onInput={e => setCost({ far: (e.target as HTMLInputElement).value })} /></label>
+              <label>住宿<input inputMode="numeric" placeholder="元／晚" value={cost.night} onInput={e => setCost({ night: (e.target as HTMLInputElement).value })} /></label></>}
+          </div>
+          {cost.home && <>
+            {([['筆試', co.examTrips], ['若進入口試', co.ivTrips]] as const).map(([lab, ts]) => <div class="cost-trips"><h3>{lab}：{ts.length ? `${ts.length} 趟` : '不必離開' + cost.home}{ts.some(t => t.nights) && `，約住 ${ts.reduce((n, t) => n + t.nights, 0)} 晚`}</h3>
+              {ts.length > 0 && <ul class="plain-ul">{ts.map(t => <li><span class="n">{t.undated ? '日期未定' : t.days.length > 1 ? `${md(new Date(t.days[0] + 'T00:00:00'))}–${md(new Date(t.days[t.days.length - 1] + 'T00:00:00'))}` : dd(t.days[0])}</span> {t.city}（{t.who.join('、')}）<span class="meta">{t.far ? `，跨區，約住 ${t.nights} 晚（考前一晚）` : '，區內'}</span></li>)}</ul>}</div>)}
+            <p class="cost-sum">筆試階段約 <b class="n">{money(co.base + (examTotal ?? 0))}</b> 元{examTotal == null && co.examTrips.length > 0 && <span class="meta">（只含報名費；填入交通與住宿金額後會加總）</span>}
+              {(co.second > 0 || co.ivTrips.length > 0) && <>；若都進入口試，另需約 <b class="n">{money(co.second + (ivTotal ?? 0))}</b> 元{ivTotal == null && co.ivTrips.length > 0 && <span class="meta">（只含口試費）</span>}</>}。</p>
+          </>}
+          <p class="meta">考前一晚住宿是估計：跨區（北、中、南、東）應考算一晚，區內當天往返。多數學校另有低收入戶、中低收入戶減免，詳見各校簡章。</p>
         </section>
         <section class="sec" id="offers"><h2>放榜與報到</h2>
           <p class="meta" style="margin-top:0">假設每一組都錄取：各校何時放榜、何時要報到。報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。</p>

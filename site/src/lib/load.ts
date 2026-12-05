@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { EnrolRule } from './offers';
+import { type Fee, parseFee } from './fees';
 import { type Component, type Data, type Extras, type Field, type Letter, type Program, type Region, type Requirement, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
@@ -237,5 +238,12 @@ export function enrolRulesOf(): Record<string, EnrolRule[]> {
     if (!r.evidence) throw new Error(`enrollment_rules.csv: ${r.code} ${r.item} has no evidence`);
     (out[r.code] ||= []).push({ stage: r.stage, item: r.item as EnrolRule['item'], value: tidy(r.value), date: r.date });
   }
+  return out;
+}
+
+/** Registration fees per program key, parsed from the verified fee text (program_requirements.csv). */
+export function feesOf(): Record<string, Fee> {
+  const out: Record<string, Fee> = {};
+  for (const r of read('program_requirements.csv')) { const f = parseFee(r.fee); if (f) out[keyOf(r.code, r.program)] = f; }
   return out;
 }
