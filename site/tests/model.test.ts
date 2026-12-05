@@ -29,25 +29,25 @@ describe('data', () => {
 });
 
 describe('clashes', () => {
-  it('finds the 1/26 clash between 師大諮商 and 中原臨床', () => {
+  it('CLASH-01 finds the 1/26 clash between 師大諮商 and 中原臨床', () => {
     const cl = clashes([find('ntnu', '諮商心理學組'), find('cycu', '臨床')], sess);
     expect(cl).toHaveLength(1);
     expect(cl[0].d).toBe('2027-01-26');
     expect(cl[0].unknown).toBe(false);
   });
-  it('finds the 1/30 clash between 台大臨床 and 北護諮商', () => {
+  it('CLASH-01 finds the 1/30 clash between 台大臨床 and 北護諮商', () => {
     const cl = clashes([find('ntu', '臨床'), find('ntunhs', '諮商')], sess);
     expect(cl.map(c => c.d)).toEqual(['2027-01-30']);
   });
-  it('reports no clash for programs on different days', () => {
+  it('CLASH-02 reports no clash for programs on different days', () => {
     expect(clashes([find('ntu', '臨床'), find('ntnu', '諮商心理學組')], sess)).toEqual([]);
   });
-  it('marks a clash as unknown when one side has no published times', () => {
+  it('CLASH-03 marks a clash as unknown when one side has no published times', () => {
     const fake: Program = { ...find('ntu', '臨床'), id: 9999, k: 'zzz00000', we: '2027-01-30' };
     const cl = clashes([find('ntunhs', '諮商'), fake], sess);
     expect(cl[0].unknown).toBe(true);
   });
-  it('turns a day without timetable into one 08:00–18:00 block', () => {
+  it('CLASH-03 turns a day without timetable into one 08:00–18:00 block', () => {
     const b = blocks({ ...find('ntu', '臨床'), we: '2027-02-01' }, []);
     expect(b).toEqual([{ id: find('ntu', '臨床').id, c: 'ntu', d: '2027-02-01', a: 480, b: 1080, u: true, sj: '時段未公告' }]);
   });
@@ -55,16 +55,16 @@ describe('clashes', () => {
 
 describe('same subject, same time, one school', () => {
   const ntu = data.P.filter(p => p.c === 'ntu');
-  it('is still a clash: only the room you sit in counts (台大簡章)', () => {
+  it('CLASH-04 is still a clash: only the room you sit in counts (台大簡章)', () => {
     const cl = clashes(ntu, sess);
     expect(cl.some(c => c.same && c.segs.some(s => s.split(' × ').every(x => x.includes('心理學方法'))))).toBe(true);
   });
-  it('marks a clash of different subjects as not the same paper', () => {
+  it('CLASH-04 marks a clash of different subjects as not the same paper', () => {
     const cl = clashes(data.P.filter(p => p.c === 'nccu'), sess);
     expect(cl.length).toBeGreaterThan(0);
     expect(cl.some(c => !c.same)).toBe(true); // 政大: different subjects at one time
   });
-  it('never calls an unpublished timetable the same paper', () => {
+  it('CLASH-04 never calls an unpublished timetable the same paper', () => {
     expect(clashes(data.P.filter(p => p.c === 'utaipei'), sess).every(c => !c.same)).toBe(true);
   });
 });
@@ -203,37 +203,37 @@ describe('Taiwan time', () => {
 
 describe('interview clashes', () => {
   const ivOf = (c: string, k: string) => data.P.find(p => p.c === c && p.p.includes(k))!;
-  it('flags two interviews the same day in two cities', () => {
+  it('CLASH-06 flags two interviews the same day in two cities', () => {
     const a = ivOf('nthu', '甲組'), b = ivOf('ntu', '臨床'); // 3/12 新竹 and 3/12 台北
     const c = ivClashes([a, b]);
     expect(c).toHaveLength(1);
     expect(c[0]).toMatchObject({ d: '2027-03-12', kind: 'iv', far: true });
   });
-  it("flags an interview on another school's written-exam day", () => {
+  it("CLASH-06 flags an interview on another school's written-exam day", () => {
     const a = data.P.find(p => p.c === 'fju' && p.iv.startsWith('2027-02-20'))!;
     const b = data.P.find(p => p.c === 'ncyu' && p.we.includes('2027-02-20'))!;
     expect(ivClashes([a, b]).some(c => c.kind === 'exam' && c.far && c.d === '2027-02-20')).toBe(true);
   });
-  it('treats an interview date range as a possible clash, once per pair', () => {
+  it('CLASH-06 treats an interview date range as a possible clash, once per pair', () => {
     const r = ivOf('ncku', '行為醫學'), b = ivOf('ntu', '臨床');
     const c = ivClashes([r, b]);
     expect(c).toHaveLength(1);
     expect(c[0].kind).toBe('range');
   });
-  it('checks one school\'s interview against its own written exam (屏大 2/1)', () => {
+  it('CLASH-06 checks one school\'s interview against its own written exam (屏大 2/1)', () => {
     const c = ivClashes([ivOf('nptu', '教育心理組'), ivOf('nptu', '諮商與輔導組')]);
     expect(c.some(x => x.kind === 'exam' && x.d === '2027-02-01')).toBe(true);
   });
-  it('is quiet for programs without interviews', () => {
+  it('CLASH-06 is quiet for programs without interviews', () => {
     expect(ivClashes(data.P.filter(p => !span(p.iv)))).toEqual([]);
   });
 });
 
 describe('schools whose brochure lets one sitting count for several groups', () => {
-  it('does not call 佛光\'s common 心理學 paper a clash (志願序)', () => {
+  it('CLASH-05 does not call 佛光\'s common 心理學 paper a clash (志願序)', () => {
     expect(clashes(data.P.filter(p => p.c === 'fgu'), sess)).toEqual([]);
   });
-  it('treats 市北\'s rough range without a timetable as unknown', () => {
+  it('CLASH-05 treats 市北\'s rough range without a timetable as unknown', () => {
     const cl = clashes(data.P.filter(p => p.c === 'utaipei'), sess);
     expect(cl.length).toBeGreaterThan(0);
     expect(cl.every(c => c.unknown && !c.diff && !c.same)).toBe(true);

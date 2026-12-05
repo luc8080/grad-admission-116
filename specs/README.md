@@ -1,0 +1,45 @@
+# 功能規格
+
+每一份規格描述一個功能「應該怎麼運作」，並列出帶編號的驗收條件。測試名稱開頭會放上對應的編號，例如 `it('OFFER-02 …')`。用 `grep -rn OFFER-02 site/tests site/e2e` 就能找到驗證某條規則的測試。
+
+規則有變更時，先改規格，再改程式（例如第 7 輪把「同校同科同時段」從不算撞期改成算撞期）。
+
+| slug | 狀態 | 前綴 | 對應程式 |
+|---|---|---|---|
+| [clash](clash.md) | done（補寫） | CLASH | `site/src/lib/model.ts`：`clashes`、`overlaps`、`SHARED_OK`、`ivClashes` |
+| [offers](offers.md) | done（補寫） | OFFER | `site/src/lib/offers.ts` |
+| [status](status.md) | done（補寫） | STATUS | `site/src/lib/store.ts` 的 `STATUSES`、`site/src/lib/progress.ts` 的 `cutAfter`／`fitsStatus`／`tasksOf` |
+| [ics](ics.md) | done（補寫） | ICS | `site/src/lib/ics.ts`、`site/functions/ics.ts` |
+
+狀態：`draft`（訪談中或待核准）→ `approved`（可以開始實作）→ `done`（已上線，而且 `/verify-spec` 全數通過）。
+
+## 範本
+
+```markdown
+# <功能名稱>
+
+狀態：draft｜前綴：XXX｜對應程式：`site/src/lib/…`
+
+## 問題
+誰在什麼情境下遇到什麼困難（一兩句）。
+
+## 範圍
+- 做：…
+- 不做：…（spec-reviewer 會用這一節判斷改動有沒有超出範圍）
+
+## 資料
+需要的 CSV 欄位、來源簡章與行號證據。還沒有的資料列為「資料工作」，照 `.claude/rules/data.md` 的流程處理。
+
+## 規則
+用條列寫判斷邏輯，以及遇到衝突時的優先順序。
+
+## 驗收條件
+- XXX-01 <一句可判定的行為>。例：<學校>、<日期>（`text/xxx.txt:行號`）
+- XXX-02 …
+
+## 呈現
+出現在哪裡（/plan 區塊、待辦清單、ICS、系所頁），文字怎麼寫。
+
+## 未決
+還沒解決的問題。規格核准前要清空。
+```
