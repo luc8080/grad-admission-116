@@ -10,6 +10,7 @@ import EnrolRules from '../../components/EnrolRules.astro';
 import { enrolmentsFor } from '../../lib/offers';
 import ShareBar from '../../components/ShareBar.tsx';
 import { statsOf } from '../../lib/stats';
+import LineChart from '../../components/LineChart.tsx';
 import { papersOf } from '../../lib/papers';
 import { BG_TEXT, groupOf, EQUIV_TEXT, INSERV_TEXT, eligibilityOf } from '../../lib/eligibility';
 import { sampleKeysOf } from '../../lib/sample';
@@ -28,6 +29,11 @@ const sess = sessionsOf(data)[p.id] || [];
 const siblings = data.P.filter(x => x.c === p.c && x.id !== p.id);
 const el = eligibilityOf()[p.k];
 const st = statsOf()[p.k] || [];
+// Trend charts only with three or more years of applicants; applicants and admit rate are different scales, so two charts.
+const stN = st.filter(r => r.applicants);
+const stNote = (r: typeof st[number]) => [r.passed && '資格審查合格人數', r.whole && '全所合計'].filter(Boolean).join('、') || undefined;
+const appSeries = [{ name: '報名人數', cls: 'one', shape: 'circle' as const, points: [...st].reverse().map(r => ({ x: +r.year, y: r.applicants ? +r.applicants : null, note: stNote(r) })) }];
+const rateSeries = [{ name: '錄取率', cls: 'one', shape: 'circle' as const, points: [...st].reverse().map(r => ({ x: +r.year, y: r.admit_rate ? +r.admit_rate : null, note: r.admitted ? `錄取 ${r.admitted} 人` : undefined })) }];
 const stCols = { quota: st.some(r => r.quota), admitted: st.some(r => r.admitted), rate: st.some(r => r.admit_rate), min: st.some(r => r.min_score) };
 const ratio = st.find(r => r.applicants && r.admitted && +r.admitted > 0);
 const pp = papersOf()[p.c];
@@ -114,6 +120,10 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
         <h2 id="stats" style="margin-top:28px">歷年報名與錄取</h2>
         {st.length > 0 ? <>
           {ratio && <p class="lede" style="margin:0 0 10px">{ratio.year} 學年度一般生 <b class="n">{fmtN(ratio.applicants)}</b> 人報名、錄取 <b class="n">{ratio.admitted}</b> 人{ratio.admit_rate && `（${ratio.admit_rate}%）`}，約 {Math.round(+ratio.applicants / +ratio.admitted)} 人取 1 人。</p>}
+          {stN.length >= 3 && <div class="st-charts">
+            <LineChart client:visible title={`報名人數，${st[st.length - 1].year}–${st[0].year} 學年度`} series={appSeries} unit=" 人" />
+            {st.filter(r => r.admit_rate).length >= 3 && <LineChart client:visible title="錄取率（%）" series={rateSeries} unit="%" dp={2} />}
+          </div>}
           <div class="tscroll"><table class="dtable stbl">
             <thead><tr><th>學年度</th>{stCols.quota && <th>名額</th>}<th>報名</th>{stCols.admitted && <th>錄取</th>}{stCols.rate && <th>錄取率</th>}{stCols.min && <th>最低錄取分數</th>}</tr></thead>
             <tbody>{st.map(r => <tr><td class="n">{r.year}</td>{stCols.quota && <td class="n">{fmtN(r.quota)}</td>}<td class="n">{fmtN(r.applicants)}{r.passed && <sup title="資格審查合格人數">†</sup>}{r.whole && <sup title="全所合計">‡</sup>}</td>{stCols.admitted && <td class="n">{fmtN(r.admitted)}</td>}{stCols.rate && <td class="n">{r.admit_rate ? `${r.admit_rate}%` : '—'}</td>}{stCols.min && <td class="n">{r.min_score || '—'}</td>}</tr>)}</tbody>

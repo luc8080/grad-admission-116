@@ -458,3 +458,22 @@ test('an import that fails halfway puts the old list back', async ({ page, brows
   await expect(other.getByRole('alert')).toContainText('無法儲存');
   expect(await other.evaluate(() => localStorage.getItem('ga116.sel'))).toBe('["nthu6487f"]');
 });
+
+test('my list shows the whole season on one axis, with clash days and enrolment cutoffs', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375', 'nthu6487f'])));
+  await page.reload();
+  await expect(page.locator('#season .sc-row')).toHaveCount(2);
+  await expect(page.locator('#season .en').first()).toHaveAttribute('aria-label', /報到截止/);
+  await page.goto('/plan');
+  const ks = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.filter((p: any) => p.c === 'ntu').slice(0, 2).map((p: any) => p.k));
+  await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify(k)), ks);
+  await page.reload();
+  await expect(page.locator('#season .sc-band.x')).toHaveCount(1);
+});
+
+test('program page charts applicants and admit rate over the years', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('.st-charts figure')).toHaveCount(2);
+  await expect(page.locator('.st-charts figcaption').first()).toContainText('報名人數');
+});

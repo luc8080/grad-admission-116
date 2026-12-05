@@ -1,4 +1,5 @@
 import ShareBar from './ShareBar';
+import SeasonChart from './SeasonChart';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useNow, useSelection, useSites, useToday } from '../lib/hooks';
 import { mergeSites, readSelection, restore, snapshot, toggleKey, writeSelection, writeSite } from '../lib/store';
@@ -171,10 +172,13 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   // Sections in the order the season makes them matter: during registration the checklist and clashes first,
   // after the written exams interviews and enrolment move up.
   const phase = phaseOf(data, now).phase;
-  const order = phase === 'result' ? ['offers', 'ivclash', 'progress', 'clash', 'travel', 'exams', 'cost']
-    : phase === 'exam' ? ['clash', 'travel', 'progress', 'exams', 'ivclash', 'offers', 'cost']
-    : ['clash', 'travel', 'progress', 'exams', 'cost', 'ivclash', 'offers'];
+  const order = phase === 'result' ? ['season', 'offers', 'ivclash', 'progress', 'clash', 'travel', 'exams', 'cost']
+    : phase === 'exam' ? ['season', 'clash', 'travel', 'progress', 'exams', 'ivclash', 'offers', 'cost']
+    : ['season', 'clash', 'travel', 'progress', 'exams', 'cost', 'ivclash', 'offers'];
   const S: Record<string, preact.JSX.Element | false | null> = {
+    season: (ps.length > 1 && <section class="sec" id="season"><h2>整季總覽</h2>
+          <p class="meta" style="margin-top:0">清單裡每一組的報名、考試、放榜與報到排在同一條時間軸上。滑鼠移到標記上可看日期；完整日期見下方各段。</p>
+          <SeasonChart data={data} ps={ps} clashes={cl} rows={of.rows} squeezes={of.squeezes} today={today} /></section>),
     clash: (cl.length > 0 && <section class="sec" id="clash"><h2>撞期明細</h2>
           {cl.map(c => { const [a, b] = c.ids.map(i => byId[i]); const D0 = new Date(c.d + 'T00:00:00');
             return <div class={`clash${c.unknown ? ' maybe' : ''}`}>
@@ -230,7 +234,11 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
             return <div class="board"><div class="d n">{md(D0)}<small>週{WK[D0.getDay()]}，{n >= 0 ? `${n} 天後` : '已結束'}</small></div><div>{axis}
               {ids.map(id => { const p = byId[id], bs = bl.filter(b => b.d === d && b.id === id);
                 return <div class="row"><div class="who">{p.s} {p.p} <span class="meta">{siteText(p)}</span></div>
-                  <div class="track">{bs.map((b, i) => <div class={`blk${b.u ? ' u' : bl.some(o => overlaps(o, b)) ? ' x' : ''}`} style={{ left: `${pos(b.a)}%`, width: `${pos(b.b) - pos(b.a)}%` }} title={`${b.ta ? `${b.ta}–${b.tb} ` : ''}${b.sj}`}><span class="full">{b.sj}</span><span class="short n">{b.u ? '?' : i + 1}</span></div>)}</div>
+                  <div class="track">{bs.map((b, i) => <div class={`blk${b.u ? ' u' : ''}`} style={{ left: `${pos(b.a)}%`, width: `${pos(b.b) - pos(b.a)}%` }} title={`${b.ta ? `${b.ta}–${b.tb} ` : ''}${b.sj}`}>
+                    {/* Only the minutes that overlap another group's paper are marked, so a long paper that clashes for ten minutes reads as such. */}
+                    {!b.u && bl.filter(o => overlaps(o, b)).map(o => { const a = Math.max(o.a, b.a), z = Math.min(o.b, b.b);
+                      return <i class={`ov${o.u ? ' u' : ''}`} style={{ left: `${(a - b.a) / (b.b - b.a) * 100}%`, width: `${(z - a) / (b.b - b.a) * 100}%` }} />; })}
+                    <span class="full">{b.sj}</span><span class="short n">{b.u ? '?' : i + 1}</span></div>)}</div>
                   <ol class="subj">{bs.map((b, i) => <li>{b.u ? '各科時段尚未公告' : <><span class="short n">{i + 1}</span><span class="n">{b.ta}–{b.tb}</span> {b.sj}</>}</li>)}</ol></div>; })}
             </div></div>;
           }) : <p>清單中的系所都不考筆試。</p>}
@@ -285,7 +293,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{order.filter(k => S[k]).map(k => <a href={`#${k}`}>{({ clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到' } as Record<string, string>)[k]}</a>)}{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{order.filter(k => S[k]).map(k => <a href={`#${k}`}>{({ season: '整季總覽', clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到' } as Record<string, string>)[k]}</a>)}{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>

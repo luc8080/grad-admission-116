@@ -28,8 +28,10 @@ export default function LineChart({ title, series, unit = '', dp = 0, xLabel = (
   const f = (v: number) => v.toLocaleString('zh-TW', { maximumFractionDigits: dp });
   const xs = [...new Set(series.flatMap(s => s.points.map(p => p.x)))].sort((a, b) => a - b);
   const vals = series.flatMap(s => s.points.map(p => p.y).filter((y): y is number => y != null));
-  const top = yMax ?? niceMax(Math.max(...vals) * 1.05);
-  const ticks = Array.from({ length: 5 }, (_, i) => top / 4 * i);
+  // Round tick steps (50, not 62.5): pick a nice step for about four intervals, then the top that covers the data.
+  const step = yMax ? yMax / 4 : niceMax(Math.max(...vals) * 1.05 / 4);
+  const top = yMax ?? step * Math.ceil(Math.max(...vals) * 1.05 / step);
+  const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => step * i);
   const X = (x: number) => M.l + (xs.length < 2 ? 0.5 : (x - xs[0]) / (xs[xs.length - 1] - xs[0])) * (W - M.l - M.r);
   const Y = (y: number) => H - M.b - y / top * (H - M.t - M.b);
   const [at, setAt] = useState<number | null>(null);
@@ -55,7 +57,7 @@ export default function LineChart({ title, series, unit = '', dp = 0, xLabel = (
 
   return <figure class="chart">
     <figcaption class="ch-title">{title}</figcaption>
-    <div class="ch-legend" aria-hidden="true">{series.map(s => <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" class={`ln ${s.cls}`} />{mark(s, 11, 5, 3.5)}</svg>{s.name}</span>)}</div>
+    {series.length > 1 && <div class="ch-legend" aria-hidden="true">{series.map(s => <span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" class={`ln ${s.cls}`} />{mark(s, 11, 5, 3.5)}</svg>{s.name}</span>)}</div>}
     <div class="ch-plot" ref={box}>
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0}
         aria-label={`${title}。${series.map(s => `${s.name}：${s.points.filter(p => p.y != null).map(p => `${xLabel(p.x)} ${f(p.y!)}${unit}`).join('、')}`).join('；')}`}
@@ -66,7 +68,7 @@ export default function LineChart({ title, series, unit = '', dp = 0, xLabel = (
         {ax != null && <line x1={X(ax)} x2={X(ax)} y1={M.t} y2={H - M.b} class="xhair" />}
         {series.map(s => <path d={path(s)} class={`ln ${s.cls}`} />)}
         {series.map(s => s.points.filter(p => p.y != null).map(p => mark(s, X(p.x), Y(p.y!), p.x === ax ? 5.5 : 4)))}
-        {ends.map(e => <text x={X(e.p.x) + 10} y={e.y + 4} class="endlab">{e.s.name} {f(e.p.y!)}{unit}</text>)}
+        {ends.map(e => <text x={X(e.p.x) + 10} y={e.y + 4} class="endlab">{series.length > 1 ? `${e.s.name} ` : ''}{f(e.p.y!)}{unit}</text>)}
       </svg>
       {ax != null && <div class="ch-tip" style={{ left: `${tipLeft}%` }} role="status">
         <div class="tt-h">{xLabel(ax)}</div>
