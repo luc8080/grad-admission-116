@@ -249,7 +249,7 @@ main.wrap{padding-bottom:40px}
 .phero a{color:var(--ink)}
 .phero .crumb,.phero .crumb a{color:var(--mut)}
 .phero .ftag{margin:0}
-.ph-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;margin:18px 0 26px}
+.ph-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;margin:14px 0 4px}
 .phero h1{margin:10px 0 8px;font-size:clamp(28px,4vw,44px)}
 .ph-sub{margin:0;font-size:16px;color:var(--mut)}
 .ph-sub .n{font-size:20px;font-weight:800}
@@ -457,7 +457,7 @@ details p{margin:8px 0 0;color:var(--mut)}
 .item .gname{font-size:18px;line-height:1.4}
 /* Compact add button in the card's top-right corner; the visible label stays for screen readers via aria-label. */
 .item{position:relative}
-.item .i-info>.meta{padding-right:52px}
+.item .i-info>.meta,.item .gname{padding-right:52px}
 .iadd{position:absolute;top:10px;right:0;width:44px;height:44px;border-radius:50%;font-size:18px;padding:0;display:flex;justify-content:center;align-items:center}
 .iadd .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .item .dates{grid-template-columns:repeat(auto-fit,minmax(4.6em,1fr))}
@@ -670,3 +670,20 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .cheer{color:var(--mut);font-size:15px;margin:-14px 0 18px}
 .cheer+.cheer{margin-top:-12px}
 .cheer+.nexttask{margin-top:-10px}
+
+/* ---- polish pass ---- */
+.phero+main.wrap,.phero~main.wrap{padding-top:24px}
+.subj-pick>.tile:first-child{border-top:0;padding-top:0}
+.i-apps{display:block}
+.cmp-pick{margin-bottom:18px}
+.cmp-t td.n{font-size:16px;font-weight:600}
+.cmp-h{width:8.5em}
+.cmp-t{min-width:calc(8.5em + var(--n) * 13em)}
+/* answer sheet in two halves (Nov–Jan, Feb–Apr): side by side on a laptop, stacked on a phone so each bubble is big enough to tap */
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}
+.halves .bubbles{grid-template-columns:1.6em repeat(var(--w),minmax(0,1fr))}
+@media(max-width:700px){
+  .halves{grid-template-columns:minmax(0,1fr);gap:18px}
+  .halves .bubbles{gap:5px 4px;grid-template-columns:1.4em repeat(var(--w),minmax(0,1fr))}
+  .halves .b{border-width:1.3px}.halves .b.rg{border-width:2.5px}
+}

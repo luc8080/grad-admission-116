@@ -116,18 +116,20 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
       <div class="sheet">
         <h2>考季劃記卡</h2>
         <p class="how">11 月到 4 月，每一格是一天。塗得越深，當天的筆試、口試與放榜越多；紅圈是網路報名截止。點一格看當天事項，也可以用方向鍵移動。</p>
-        <div class="bubbles" ref={sheetRef} role="group" aria-label="考季日期" style={{ '--w': weeks }} onKeyDown={onKey}>
-          <span />{months.map(m => <span class={`bm${m ? ' on' : ''}`}>{m}</span>)}
-          {Array.from({ length: 7 }, (_, r) => <>
-            <span class="bw">{WK[r]}</span>
-            {Array.from({ length: weeks }, (_, w) => {
-              const i = w * 7 + r - lead;
-              if (i < 0 || i >= days.length) return <span />;
-              const d = days[i], ev = by[ymd(d)] || [];
-              return <button type="button" data-i={i} tabIndex={i === idx ? 0 : -1} aria-pressed={i === idx} aria-current={ymd(d) === ymd(today) ? 'date' : undefined} aria-label={tipOf(d)} title={tipOf(d)}
-                class={`b${level(ev.length)}${ev.some(e => e.type === 'rg') ? ' rg' : ''}${ymd(d) === ymd(today) ? ' td' : ''}${i === idx ? ' on' : ''}`} onClick={() => setPicked(i)} />;
-            })}
-          </>)}
+        <div class="halves" ref={sheetRef} role="group" aria-label="考季日期" onKeyDown={onKey}>
+          {[[0, Math.ceil(weeks / 2)], [Math.ceil(weeks / 2), weeks]].map(([w0, w1]) => <div class="bubbles" style={{ '--w': w1 - w0 }}>
+            <span />{months.slice(w0, w1).map((m, j) => <span class={`bm${m || j === 0 ? ' on' : ''}`}>{m || (j === 0 ? `${days[Math.max(0, w0 * 7 - lead)].getMonth() + 1} 月` : '')}</span>)}
+            {Array.from({ length: 7 }, (_, r) => <>
+              <span class="bw">{WK[r]}</span>
+              {Array.from({ length: w1 - w0 }, (_, j) => {
+                const i = (w0 + j) * 7 + r - lead;
+                if (i < 0 || i >= days.length) return <span />;
+                const d = days[i], ev = by[ymd(d)] || [];
+                return <button type="button" data-i={i} tabIndex={i === idx ? 0 : -1} aria-pressed={i === idx} aria-current={ymd(d) === ymd(today) ? 'date' : undefined} aria-label={tipOf(d)} title={tipOf(d)}
+                  class={`b${level(ev.length)}${ev.some(e => e.type === 'rg') ? ' rg' : ''}${ymd(d) === ymd(today) ? ' td' : ''}${i === idx ? ' on' : ''}`} onClick={() => setPicked(i)} />;
+              })}
+            </>)}
+          </div>)}
         </div>
         <div class="bkey" aria-hidden="true"><span><i />無排定</span><span><i class="l1" />1–2 項</span><span><i class="l2" />3–5 項</span><span><i class="l3" />6 項以上</span><span><i class="rg" />報名截止</span></div>
         <div class="h-day" aria-live="polite">

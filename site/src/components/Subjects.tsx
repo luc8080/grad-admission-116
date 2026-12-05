@@ -26,7 +26,7 @@ export default function Subjects({ rows, topics, notes }: { rows: Row[]; topics:
   const count = (t: string) => written.filter(r => r.topics.includes(t)).length;
 
   const item = (r: Row, extra?: string) => <li data-f={r.f}>
-    <div><a href={`/p/${r.k}`}>{r.s} <ProgramName name={r.p} /></a> <FieldTag f={r.f as Field} />{extra && <span class="badge b-or" style="margin-left:6px">還要準備：{extra}</span>}</div>
+    <div><a href={`/p/${r.k}`}>{r.s} <ProgramName name={r.p} /></a> <FieldTag f={r.f as Field} />{extra && <span class="badge b-mut" style="margin-left:6px">還要準備：{extra}</span>}</div>
     <div class="meta">筆試：{r.subjects.join('、')}</div>
   </li>;
 
