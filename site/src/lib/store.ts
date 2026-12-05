@@ -1,5 +1,5 @@
 // "My list": program keys kept in this browser only (localStorage), shared across islands via an event.
-// A new visitor starts with an empty list; the sample list is only shown on request (/plan?l=…&sample=1).
+// A new visitor starts with an empty list; the sample list is only shown on request (/plan?l=…&sample=1); a list shared by someone arrives as /plan#l=… so it never reaches the server.
 
 const KEY = 'ga116.sel';
 const EVT = 'ga116:sel';
@@ -13,9 +13,12 @@ export function readSelection(sampleKeys: string[], valid?: Set<string>): Select
   if (!Array.isArray(raw)) return { keys: [], sample: false };
   return { keys: raw.filter((k): k is string => typeof k === 'string' && (!valid || valid.has(k))), sample: false };
 }
-export function writeSelection(keys: string[]) {
-  try { localStorage.setItem(KEY, JSON.stringify([...new Set(keys)])); } catch { /* private mode */ }
+/** Save the list; false when the browser refuses storage (private mode, blocked, full). */
+export function writeSelection(keys: string[]): boolean {
+  let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify([...new Set(keys)])); } catch { ok = false; }
   window.dispatchEvent(new CustomEvent(EVT));
+  return ok;
 }
 export function onSelection(fn: () => void) {
   const h = () => fn();
@@ -43,9 +46,11 @@ export function writeSite(k: string, city: string) {
   try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch { /* private mode */ }
   window.dispatchEvent(new CustomEvent(SEVT));
 }
-export function mergeSites(z: Record<string, string>) {
-  try { localStorage.setItem(SKEY, JSON.stringify({ ...readSites(), ...z })); } catch { /* private mode */ }
+export function mergeSites(z: Record<string, string>): boolean {
+  let ok = true;
+  try { localStorage.setItem(SKEY, JSON.stringify({ ...readSites(), ...z })); } catch { ok = false; }
   window.dispatchEvent(new CustomEvent(SEVT));
+  return ok;
 }
 export function onSites(fn: () => void) {
   window.addEventListener(SEVT, fn); window.addEventListener('storage', fn);

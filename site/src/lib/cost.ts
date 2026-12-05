@@ -4,7 +4,7 @@ import { type Program, type Region, span, ymd } from './model';
 import type { Fee } from './fees';
 
 const area = (city: string) => (city === '新北' ? '台北' : city);
-export interface Trip { stage: 'exam' | 'interview'; city: string; days: string[]; far: boolean; nights: number; who: string[]; undated?: boolean }
+export interface Trip { stage: 'exam' | 'interview'; city: string; days: string[]; far: boolean; nights: number; who: string[]; undated?: boolean; /** Interviews held on this exam trip (same day, same city). */ iv?: string[] }
 export interface Cost {
   fees: { p: Program; f: Fee }[]; base: number; second: number; missing: Program[];
   trips: Trip[]; examTrips: Trip[]; ivTrips: Trip[];
@@ -42,7 +42,14 @@ export function costOf(ps: Program[], fees: Record<string, Fee>, home: string, r
     return out;
   };
   const examTrips = build('exam', ps.filter(p => span(p.we)).map(p => ({ city: p.ws?.[0]?.city || p.city, days: daysOf(p.we), who: p.s })));
-  const ivTrips = build('interview', ps.filter(p => span(p.iv)).map(p => { const ds = daysOf(p.iv); return { city: p.city, days: ds, who: p.s, undated: ds.length > 1 }; }));
+  // An interview on a day you are already in that city for a written exam (慈濟: both on 3/6 in 花蓮) is not another trip.
+  const ivTrips = build('interview', ps.filter(p => span(p.iv)).map(p => { const ds = daysOf(p.iv); return { city: p.city, days: ds, who: p.s, undated: ds.length > 1 }; }))
+    .filter(t => {
+      const host = !t.undated && examTrips.find(e => area(e.city) === area(t.city) && t.days.every(d => e.days.includes(d)));
+      if (!host) return true;
+      host.iv = [...new Set([...(host.iv || []), ...t.who])];
+      return false;
+    });
   return {
     fees: withFee, base: withFee.reduce((n, x) => n + x.f.base, 0), second: withFee.reduce((n, x) => n + x.f.second, 0),
     missing: ps.filter(p => !fees[p.k]), trips: [...examTrips, ...ivTrips], examTrips, ivTrips,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/lib/load';
-import { enrolmentFor, offersOf } from '../src/lib/offers';
+import { enrolmentFor, enrolmentsFor, offersOf } from '../src/lib/offers';
 
 const data = loadData();
 const find = (c: string, k: string) => data.P.find(p => p.c === c && p.p.includes(k))!;
@@ -26,5 +26,21 @@ describe('squeezes', () => {
   it('is quiet when every result is out before the first cutoff', () => {
     const a = data.P.find(p => p.c === 'nthu')!;
     expect(offersOf(data, [a]).squeezes).toEqual([]);
+  });
+});
+
+describe('all enrolment steps after results', () => {
+  it('adds later required steps but not other batches', () => {
+    const steps = (c: string, k: string) => enrolmentsFor(find(c, k), data.M).map(m => (m.en || m.st).slice(0, 10));
+    expect(steps('ntue', '心理與諮商')).toEqual(['2027-03-24', '2027-07-31']); // 第二階段入學報到
+    expect(steps('ncue', '輔導與諮商學系碩士班')).toEqual(['2027-04-19', '2027-05-07']);
+    expect(steps('ncue', '復健諮商')).toEqual(['2027-04-19', '2027-05-05']);
+    expect(steps('cycu', '臨床')).toEqual(['2027-03-24', '2027-03-30']);
+    expect(steps('ncku', '行為醫學')).toHaveLength(1); // 第二梯次 is another batch, not a second step
+    expect(steps('cgu', '臨床')).toEqual(['2027-04-12']);
+  });
+  it('puts later steps on the offers rows', () => {
+    const r = offersOf(data, [find('ntue', '心理與諮商')]).rows[0];
+    expect(r.later.map(m => m.en.slice(0, 10))).toEqual(['2027-07-31']);
   });
 });

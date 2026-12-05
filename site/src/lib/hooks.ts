@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { onSelection, onSites, readSelection, readSites, type Selection } from './store';
 import { startOfDay, taipeiNow } from './model';
 
-/** Today's date: the build date during prerender, the visitor's local date after hydration. */
+/** Today's date in Taiwan: the build date during prerender, then kept current (a page left open past midnight moves on). */
 export function useToday(buildDate: string) {
-  const [d, setD] = useState(() => startOfDay(new Date(buildDate + 'T00:00:00')));
-  useEffect(() => { setD(startOfDay(taipeiNow())); }, []);
-  return d;
+  const n = useNow(buildDate);
+  const key = `${n.getFullYear()}-${n.getMonth()}-${n.getDate()}`;
+  return useMemo(() => startOfDay(n), [key]);
 }
 
 /** The visitor's list; empty during prerender. */

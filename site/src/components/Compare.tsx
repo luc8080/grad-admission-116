@@ -1,4 +1,5 @@
-// Side-by-side comparison of 2–4 programs. Starts from ?l=key-key… or the visitor's list; the URL keeps the choice so it can be shared.
+// Side-by-side comparison of 2–4 programs. Starts from #l=key-key… (older links: ?l=) or the visitor's list; the fragment keeps
+// the choice so it can be shared without the list ever reaching the server.
 import { useEffect, useState } from 'preact/hooks';
 import { useSelection } from '../lib/hooks';
 import { FieldTag, ProgramName } from './Visual';
@@ -17,12 +18,12 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
   const [keys, setKeys] = useState<string[] | null>(null);
   const [fromUrl, setFromUrl] = useState(0);
   useEffect(() => {
-    const l = new URLSearchParams(location.search).get('l');
+    const l = location.hash.startsWith('#l=') ? location.hash.slice(3) : new URLSearchParams(location.search).get('l');
     if (l) { const v = [...new Set(l.split('-').filter(k => by[k]))]; setFromUrl(v.length); setKeys(v.slice(0, MAX)); }
   }, []);
-  // Without ?l= the page follows the visitor's list until they change the selection here.
+  // Without a list in the link the page follows the visitor's list until they change the selection here.
   const cur = (keys ?? sel.keys.filter(k => by[k]).slice(0, MAX));
-  const set = (n: string[]) => { setKeys(n); setFromUrl(0); history.replaceState(null, '', n.length ? `?l=${n.join('-')}` : location.pathname); };
+  const set = (n: string[]) => { setKeys(n); setFromUrl(0); history.replaceState(null, '', n.length ? `${location.pathname}#l=${n.join('-')}` : location.pathname); };
   const cols = cur.map(k => by[k]);
   const schools = [...new Set(rows.map(r => r.s))];
   // The list (or a link) can hold more than fit side by side: say so instead of dropping the rest silently.

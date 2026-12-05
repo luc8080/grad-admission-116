@@ -40,6 +40,12 @@ export interface Requirement { el: string; docs: string; rec: string; fee: strin
 export type Extras = Record<string, { c: Component[]; r?: Requirement }>;
 /** Recommendation letters a program asks for (data/recommendation_letters.csv, each with brochure line evidence). */
 export interface Letter { n: string; req: '必繳' | '選繳'; how: string; due: string; who: string }
+/**
+ * Whether a letter cutoff is the candidate's own step (成大: 考生登錄推薦人 by 12/7; the recommenders then have until 12/8)
+ * rather than the recommenders' submission deadline.
+ */
+export const letterIsMine = (l: { how: string }) => /考生[^；]*登錄推薦人/.test(l.how);
+export const letterTitle = (l: { how: string }) => (letterIsMine(l) ? '登錄推薦人截止' : '推薦信截止');
 /** "2 封（必繳），推薦人於系統線上填寫；筆試通過者" — what the checklist and calendar say about a program's letters. */
 export const letterHint = (l: { n: string; req: string; how: string; who: string }) =>
   `${l.n ? `${l.n} 封` : '推薦信'}（${l.req}），${l.how}${l.who && l.who !== '全部考生' ? `；${l.who}` : ''}`;
@@ -93,10 +99,18 @@ export function matches(p: Program, q: string) {
 }
 /**
  * The current moment as Taiwan wall-clock time in this browser's Date fields. Every date on the site is built from
- * brochure wall-clock values in local time, so comparing against this keeps cutoffs right for visitors abroad.
- * For visitors in Taiwan it is just `new Date()`.
+ * brochure wall-clock values in local time, so comparing against this keeps cutoffs right for visitors abroad. The
+ * fields come from Intl (Asia/Taipei) rather than a fixed offset, so a visitor whose own zone has summer time is not an
+ * hour off around the switch. For visitors in Taiwan it is just `new Date()`.
  */
-export const taipeiNow = (base = new Date()) => new Date(base.getTime() + (base.getTimezoneOffset() + 480) * 60000);
+let tpe: Intl.DateTimeFormat | null | undefined;
+export const taipeiNow = (base = new Date()) => {
+  if (tpe === undefined) try { tpe = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }); } catch { tpe = null; }
+  if (!tpe) return new Date(base.getTime() + (base.getTimezoneOffset() + 480) * 60000);
+  const o: Record<string, number> = {};
+  for (const x of tpe.formatToParts(base)) o[x.type] = +x.value;
+  return new Date(o.year, o.month - 1, o.day, o.hour % 24, o.minute, o.second, base.getMilliseconds());
+};
 export const SEASON_START = new Date(2026, 10, 1);
 export const SEASON_END = new Date(2027, 3, 30);
 
@@ -156,30 +170,17 @@ export function blocks(p: Program, sessions: Session[] = []): Block[] {
   for (let d = new Date(s[0]); d <= s[1]; d.setDate(d.getDate() + 1)) out.push({ id: p.id, c: p.c, d: ymd(d), a: 480, b: 1080, u: true, sj: '時段未公告' });
   return out;
 }
-export const overlaps = (x: Block, y: Block) => x.id !== y.id && x.d === y.d && x.a < y.b && y.a < x.b && !samePaper(x, y);
+export const overlaps = (x: Block, y: Block) => x.id !== y.id && x.d === y.d && x.a < y.b && y.a < x.b;
 /**
- * Two groups of one school sitting the same subject at the same time take one common paper (e.g. 台大's 心理學方法):
- * not a clash. A placeholder subject ("時間表未載於簡章") proves nothing, so it never counts as the same paper.
+ * Two groups of one school with the same subject at the same time. This is still a clash: brochures such as 台大's
+ * (僅採計有到場入座應考系所組之科目成績) score a subject only for the group whose room the candidate sat in, so the same subject cannot count
+ * for both groups unless that school's brochure explicitly says so. A placeholder subject never matches.
  */
 const paperName = (s: string) => s.replace(/\s+/g, '');
 export const samePaper = (x: Block, y: Block) => !!x.c && x.c === y.c && !x.u && !y.u && x.d === y.d && x.a === y.a && x.b === y.b
   && paperName(x.sj) === paperName(y.sj) && !/未載|未公告/.test(x.sj);
 
-export interface Shared { c: string; d: string; sj: string; ta: string; tb: string; ids: number[] }
-/** Common papers within the list: one exam that counts for several groups of the same school. */
-export function sharedPapers(ps: Program[], sess: Record<number, Session[]>): Shared[] {
-  const out: Record<string, Shared> = {};
-  const bl = ps.flatMap(p => blocks(p, sess[p.id]));
-  for (let i = 0; i < bl.length; i++) for (let j = i + 1; j < bl.length; j++) {
-    const x = bl[i], y = bl[j];
-    if (x.id === y.id || !samePaper(x, y)) continue;
-    const o = (out[`${x.c}|${x.d}|${x.a}|${paperName(x.sj)}`] ||= { c: x.c!, d: x.d, sj: x.sj, ta: x.ta!, tb: x.tb!, ids: [] });
-    for (const id of [x.id, y.id]) if (!o.ids.includes(id)) o.ids.push(id);
-  }
-  return Object.values(out).sort((a, b) => a.d.localeCompare(b.d) || a.ta.localeCompare(b.ta));
-}
-
-export interface Clash { d: string; ids: [number, number]; unknown: boolean; segs: string[] }
+export interface Clash { d: string; ids: [number, number]; unknown: boolean; segs: string[]; /** Some overlap is the same subject of one school at the same time. */ same: boolean; /** Some overlap is two different subjects. */ diff: boolean }
 /** Every pair of different programs whose written-exam blocks overlap on the same day. */
 export function clashes(ps: Program[], sess: Record<number, Session[]>): Clash[] {
   const bl = ps.flatMap(p => blocks(p, sess[p.id]));
@@ -189,8 +190,9 @@ export function clashes(ps: Program[], sess: Record<number, Session[]>): Clash[]
     if (!overlaps(x, y)) continue;
     const ids: [number, number] = [Math.min(x.id, y.id), Math.max(x.id, y.id)];
     const k = `${x.d}|${ids.join('|')}`;
-    const c = (out[k] ||= { d: x.d, ids, unknown: false, segs: [] });
+    const c = (out[k] ||= { d: x.d, ids, unknown: false, segs: [], same: false, diff: false });
     c.unknown ||= !!(x.u || y.u);
+    if (samePaper(x, y)) c.same = true; else c.diff = true;
     if (!x.u && !y.u) { const [p, q] = x.id === ids[0] ? [x, y] : [y, x]; c.segs.push(`${p.ta}–${p.tb} ${p.sj} × ${q.ta}–${q.tb} ${q.sj}`); }
   }
   return Object.values(out).sort((a, b) => a.d.localeCompare(b.d));
@@ -336,8 +338,9 @@ export function ivClashes(ps: Program[]): IvClash[] {
       if (both.length && (ranged || ib.length > 1)) add({ d: both[0], ids: [a.id, b.id], kind: 'range', cities: [a.city, b.city] });
       else for (const d of both) add({ d, ids: [a.id, b.id], kind: 'iv', cities: [a.city, b.city] });
     }
-    // A school does not schedule its own interviews over its own written exam.
-    if (a.c !== b.c) for (const d of wb.filter(d => ia.includes(d)))
+    // Same school too: 屏大 holds one group's interview and another group's written exam on 2/1, with interview times
+    // announced only 3 days before. The school may stagger them, but nothing in the brochure promises it.
+    for (const d of wb.filter(d => ia.includes(d)))
       add({ d, ids: [a.id, b.id], kind: ranged ? 'range' : 'exam', cities: [a.city, b.ws?.[0]?.city || b.city] });
   }
   const rank = (c: IvClash) => (c.kind === 'range' ? 2 : c.far ? 0 : 1);

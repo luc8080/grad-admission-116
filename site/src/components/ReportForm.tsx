@@ -17,10 +17,15 @@ export default function ReportForm({ options, siteKey, ghUrl }: { options: Opt[]
   const box = useRef<HTMLDivElement>(null);
   const wid = useRef<string | undefined>(undefined);
 
+  // Cloudflare Turnstile is a third party: load it only once the visitor starts filling in the form.
+  const [armed, setArmed] = useState(false);
   useEffect(() => {
     const k = new URLSearchParams(location.search).get('k');
     const hit = options.find(o => o.k === k);
     if (hit) setProgram(hit.label);
+  }, []);
+  useEffect(() => {
+    if (!armed) return;
     const render = () => { if (window.turnstile && box.current && !wid.current) wid.current = window.turnstile.render(box.current, { sitekey: siteKey, language: 'zh-tw', callback: (t: string) => setToken(t), 'expired-callback': () => setToken('') }); };
     if (window.turnstile) render();
     else {
@@ -29,7 +34,7 @@ export default function ReportForm({ options, siteKey, ghUrl }: { options: Opt[]
       s.async = true; s.onload = render;
       document.head.appendChild(s);
     }
-  }, []);
+  }, [armed]);
 
   const submit = async (e: Event) => {
     e.preventDefault();
@@ -54,7 +59,7 @@ export default function ReportForm({ options, siteKey, ghUrl }: { options: Opt[]
   </div>;
 
   const err = (f: string) => st.kind === 'error' && st.field === f ? st.text : '';
-  return <form class="rform" onSubmit={submit} noValidate>
+  return <form class="rform" onSubmit={submit} onFocusIn={() => setArmed(true)} noValidate>
     <label>學校與系所組
       <input list="rf-programs" value={program} onInput={e => setProgram((e.target as HTMLInputElement).value)} aria-invalid={!!err('program')} aria-describedby="rf-e-program" placeholder="輸入校名或系所，例如：台大 心理" required />
       <datalist id="rf-programs">{options.map(o => <option value={o.label} />)}</datalist>
@@ -71,6 +76,7 @@ export default function ReportForm({ options, siteKey, ghUrl }: { options: Opt[]
       <span class="ferr" id="rf-e-source">{err('source')}</span>
     </label>
     <label class="hp" aria-hidden="true">網站<input tabIndex={-1} autoComplete="off" value={website} onInput={e => setWebsite((e.target as HTMLInputElement).value)} /></label>
+    {!armed && <p class="meta">開始填寫後會載入 Cloudflare 人機驗證。</p>}
     <div ref={box} class="ts" />
     <p class="meta">請勿填寫姓名、電話、Email 等個人資料。送出的內容會公開在 GitHub。</p>
     {st.kind === 'error' && !st.field && <p class="ferr" role="alert">{st.text}</p>}

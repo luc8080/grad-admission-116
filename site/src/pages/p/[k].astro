@@ -7,14 +7,14 @@ import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
 import EnrolRules from '../../components/EnrolRules.astro';
-import { enrolmentFor } from '../../lib/offers';
+import { enrolmentsFor } from '../../lib/offers';
 import ShareBar from '../../components/ShareBar.tsx';
 import { statsOf } from '../../lib/stats';
 import { papersOf } from '../../lib/papers';
 import { BG_TEXT, groupOf, EQUIV_TEXT, INSERV_TEXT, eligibilityOf } from '../../lib/eligibility';
 import { sampleKeysOf } from '../../lib/sample';
 import { FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
-import { type Program, letterHint, daysBetween, fd, fspan, md, pd, registrationOf, sessionsOf, siteText, span, startOfDay, tm, wk } from '../../lib/model';
+import { type Program, letterHint, daysBetween, fd, fspan, md, pd, registrationOf, sessionsOf, siteText, span, startOfDay, taipeiNow, tm, wk } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().P.map(p => ({ params: { k: p.k }, props: { p } }));
@@ -44,13 +44,13 @@ const steps = [
   { when: val(p.wr) + wday(p.wr), what: '初試放榜／口試名單', more: '' },
   { when: val(p.iv) + wday(p.iv), what: '口試', more: '' },
   { when: val(p.fr) + wday(p.fr), what: '放榜', more: '' },
-  ...(() => { const e = enrolmentFor(p, data.M); return e ? [{ when: fspan(`${e.st} ${e.en}`), what: '報到（若錄取）', more: [tm(e.en || e.st) && `截止 ${tm(e.en || e.st)}`, e.n].filter(Boolean).join('，') }] : []; })(),
+  ...enrolmentsFor(p, data.M).map((e, i) => ({ when: fspan(`${e.st} ${e.en}`), what: i ? '報到後續（若錄取）' : '報到（若錄取）', more: [tm(e.en || e.st) && `截止 ${tm(e.en || e.st)}`, e.n].filter(Boolean).join('，') })),
 ].filter(Boolean) as { when: string; what: string; more: string; sessions?: boolean }[];
 const x = extrasOf()?.[p.k];
 const letter = data.L?.[p.k];
 const scored = (x?.c || []).filter(c => c.w && c.role !== '門檻');
 const stations = stationsOf(p, data);
-const today = startOfDay(new Date());
+const today = startOfDay(taipeiNow());
 const nx = nextStation(stations, today);
 const nd = nx ? daysBetween(today, nx.d) : -1;
 const title = `${p.s} ${p.p}`;
@@ -108,7 +108,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />
           <p class="meta">科目後的比例依簡章原文；計算基準（占初試或占總成績）不同時，以各項說明為準。</p>
-          <p class="more-row"><a href={`/compare?l=${p.k}`}>和其他系所組並排比較 →</a></p>
+          <p class="more-row"><a href={`/compare#l=${p.k}`}>和其他系所組並排比較 →</a></p>
           {myTopics.length > 0 && <p class="more-row"><a href={`/subjects?t=${myTopics.map(encodeURIComponent).join(',')}`}>準備同樣的科目，還能報考哪些組？ →</a></p>}
         </>}
         <h2 id="stats" style="margin-top:28px">歷年報名與錄取</h2>

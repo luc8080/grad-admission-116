@@ -7,7 +7,7 @@ import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
 import EnrolRules from '../../components/EnrolRules.astro';
 import ShareBar from '../../components/ShareBar.tsx';
-import { EVN, MSN, msWhen, type School, fd, fspan, pd, startOfDay, tm } from '../../lib/model';
+import { EVN, MSN, msWhen, type School, fd, fspan, pd, startOfDay, taipeiNow, tm } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().schools.map(s => ({ params: { code: s.code }, props: { s } }));
@@ -17,7 +17,7 @@ const data = loadData();
 const ps = data.P.filter(p => p.c === s.code);
 const ds = data.D.filter(d => d.c === s.code);
 const ms = data.M.filter(m => m.c === s.code).sort((a, b) => +pd(msWhen(a))! - +pd(msWhen(b))!);
-const today = startOfDay(new Date());
+const today = startOfDay(taipeiNow());
 // 一般生名額 only: plain numbers. 公費生 places are listed separately.
 const quota = ps.reduce((n, p) => n + (/^\d+$/.test(p.q) ? +p.q : 0), 0);
 const gov = ps.filter(p => p.q.startsWith('公費')).reduce((n, p) => n + +p.q.replace(/\D/g, ''), 0);

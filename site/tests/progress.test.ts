@@ -9,15 +9,22 @@ describe('progress tasks', () => {
     const t = tasksOf(data, ntu, hintsOf());
     const ids = t.map(x => x.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toContain('ntu|registration');
+    expect(ids.filter(i => i.endsWith('|registration'))).toHaveLength(ntu.length); // one per group
     expect(ids.some(i => i.endsWith('|we'))).toBe(true);
     for (let i = 1; i < t.length; i++) expect(+t[i].d[0]).toBeGreaterThanOrEqual(+t[i - 1].d[0]);
   });
-  it('shares school deadlines between programs of one school', () => {
+  it('gives each group of one school its own registration step, never reusing the school-level tick', () => {
     const two = data.P.filter(p => p.c === 'ntu').slice(0, 2);
     const t = tasksOf(data, two);
-    expect(t.filter(x => x.id === 'ntu|registration')).toHaveLength(1);
-    expect(t.find(x => x.id === 'ntu|registration')!.sub).toContain('2 組共用');
+    expect(t.filter(x => x.id === 'ntu|registration')).toHaveLength(0);
+    expect(two.map(p => t.find(x => x.id === `${p.k}|registration`)!.sub)).toEqual(two.map(p => expect.stringContaining(p.p)));
+  });
+  it('keeps the school-level id for a lone group so saved ticks stay', () => {
+    expect(tasksOf(data, [data.P.find(p => p.c === 'ntu')!]).some(x => x.id === 'ntu|registration')).toBe(true);
+  });
+  it('calls 成大\'s letter cutoff the candidate\'s own step', () => {
+    const t = tasksOf(data, [data.P.find(p => p.c === 'ncku' && p.p.includes('甲組'))!]);
+    expect(t.find(x => x.id.endsWith('|rec'))!.title).toBe('登錄推薦人截止');
   });
   it('attaches recommendation-letter hints without inventing dates', () => {
     const t = tasksOf(data, ntu, hintsOf());
@@ -44,7 +51,7 @@ describe('next step', () => {
     const { tasksOf, nextOf, endsAt, dueTime } = await import('../src/lib/progress');
     const { loadData } = await import('../src/lib/load');
     const data = loadData();
-    const ts = tasksOf(data, data.P.filter(p => p.c === 'ncku'));
+    const ts = tasksOf(data, data.P.filter(p => p.c === 'ncku').slice(0, 1));
     const reg = ts.find(t => t.id === 'ncku|registration')!;
     const at = new Date(reg.at);
     expect(dueTime(reg)).toBe(`${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`);
@@ -62,7 +69,7 @@ describe('school cutoffs of the same kind', () => {
     const { loadData } = await import('../src/lib/load');
     const { tasksOf } = await import('../src/lib/progress');
     const d = loadData();
-    const ids = tasksOf(d, d.P.filter(p => p.c === 'nthu')).map(t => t.id);
+    const ids = tasksOf(d, d.P.filter(p => p.c === 'nthu').slice(0, 1)).map(t => t.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain('nthu|document_upload');
     expect(ids).toContain('nthu|document_upload|1');
@@ -76,7 +83,7 @@ describe('recommendation letters', () => {
     const d = loadData();
     const p = d.P.find(p => p.c === 'ncku' && p.p.includes('心理學系碩士班甲組'))!;
     const t = tasksOf(d, [p]).find(t => t.id === `${p.k}|rec`)!;
-    expect(t.title).toBe('推薦信截止');
+    expect(t.title).toBe('登錄推薦人截止');
     expect(new Date(t.at).getDate()).toBe(7); // the applicant enters the recommenders by 12/7 23:59
     expect(t.hint).toContain('2 封（必繳）');
   });

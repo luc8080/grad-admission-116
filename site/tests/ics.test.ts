@@ -41,14 +41,14 @@ describe('payment and document cutoffs', () => {
     const k = data.P.find(p => p.c === 'ncue')!.k;
     const cal = buildIcs(data, [k]).replace(/\r\n /g, '');
     expect(cal).toContain('【繳費截止】');
-    expect(cal).toMatch(/DTSTART;VALUE=DATE:20261228[\s\S]*?SUMMARY:【繳費截止】/);
+    expect(cal).toMatch(/DTSTART[;:][^\r\n]*20261228[\s\S]*?SUMMARY:【繳費截止】/);
   });
   it('adds document-upload cutoffs with a 3-day alarm', () => {
     const k = data.P.find(p => p.c === 'nthu')!.k;
     const cal = buildIcs(data, [k]).replace(/\r\n /g, '');
     const evs = cal.split('BEGIN:VEVENT').filter(e => e.includes('【資料上傳／寄件截止】'));
     expect(evs).toHaveLength(2); // 清大: qualification documents 12/1, then the department's own upload 12/11
-    const ev = evs.find(e => e.includes('DTSTART;VALUE=DATE:20261211'))!;
+    const ev = evs.find(e => /DTSTART[;:][^\r\n]*20261211/.test(e))!;
     expect(ev).toContain('TRIGGER:-P3D');
   });
 });
@@ -63,14 +63,15 @@ describe('timed exam papers', () => {
     const z = `${t.d.replace(/-/g, '')}T${String(h - 8).padStart(2, '0')}${String(m).padStart(2, '0')}00Z`;
     expect(evs.some(e => e.includes(`DTSTART:${z}`) && e.includes(t.sj))).toBe(true);
   });
-  it('writes a paper shared by several groups once', () => {
-    const shared = evs.filter(e => e.includes('心理學方法') && e.includes('DTSTART:2'));
-    expect(shared.length).toBeGreaterThan(0);
-    expect(new Set(shared.map(e => /DTSTART:(\S+)/.exec(e)![1])).size).toBe(shared.length);
-    expect(shared[0]).toContain('共同科目');
+  it('keeps the same subject at the same time in two groups as two sittings', () => {
+    const papers = evs.filter(e => e.includes('心理學方法') && e.includes('LOCATION:'));
+    const groups = ntu.filter(p => data.T.some(t => t.id === p.id && t.sj.includes('心理學方法')));
+    expect(groups.length).toBeGreaterThan(1);
+    expect(papers).toHaveLength(groups.length);
+    expect(cal).not.toContain('共同科目');
   });
   it('reminds 1 hour before the first paper of each day only', () => {
-    const timed = evs.filter(e => /DTSTART:\d{8}T/.test(e));
+    const timed = evs.filter(e => /DTSTART:\d{8}T/.test(e) && e.includes('LOCATION:'));
     const days = new Set(timed.map(e => /DTSTART:(\d{8})/.exec(e)![1]));
     expect(timed.filter(e => e.includes('TRIGGER:-PT1H'))).toHaveLength(days.size);
   });
@@ -80,7 +81,7 @@ describe('enrolment cutoffs', () => {
   it('adds the enrolment step that follows the program\'s results', () => {
     const p = data.P.find(p => p.c === 'nthu')!;
     const cal = buildIcs(data, [p.k]).replace(/\r\n /g, '');
-    const ev = cal.split('BEGIN:VEVENT').find(e => e.includes('【報到截止（若錄取）】清大'))!;
+    const ev = cal.split('BEGIN:VEVENT').find(e => e.includes('【報到（若錄取）】清大'))!;
     expect(ev).toContain('DTSTART;VALUE=DATE:20270415');
     expect(ev).toContain('TRIGGER:-P2D');
   });
@@ -91,9 +92,26 @@ describe('letter cutoffs', () => {
     const p = data.P.find(p => p.c === 'nycu' && p.p.includes('神經'))!;
     const cal = buildIcs(data, [p.k]).replace(/\r\n /g, '');
     const ev = cal.split('BEGIN:VEVENT').find(e => e.includes('【推薦信截止】'))!;
-    expect(ev).toContain('DTSTART;VALUE=DATE:20261216');
+    expect(ev).toContain('DTSTART:20261216T083000Z'); // 17:00 Taiwan = 09:00 UTC, a 30-minute event ending then
+    expect(ev).toContain('DTEND:20261216T090000Z');
     expect(ev).toContain('TRIGGER:-P21D');
     expect(ev).toContain('TRIGGER:-P3D');
     expect(ev.split('END:VEVENT')[0]).toContain('END:VALARM');
+  });
+});
+
+describe('corrections and placeholders', () => {
+  it('keeps an event\'s UID when its date or time is corrected', () => {
+    const p = data.P.find(p => p.c === 'ntnu')!;
+    const uidOf = (d: typeof data) => buildIcs(d, [p.k]).replace(/\r\n /g, '').split('BEGIN:VEVENT').find(e => e.includes('【報到（若錄取）】師大'))!.match(/UID:\S+/)![0];
+    const moved = { ...data, M: data.M.map(m => m.c === 'ntnu' && m.ev === 'enrollment' ? { ...m, en: '2027-03-26' } : m) };
+    expect(uidOf(moved)).toBe(uidOf(data));
+  });
+  it('gives no subject event or reminder for a brochure without a timetable', () => {
+    const ks = data.P.filter(p => p.c === 'utaipei').map(p => p.k);
+    const cal = buildIcs(data, ks).replace(/\r\n /g, '');
+    expect(cal).not.toContain('時間表未載於簡章\r\nLOCATION');
+    expect(cal.split('BEGIN:VEVENT').filter(e => e.includes('LOCATION:'))).toHaveLength(0);
+    expect(cal).toContain('【筆試】市北');
   });
 });

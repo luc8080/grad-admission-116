@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/lib/load';
-import { blocks, clashes, ivClashes, sharedPapers, withSite, taipeiNow, deadlineEnd, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
+import { blocks, clashes, ivClashes, withSite, taipeiNow, deadlineEnd, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
 
 const data = loadData();
 const sess = sessionsOf(data);
@@ -53,18 +53,19 @@ describe('clashes', () => {
   });
 });
 
-describe('common papers', () => {
+describe('same subject, same time, one school', () => {
   const ntu = data.P.filter(p => p.c === 'ntu');
-  it('does not count one school\'s shared paper as a clash', () => {
+  it('is still a clash: only the room you sit in counts (台大簡章)', () => {
     const cl = clashes(ntu, sess);
-    expect(cl.every(c => c.segs.every(s => { const [l, r] = s.split(' × '); return l.split(' ').slice(1).join(' ') !== r.split(' ').slice(1).join(' '); }))).toBe(true);
-    expect(sharedPapers(ntu, sess).some(x => x.sj.includes('心理學方法'))).toBe(true);
+    expect(cl.some(c => c.same && c.segs.some(s => s.split(' × ').every(x => x.includes('心理學方法'))))).toBe(true);
   });
-  it('still flags different subjects at the same time in one school', () => {
-    expect(clashes(data.P.filter(p => p.c === 'nccu'), sess).length).toBeGreaterThan(0);
+  it('marks a clash of different subjects as not the same paper', () => {
+    const cl = clashes(data.P.filter(p => p.c === 'nccu'), sess);
+    expect(cl.length).toBeGreaterThan(0);
+    expect(cl.some(c => !c.same)).toBe(true); // 政大: different subjects at one time
   });
-  it('never treats an unpublished timetable as a common paper', () => {
-    expect(sharedPapers(data.P.filter(p => p.c === 'utaipei'), sess)).toEqual([]);
+  it('never calls an unpublished timetable the same paper', () => {
+    expect(clashes(data.P.filter(p => p.c === 'utaipei'), sess).every(c => !c.same)).toBe(true);
   });
 });
 
@@ -191,6 +192,13 @@ describe('Taiwan time', () => {
     expect(+taipeiNow(new Date('2026-12-08T08:59:00Z')) <= +end).toBe(true);
     expect(+taipeiNow(new Date('2026-12-08T09:01:00Z')) <= +end).toBe(false);
   });
+  it('stays right across a summer-time switch in the visitor\'s zone (run with TZ=America/New_York)', () => {
+    const t = taipeiNow(new Date('2027-03-14T06:30:00Z')); // 14:30 in Taipei, the day New York moves its clocks
+    expect([t.getMonth() + 1, t.getDate(), t.getHours(), t.getMinutes()]).toEqual([3, 14, 14, 30]);
+    const end = deadlineEnd('2027-03-14 15:00')!;
+    expect(+taipeiNow(new Date('2027-03-14T06:59:00Z')) <= +end).toBe(true);
+    expect(+taipeiNow(new Date('2027-03-14T07:01:00Z')) <= +end).toBe(false);
+  });
 });
 
 describe('interview clashes', () => {
@@ -211,6 +219,10 @@ describe('interview clashes', () => {
     const c = ivClashes([r, b]);
     expect(c).toHaveLength(1);
     expect(c[0].kind).toBe('range');
+  });
+  it('checks one school\'s interview against its own written exam (屏大 2/1)', () => {
+    const c = ivClashes([ivOf('nptu', '教育心理組'), ivOf('nptu', '諮商與輔導組')]);
+    expect(c.some(x => x.kind === 'exam' && x.d === '2027-02-01')).toBe(true);
   });
   it('is quiet for programs without interviews', () => {
     expect(ivClashes(data.P.filter(p => !span(p.iv)))).toEqual([]);

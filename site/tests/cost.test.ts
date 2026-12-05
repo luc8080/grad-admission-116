@@ -54,3 +54,21 @@ describe('trips', () => {
     expect(c.examTrips[0].who.sort()).toEqual(['北護', '台大'].sort());
   });
 });
+
+describe('fee text with full-width parentheses', () => {
+  it('reads 政大\'s 面試（複試）費 after loading', () => {
+    const f = feesOf();
+    expect(f[find('nccu', '輔導與諮商').k].second).toBe(1000);
+    expect(f[find('nccu', '臨床組').k].second).toBe(1000);
+  });
+});
+
+describe('same-day exam and interview', () => {
+  it('counts 慈濟 written exam and interview on one day in 花蓮 as one trip', () => {
+    const tcu = data.P.find(p => p.c === 'tcu' && p.p.includes('臨床'))!;
+    const co = costOf([tcu], feesOf(), '台北', regionOf);
+    expect(co.examTrips).toHaveLength(1);
+    expect(co.ivTrips).toHaveLength(0);
+    expect(co.examTrips[0].iv).toEqual(['慈濟']);
+  });
+});

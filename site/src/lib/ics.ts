@@ -1,6 +1,6 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import { type Data, type Session, letterHint, msWhen, siteText } from './model';
-import { enrolmentFor } from './offers';
+import { type Data, type Session, letterHint, letterTitle, msWhen, siteText } from './model';
+import { enrolmentsFor } from './offers';
 
 export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L'>>, keys: string[], now = new Date()): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
@@ -18,13 +18,20 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//grad-admission-116//psych//ZH-TW', 'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH', 'X-WR-CALNAME:碩士班考試日程', 'X-WR-TIMEZONE:Asia/Taipei', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
     'X-PUBLISHED-TTL:PT12H'];
+  // Taiwan wall-clock (UTC+8, no DST) → UTC basic format, so calendars abroad show the right instant.
+  const utc = (d: string, t: string, addMin = 0) => { const [h, m] = t.split(':').map(Number); return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), h - 8, m + addMin)).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
   const seen = new Set();
+  // UIDs come from what the event is (school, program, step), never from its date or time, so a corrected date updates
+  // the same calendar entry instead of adding another.
   const ev = (uidKey: string, summary: string, value: string, desc: string, alarmDays: number) => {
     const ds = ymd(value || '');
     if (!ds.length || seen.has(uidKey)) return;
     seen.add(uidKey);
-    L.push('BEGIN:VEVENT', `UID:${hash(uidKey)}-${ds[0]}@grad-admission-116`, `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${ds[0]}`, `DTEND;VALUE=DATE:${next(ds[ds.length - 1])}`,
+    // A single dated value with a stated time is a deadline at that moment: a 30-minute event ending at it.
+    const at = ds.length === 1 ? /(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/.exec(value) : null;
+    const when = at ? [`DTSTART:${utc(at[1], at[2], -30)}`, `DTEND:${utc(at[1], at[2])}`]
+      : [`DTSTART;VALUE=DATE:${ds[0]}`, `DTEND;VALUE=DATE:${next(ds[ds.length - 1])}`];
+    L.push('BEGIN:VEVENT', `UID:${hash(uidKey)}@grad-admission-116`, `DTSTAMP:${stamp}`, ...when,
       `SUMMARY:${esc(summary)}`, `DESCRIPTION:${esc(desc + '\n\n' + note)}`, 'TRANSP:TRANSPARENT');
     if (alarmDays) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(summary)}`, `TRIGGER:-P${alarmDays}D`, 'END:VALARM');
     L.push('END:VEVENT');
@@ -48,28 +55,31 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     // Letters: remind 3 weeks ahead (time to ask the recommenders) and again 3 days ahead.
     const l = data.L?.[p.k];
     if (l?.due && !seen.has(`rec|${p.k}`)) {
-      ev(`rec|${p.k}`, `【推薦信截止】${p.s} ${p.p} ${(l.due.match(/\d\d:\d\d/) || [''])[0]}`.trim(), l.due, `${letterHint(l)}\n推薦人需要時間撰寫，請至少提前 3 週請託。`, 3);
+      ev(`rec|${p.k}`, `【${letterTitle(l)}】${p.s} ${p.p} ${(l.due.match(/\d\d:\d\d/) || [''])[0]}`.trim(), l.due, `${letterHint(l)}\n推薦人需要時間撰寫，請至少提前 3 週請託。`, 3);
       L.splice(L.lastIndexOf('END:VEVENT'), 0, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${p.s} 推薦信 3 週後截止：記得請推薦人`)}`, 'TRIGGER:-P21D', 'END:VALARM');
     }
-    // The enrolment step that follows this program's results (one event per school step, however many groups lead to it).
-    const en = enrolmentFor(p, data.M || []);
-    if (en) ev(`en|${p.c}|${en.en || en.st}`, `【報到截止（若錄取）】${p.s} ${(en.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), en.en || en.st, `${en.n}${en.st && en.en ? `\n期間：${en.st} – ${en.en}` : ''}\n報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。`, 2);
+    // The enrolment steps that follow this program's results (one event per school step, however many groups lead to it).
+    for (const en of enrolmentsFor(p, data.M || [])) {
+      const i = (data.M || []).filter(m => m.c === p.c && m.ev === 'enrollment').indexOf(en);
+      ev(`en|${p.c}|${i}`, `【報到（若錄取）】${p.s} ${en.n.replace(/（.*$/, '')} ${(en.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), en.en || en.st, `${en.n}${en.st && en.en ? `\n期間：${en.st} – ${en.en}` : ''}\n報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。`, 2);
+    }
   }
-  // Each published subject as a timed event (Taiwan has no DST: local = UTC+8). A paper shared by several groups of one
-  // school is one event naming them all. The first paper of each exam day carries a reminder 1 hour before.
-  const utc = (d: string, t: string) => { const [h, m] = t.split(':').map(Number); return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), h - 8, m)).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
+  // Each published subject as a timed event, one per group: two groups of one school with the same subject at the same
+  // time are separate sittings (台大: only the room you sat in counts). Placeholder ranges from brochures that have not
+  // published a timetable stay in the all-day exam event and get no subject reminder.
   const papers: Record<string, { c: string; s: string; t: Session; groups: string[]; site: string }> = {};
   for (const p of ps) for (const t of sess[p.id] || []) {
-    if (!/^\d\d:\d\d$/.test(t.a) || !/^\d\d:\d\d$/.test(t.b)) continue;
-    const o = (papers[`${p.c}|${t.d}|${t.a}|${t.b}|${t.sj.replace(/\s+/g, '')}`] ||= { c: p.c, s: p.s, t, groups: [], site: siteText(p) });
-    if (!o.groups.includes(p.p)) o.groups.push(p.p);
+    if (!/^\d\d:\d\d$/.test(t.a) || !/^\d\d:\d\d$/.test(t.b) || /未載|未公告/.test(t.sj)) continue;
+    let k = `${p.k}|${t.sj.replace(/\s+/g, '')}`;
+    for (let n = 2; papers[k]; n++) k = `${p.k}|${t.sj.replace(/\s+/g, '')}#${n}`; // the same subject twice in one program
+    papers[k] = { c: p.c, s: p.s, t, groups: [p.p], site: siteText(p) };
   }
   const firstOfDay = new Set<string>();
   for (const [k, o] of Object.entries(papers).sort(([, x], [, y]) => (x.t.d + x.t.a).localeCompare(y.t.d + y.t.a))) {
     const day = `${o.c}|${o.t.d}`, first = !firstOfDay.has(day); firstOfDay.add(day);
-    L.push('BEGIN:VEVENT', `UID:${hash('ses|' + k)}-${o.t.d.replace(/-/g, '')}@grad-admission-116`, `DTSTAMP:${stamp}`,
+    L.push('BEGIN:VEVENT', `UID:${hash('ses|' + k)}@grad-admission-116`, `DTSTAMP:${stamp}`,
       `DTSTART:${utc(o.t.d, o.t.a)}`, `DTEND:${utc(o.t.d, o.t.b)}`, `SUMMARY:${esc(`${o.s} ${o.t.sj}`)}`,
-      `LOCATION:${esc(o.site)}`, `DESCRIPTION:${esc(`${o.groups.length > 1 ? '共同科目：' : ''}${o.groups.join('、')}\n實際試場以准考證與試場公告為準。\n\n${note}`)}`);
+      `LOCATION:${esc(o.site)}`, `DESCRIPTION:${esc(`${o.groups.join('、')}\n實際試場以准考證與試場公告為準。\n\n${note}`)}`);
     if (first) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${o.s} ${o.t.a} ${o.t.sj}`)}`, 'TRIGGER:-PT1H', 'END:VALARM');
     L.push('END:VEVENT');
   }

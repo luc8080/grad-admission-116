@@ -1,6 +1,7 @@
+import { taipeiNow } from '../lib/model';
 // Static pages are prerendered on the build date; this re-marks route stations and countdowns for the visitor's today.
 function mark() {
-  const n = new Date(), t = new Date(n.getTime() + (n.getTimezoneOffset() + 480) * 60000); t.setHours(0, 0, 0, 0); // Taiwan's date
+  const t = taipeiNow(); t.setHours(0, 0, 0, 0); // Taiwan's date
   const days = (iso: string) => Math.round((+new Date(iso + 'T00:00:00') - +t) / 864e5);
   document.querySelectorAll<HTMLElement>('[data-route]').forEach(r => {
     const lis = [...r.querySelectorAll<HTMLElement>('li[data-date]')];

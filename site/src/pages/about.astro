@@ -6,14 +6,16 @@ const schools = [...data.schools].sort((a, b) => a.code.localeCompare(b.code));
 import { LOG } from '../lib/log';
 // Additions to the site go under 網站更新; everything else is a correction to the data.
 const isNew = (l: typeof LOG[number]) => l.what.endsWith('（新增）');
+// Same switch as /report: without the real site key the page offers GitHub instead of the form.
+const formOn = !!import.meta.env.PUBLIC_TURNSTILE_SITEKEY || import.meta.env.PUBLIC_REPORT_FORM === 'test';
 const FAQ = [
   ['名額如何計算？', '本站列出一般生考試入學名額。簡章將甄試名額合併列出者，已扣除甄試名額，並於該系所備註說明。甄試缺額是否流用至考試入學，依各校規定。公費生名額另行標示，不計入一般生名額。'],
   ['為什麼找不到某所學校？', `目前收錄已公告 116 學年度簡章、且設有心理相關碩士班的 ${data.schools.length} 所學校。${data.unpub.map(([s]) => s).join('、')}尚未公告，公告後將補上。`],
-  ['「我的清單」與備考進度儲存在哪裡？', '僅儲存在使用者瀏覽器的 localStorage，不需註冊，本站伺服器不會收到。分享網址只包含系所代碼，不含勾選進度。'],
-  ['訂閱的行事曆多久更新一次？', '行事曆檔案建議訂閱軟體每 12 小時重新讀取，實際頻率由 Apple、Google、Outlook 決定，通常於 12–24 小時內同步更正。清單變更後需重新訂閱。'],
-  ['撞期如何判斷？', '比對各校公告的各科筆試時段（節次表）：時段重疊者列為「確認撞期」；同日但其中一校尚未公告時段者列為「可能撞期」。口試時段多由系所另行通知，僅標示同日。'],
-  ['發現資料錯誤如何回報？', '請使用「回報錯誤」表單（/report），不需要帳號，附上官方簡章頁碼或公告網址即可。核對後會更新資料，並記入更正紀錄。'],
-  ['網站會收集我的資料嗎？', '本站不使用 cookie，也沒有追蹤個人的程式。日後若啟用 Cloudflare Web Analytics，只會統計整體瀏覽量與來源網站，同樣不使用 cookie。回報表單只送出你填寫的內容，不記錄 IP。'],
+  ['「我的清單」與備考進度儲存在哪裡？', '僅儲存在使用者瀏覽器的 localStorage，不需註冊，平常使用時本站伺服器不會收到。分享與比較連結把系所代碼放在網址 # 之後，瀏覽器不會把這段送到伺服器；下載的 .ics 檔也在你的裝置產生。只有兩種情況清單會離開裝置：訂閱行事曆時，行事曆服務會拿含系所代碼的網址向本站讀取日曆（本站程式不保存）；用 LINE 等 App 分享時，連結會交給該 App。勾選進度只在「帶到其他裝置」的連結裡，請只傳給自己。'],
+  ['訂閱的行事曆多久更新一次？', '行事曆檔案建議訂閱軟體每 12 小時重新讀取，實際頻率由 Apple、Google、Outlook 決定，本站無法控制。清單變更後需重新訂閱。'],
+  ['撞期如何判斷？', '比對各校公告的各科筆試時段（節次表）：時段重疊者列為「確認撞期」；同日但其中一校尚未公告時段者列為「可能撞期」。同校兩組在同一時段考同名科目也算撞期：各組分開入座，例如台大簡章明定只採計到場入座組別的成績。口試時段多由系所另行通知，僅標示同日。'],
+  ['發現資料錯誤如何回報？', `請到「回報錯誤」頁（/report）${formOn ? '填表，不需要帳號' : '。免帳號表單還沒開放，目前請在 GitHub 開 Issue（需要 GitHub 帳號）'}；請附上官方簡章頁碼或公告網址。核對後會更新資料，並記入更正紀錄。`],
+  ['網站會收集我的資料嗎？', '本站不使用 cookie，也沒有追蹤個人的程式。日後若啟用 Cloudflare Web Analytics，只會統計整體瀏覽量與來源網站，同樣不使用 cookie。回報表單開放後，只送出你填寫的內容，不記錄 IP；人機驗證（Cloudflare Turnstile）在你開始填寫時才載入。'],
 ];
 ---
 <Base title="關於與資料說明" active="about" description="本站的資料來源、核對方式、更正紀錄與常見問題。">

@@ -262,12 +262,12 @@ test('choosing a 考區 in my list removes the travel warning it avoids', async 
   await expect(page.getByLabel('筆試考區')).toHaveValue('台北');
 });
 
-test('two groups of one school sharing a paper are not a clash', async ({ page }) => {
+test('two groups of one school with the same paper at one time are a clash', async ({ page }) => {
   await page.goto('/plan');
   const keys = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.filter((p: any) => p.c === 'ntu').slice(0, 2).map((p: any) => p.k));
   await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify(k)), keys);
   await page.reload();
-  await expect(page.locator('.shared')).toContainText('共同科目');
+  await expect(page.locator('#clash .clash').first()).toContainText('同校同科同時段');
 });
 
 test('compare says when the list has more groups than fit side by side', async ({ page }) => {
@@ -376,4 +376,52 @@ test('school and program pages show enrolment, waitlist and withdrawal rules', a
   await page.goto('/p/' + await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.find((p: any) => p.c === 'nthu').k));
   await expect(page.locator('#enrol')).toContainText('備取遞補');
   await expect(page.locator('.tl')).toContainText('報到（若錄取）');
+});
+
+test('shared and compare links keep the list in the fragment, and old ?l= links still open', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375', 'nthu6487f'])));
+  await page.reload();
+  await expect(page.getByLabel('分享網址')).toHaveValue(/\/plan#l=ncku08375-nthu6487f$/);
+  await expect(page.getByRole('link', { name: '並排比較' })).toHaveAttribute('href', '/compare#l=ncku08375-nthu6487f');
+  const other = await (await page.context().browser()!.newContext()).newPage();
+  const asked: string[] = [];
+  other.on('request', r => asked.push(r.url()));
+  await other.goto('/plan#l=ncku08375-nthu6487f');
+  await expect(other.getByRole('heading', { name: '分享的清單' })).toBeVisible();
+  expect(asked.some(u => u.includes('ncku08375'))).toBe(false);
+  await other.goto('/plan?l=ncku08375-nthu6487f');
+  await expect(other.getByRole('heading', { name: '分享的清單' })).toBeVisible();
+  await other.goto('/compare#l=ncku08375-nthu6487f');
+  await expect(other.locator('main')).toContainText('成大');
+});
+
+test('the one-off .ics is made in the browser without asking the server', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375'])));
+  await page.reload();
+  const asked: string[] = [];
+  page.on('request', r => asked.push(r.url()));
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '下載一次性的 .ics 檔' }).click()]);
+  expect(dl.suggestedFilename()).toBe('grad-admission-116.ics');
+  const body = await (await import('node:fs')).promises.readFile((await dl.path())!, 'utf8');
+  expect(body.startsWith('BEGIN:VCALENDAR')).toBe(true);
+  expect(asked.some(u => u.includes('/ics'))).toBe(false);
+});
+
+test('an import that cannot be saved keeps the import screen', async ({ page, browser }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375'])));
+  await page.reload();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.getByRole('button', { name: '複製轉移連結' }).click();
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; });
+  const other = await ctx.newPage();
+  await other.goto(url.replace(/^https?:\/\/[^/]+/, ''));
+  await other.getByRole('button', { name: '匯入', exact: true }).click();
+  await expect(other.getByRole('alert')).toContainText('無法儲存');
+  await expect(other.getByRole('heading', { name: '匯入清單' })).toBeVisible();
+  expect(new URL(other.url()).hash).toMatch(/^#move=/);
 });

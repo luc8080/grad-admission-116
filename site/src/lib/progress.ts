@@ -1,6 +1,6 @@
 // Preparation progress: dated steps derived from the data, ticked off by the visitor (stored only in this browser).
 import { useEffect, useState } from 'preact/hooks';
-import { type Data, type Program, deadlineEnd, letterHint, msWhen, span, tm } from './model';
+import { type Data, type Program, deadlineEnd, letterHint, letterTitle, msWhen, span, tm } from './model';
 export { letterHint };
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
@@ -33,15 +33,14 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
 
 export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[] {
   const out: Task[] = [];
-  const push = (id: string, v: string, step: string, who: string, sub: string, hint?: string) => {
+  const push = (id: string, v: string, step: string, who: string, sub: string, hint?: string, title = STEP[step].title) => {
     const s = span(v); if (!s) return;
     const kind = STEP[step].kind;
     const at = kind === 'deadline' ? +(deadlineEnd(v) ?? s[1]) : +s[0];
-    out.push({ id, d: s, title: STEP[step].title, who, sub, hint, kind, at });
+    out.push({ id, d: s, title, who, sub, hint, kind, at });
   };
   for (const c of [...new Set(ps.map(p => p.c))]) {
     const mine = ps.filter(p => p.c === c);
-    const names = mine.length > 1 ? `${mine.length} 組共用` : mine[0].p;
     // Letters with their own deadline get their own step below; the old hint stays only for programs without one.
     const recs = mine.filter(p => !data.L?.[p.k]?.due).map(p => hints[p.k]?.rec).filter(Boolean);
     const docs = mine.some(p => hints[p.k]?.docs);
@@ -52,7 +51,13 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
       const time = tm(d.en) ? `截止 ${tm(d.en)}` : '';
       const extra = d.ev === 'document_upload' || (d.ev === 'registration' && !data.D.some(x => x.c === c && x.ev === 'document_upload'))
         ? [docs && '依簡章準備應繳資料', recs.length && `推薦信：${[...new Set(recs)].join('／')}`].filter(Boolean).join('；') : '';
-      push(nth ? `${c}|${d.ev}|${nth}` : `${c}|${d.ev}`, d.en, d.ev, d.s, [time, names].filter(Boolean).join('，'), extra || undefined);
+      // One school, several groups in the list: registration, fees and documents are usually owed per group (政大 asks each
+      // 系所 to be registered and paid separately), so each gets its own tick. A lone group keeps the school-level id so
+      // ticks saved earlier stay; the school-level tick is never copied onto several new per-group tasks.
+      const id = nth ? `${c}|${d.ev}|${nth}` : `${c}|${d.ev}`;
+      if (mine.length === 1) push(id, d.en, d.ev, d.s, [time, mine[0].p].filter(Boolean).join('，'), extra || undefined);
+      else for (const p of mine) push(`${p.k}|${id.slice(c.length + 1)}`, d.en, d.ev, d.s, [time, p.p].filter(Boolean).join('，'),
+        [extra, `同校報 ${mine.length} 組，是否每組分別辦理以簡章為準`].filter(Boolean).join('；'));
     }
     // Before the exam: tickets and room notices (score review and enrolment only matter to some, so they stay off the checklist).
     data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))
@@ -60,7 +65,7 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
   }
   for (const p of ps) {
     const l = data.L?.[p.k];
-    if (l?.due) push(`${p.k}|rec`, l.due, 'rec', p.s, [tm(l.due) && `截止 ${tm(l.due)}`, p.p].filter(Boolean).join('，'), letterHint(l));
+    if (l?.due) push(`${p.k}|rec`, l.due, 'rec', p.s, [tm(l.due) && `截止 ${tm(l.due)}`, p.p].filter(Boolean).join('，'), letterHint(l), letterTitle(l));
     for (const step of ['we', 'wr', 'iv', 'fr'] as const) push(`${p.k}|${step}`, p[step], step, p.s, p.p);
   }
   return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
@@ -86,10 +91,12 @@ export function toggleDone(id: string) {
   window.dispatchEvent(new CustomEvent(EVT));
 }
 /** Add ticks brought from another device (never removes ticks made here). */
-export function mergeDone(ids: string[]) {
+export function mergeDone(ids: string[]): boolean {
   const s = readDone(); ids.forEach(id => s.add(id));
-  try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* private mode */ }
+  let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { ok = false; }
   window.dispatchEvent(new CustomEvent(EVT));
+  return ok;
 }
 export function useDone() {
   const [done, setDone] = useState<Set<string>>(new Set());

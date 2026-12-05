@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
-import { useSelection, useToday } from '../lib/hooks';
+import { useNow, useSelection, useToday } from '../lib/hooks';
 import { toggleKey } from '../lib/store';
 import { FieldTag, ProgramName } from './Visual';
-import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, registrationOf, seasonDays, taipeiNow, seasonPos, span, tm } from '../lib/model';
+import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
 
 type Sort = 'reg' | 'we' | 'fr' | 'q' | 's';
 const SORTS: Sort[] = ['reg', 'we', 'fr', 'q', 's'];
@@ -30,13 +30,14 @@ function writeFilters(F: Filters) {
   history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
 }
 export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }: { data: Data; buildDate: string; sampleKeys: string[]; bg?: Record<string, string>; apps?: Record<string, [string, number]> }) {
+  const clock = useNow(buildDate);
   const today = useToday(buildDate);
   const sel = useSelection(sampleKeys);
   const [F, setF] = useState<Filters>({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL, r: ALL, sort: 'we' });
   const [open, setOpen] = useState(false);
-  // Registration cutoffs compare to the minute; before hydration the build date stands in.
-  const [now, setNow] = useState(() => +today);
-  useEffect(() => { setF(readFilters()); setNow(+taipeiNow()); }, []);
+  // Registration cutoffs compare to the minute, on a clock that keeps running while the page stays open.
+  const now = +clock;
+  useEffect(() => { setF(readFilters()); }, []);
   const set = (patch: Partial<Filters>) => { const n = { ...F, ...patch }; setF(n); writeFilters(n); };
   const reg = registrationOf(data);
   const regEnd = (p: Program) => { const r = reg[p.c]; return r ? deadlineEnd(r.en) : null; };

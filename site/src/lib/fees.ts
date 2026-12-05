@@ -4,7 +4,7 @@ export interface Fee { base: number; second: number; note: string }
 
 const num = (s: string) => +s.replace(/,/g, '');
 export function parseFee(text: string): Fee | null {
-  const t = (text || '').replace(/\s+/g, '');
+  const t = (text || '').replace(/\s+/g, '').replace(/（/g, '(').replace(/）/g, ')'); // load.ts turns (複試) into （複試）
   if (!t) return null;
   const first = /初試(\d[\d,]*)元/.exec(t) || /^(\d[\d,]*)元/.exec(t);
   if (!first) return null;
