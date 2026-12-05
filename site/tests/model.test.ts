@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/lib/load';
-import { blocks, clashes, sharedPapers, withSite, taipeiNow, deadlineEnd, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
+import { blocks, clashes, ivClashes, sharedPapers, withSite, taipeiNow, deadlineEnd, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
 
 const data = loadData();
 const sess = sessionsOf(data);
@@ -190,5 +190,29 @@ describe('Taiwan time', () => {
     const end = deadlineEnd('2026-12-08 17:00')!;
     expect(+taipeiNow(new Date('2026-12-08T08:59:00Z')) <= +end).toBe(true);
     expect(+taipeiNow(new Date('2026-12-08T09:01:00Z')) <= +end).toBe(false);
+  });
+});
+
+describe('interview clashes', () => {
+  const ivOf = (c: string, k: string) => data.P.find(p => p.c === c && p.p.includes(k))!;
+  it('flags two interviews the same day in two cities', () => {
+    const a = ivOf('nthu', '甲組'), b = ivOf('ntu', '臨床'); // 3/12 新竹 and 3/12 台北
+    const c = ivClashes([a, b]);
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ d: '2027-03-12', kind: 'iv', far: true });
+  });
+  it("flags an interview on another school's written-exam day", () => {
+    const a = data.P.find(p => p.c === 'fju' && p.iv.startsWith('2027-02-20'))!;
+    const b = data.P.find(p => p.c === 'ncyu' && p.we.includes('2027-02-20'))!;
+    expect(ivClashes([a, b]).some(c => c.kind === 'exam' && c.far && c.d === '2027-02-20')).toBe(true);
+  });
+  it('treats an interview date range as a possible clash, once per pair', () => {
+    const r = ivOf('ncku', '行為醫學'), b = ivOf('ntu', '臨床');
+    const c = ivClashes([r, b]);
+    expect(c).toHaveLength(1);
+    expect(c[0].kind).toBe('range');
+  });
+  it('is quiet for programs without interviews', () => {
+    expect(ivClashes(data.P.filter(p => !span(p.iv)))).toEqual([]);
   });
 });

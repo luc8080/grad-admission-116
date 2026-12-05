@@ -7,7 +7,7 @@ import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
 import type { Fee } from '../lib/fees';
 import { costOf } from '../lib/cost';
 import type { Region } from '../lib/model';
-import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, sharedPapers, siteText, trips, withSite, ymd } from '../lib/model';
+import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, ivClashes, sessionsOf, sharedPapers, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, mergeDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
@@ -82,6 +82,9 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const firm = cl.filter(c => !c.unknown), maybe = cl.filter(c => c.unknown);
   const tr = trips(ps, sess);
   const sh = sharedPapers(ps, sess);
+  const ivc = ivClashes(ps);
+  const ranged = (p: Program) => { const s = span(p.iv); return !!s && +s[0] !== +s[1]; };
+  const ivOn = new Set(ivc.filter(c => c.kind !== 'range').flatMap(c => c.ids.map(id => `${byId[id].k}|${c.d}`)));
   const of = offersOf(data, ps);
   const regionOf: Record<string, Region> = {};
   for (const p of data.P) { regionOf[p.city] = p.rg; for (const w of p.ws || []) regionOf[w.city] = w.rg; }
@@ -116,13 +119,11 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const past = (t: Task) => endsAt(t) < +now;
   const nPast = tasks.filter(past).length;
   const shown = tasks.filter(t => !(hideDone && isDone(t)) && (showPast || !past(t)));
-  const ivDays: Record<string, number> = {};
-  for (const t of tasks) if (t.id.endsWith('|iv') && +t.d[0] === +t.d[1]) { const k = +t.d[0]; ivDays[k] = (ivDays[k] || 0) + 1; }
   const due = (t: Task) => {
     const n = daysBetween(today, t.d[1]);
     if (isDone(t)) return <span class="badge b-done">已完成</span>;
     if (endsAt(t) < +now) return <span class="badge b-mut">日期已過</span>;
-    if (t.id.endsWith('|iv') && ivDays[+t.d[0]] > 1) return <span class="badge b-or">口試同日</span>;
+    if (t.id.endsWith('|iv') && ivOn.has(`${t.id.split('|')[0]}|${ymd(t.d[0])}`)) return <a class="badge b-or" href="#ivclash">口試撞期</a>;
     if (t.kind !== 'deadline') return n <= 14 ? <span class="badge b-mut">{n === 0 ? '今天' : `${n} 天後`}</span> : null;
     return n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : null;
   };
@@ -149,7 +150,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#cost">報考花費</a><a href="#offers">放榜與報到</a>{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}{ivc.length > 0 && <a href="#ivclash">口試撞期</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#cost">報考花費</a><a href="#offers">放榜與報到</a>{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
@@ -204,6 +205,22 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
                 : <>前一天在{t.cities[0]}考完，隔天要到{t.cities[1]}應考，請預留交通與住宿。</>}</p>
               {tip && <p class="meta" style="margin:4px 0 0">可以避開：報名時{tip}，兩場就在同一{t.kind === 'same' ? '地區' : '區域'}。考區報名截止後不能更改。</p>}
             </div>; })}
+        </section>}
+        {ivc.length > 0 && <section class="sec" id="ivclash"><h2>口試撞期</h2>
+          <p class="meta" style="margin-top:0">只有進入口試才需要注意。口試時段多半由系所另行通知，所以這裡依日期和地點判斷；口試地點以本校計。</p>
+          {ivc.map(c => { const [a, b] = c.ids.map(i => byId[i]); const D0 = new Date(c.d + 'T00:00:00'); const sameSchool = a.c === b.c;
+            const badge = c.kind === 'range' ? <span class="badge b-mut">系所排日</span> : c.far ? <span class="badge b-red">同日兩地</span> : <span class="badge b-or">同日同城</span>;
+            const what = c.kind === 'range'
+              ? (() => { const r = ranged(a) ? a : b, o = r === a ? b : a, oIv = ymd(span(o.iv)?.[0] ?? new Date(0)) === c.d;
+                return <>{nm(r)}的口試由系所在 <span class="n">{fspan(r.iv)}</span> 之間排定，可能排到 {md(D0)}；這天{nm(o)}有{oIv ? '口試' : '筆試'}（{o === a ? c.cities[0] : c.cities[1]}）。收到通知前，可以先向系所說明另有考試。</>; })()
+              : c.kind === 'exam'
+                ? <>{nm(a)}的口試（{c.cities[0]}）和{nm(b)}的筆試（{c.cities[1]}）在同一天。{c.far ? '兩地很可能趕不及，收到口試時段後請向系所詢問能否調整。' : '同在一個城市，時段錯開才能兼顧，收到口試時段後再確認。'}</>
+                : sameSchool ? <>{a.s}兩組在同一天口試，請向系所確認時段是否錯開。</>
+                  : <>同一天在{c.far ? `${c.cities[0]}和${c.cities[1]}` : c.cities[0]}口試。{c.far ? '兩地很可能趕不及，收到時段後請向系所詢問能否調整。' : '時段錯開就能兩場都到，收到時段後再確認。'}</>;
+            return <div class={`clash${c.far && c.kind !== 'range' ? '' : ' maybe'}`}>
+              <div class="ch"><span class="n">{md(D0)}</span>（{WK[D0.getDay()]}）<b>{nm(a)} × {nm(b)}</b>{badge}</div>
+              <div class="meta">{a.p}{c.kind === 'exam' ? '（口試）' : ''}<br />{b.p}{c.kind === 'exam' ? '（筆試）' : ''}</div>
+              <p class="meta" style="margin:6px 0 0">{what}</p></div>; })}
         </section>}
         <section class="sec" id="progress"><div class="sec-h"><h2>備考進度</h2>
           {own && nDone > 0 && <label class="hide-done"><input type="checkbox" checked={hideDone} onChange={() => setHideDone(!hideDone)} />隱藏已完成</label>}</div>

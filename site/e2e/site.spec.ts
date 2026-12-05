@@ -344,3 +344,16 @@ test('my list adds up fees, and trips once a starting city and fares are given',
   await page.reload();
   await expect(sec.getByLabel('從哪裡出發')).toHaveValue('台北');
 });
+
+test('my list flags interviews the same day in two cities', async ({ page }) => {
+  await page.goto('/plan');
+  const ks = await page.evaluate(async () => { const P = ((await (await fetch('/data.json')).json()) as { P: any[] }).P;
+    return [P.find((p: any) => p.c === 'nthu' && p.p.includes('甲組')).k, P.find((p: any) => p.c === 'ntu' && p.p.includes('臨床')).k]; });
+  await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify(k)), ks);
+  await page.reload();
+  const sec = page.locator('#ivclash');
+  await expect(sec.locator('.clash')).toHaveCount(1);
+  await expect(sec).toContainText('同日兩地');
+  await expect(sec).toContainText('新竹和台北');
+  await expect(page.locator('#progress a.badge', { hasText: '口試撞期' })).toHaveCount(2);
+});

@@ -308,3 +308,38 @@ export const withSite = (p: Program, city?: string): Program => {
   const w = city && p.ws?.length > 1 ? p.ws.find(s => s.city === city) : undefined;
   return w ? { ...p, ws: [w] } : p;
 };
+
+// ---------- interview clashes ----------
+/**
+ * Interviews rarely have published times, so clashes are graded by place rather than by the hour.
+ * kind: iv = two interviews the same day; exam = an interview on the day of another school's written exam;
+ * range = an interview given as a date range (the department picks the day) that covers another date.
+ * far: the two are in different cities (likely impossible to attend both); otherwise one city (possible if slots allow).
+ * Interviews are assumed at the program's main campus.
+ */
+export interface IvClash { d: string; ids: [number, number]; kind: 'iv' | 'exam' | 'range'; far: boolean; cities: [string, string] }
+export function ivClashes(ps: Program[]): IvClash[] {
+  const days = (v: string) => { const s = span(v); if (!s) return []; const o: string[] = []; for (let d = new Date(s[0]); d <= s[1]; d.setDate(d.getDate() + 1)) o.push(ymd(d)); return o; };
+  const out: IvClash[] = [];
+  const seen = new Set<string>();
+  const add = (c: Omit<IvClash, 'far'>) => {
+    const k = `${c.d}|${c.ids.join('|')}|${c.kind}`;
+    if (!seen.has(k)) { seen.add(k); out.push({ ...c, far: area(c.cities[0]) !== area(c.cities[1]) }); }
+  };
+  for (const a of ps) for (const b of ps) {
+    if (a.id === b.id) continue;
+    const ia = days(a.iv), ib = days(b.iv), wb = days(b.we);
+    if (!ia.length) continue;
+    const ranged = ia.length > 1;
+    if (a.id < b.id && ib.length) {
+      const both = ia.filter(d => ib.includes(d));
+      if (both.length && (ranged || ib.length > 1)) add({ d: both[0], ids: [a.id, b.id], kind: 'range', cities: [a.city, b.city] });
+      else for (const d of both) add({ d, ids: [a.id, b.id], kind: 'iv', cities: [a.city, b.city] });
+    }
+    // A school does not schedule its own interviews over its own written exam.
+    if (a.c !== b.c) for (const d of wb.filter(d => ia.includes(d)))
+      add({ d, ids: [a.id, b.id], kind: ranged ? 'range' : 'exam', cities: [a.city, b.ws?.[0]?.city || b.city] });
+  }
+  const rank = (c: IvClash) => (c.kind === 'range' ? 2 : c.far ? 0 : 1);
+  return out.sort((x, y) => x.d.localeCompare(y.d) || rank(x) - rank(y));
+}
