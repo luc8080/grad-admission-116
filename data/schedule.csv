@@ -122,7 +122,7 @@ ntpu,brochure_release,2026-10-29,,簡章公告
 ntpu,registration,2026-11-18 10:00,2026-12-02 13:00,網路報考系統登錄
 ntpu,payment,2026-11-18 10:00,2026-12-02 15:30,繳交報名費
 ntpu,document_upload,2026-11-18 10:00,2026-12-02 23:59,上傳應繳報考資料(需上傳者)
-ntpu,admission_ticket,2027-01-08 10:00,,自行列印准考證明
+ntpu,admission_ticket,2027-01-08 10:00,2027-03-22 17:00,自行列印准考證明
 ntpu,exam_room_notice,2027-01-19,,筆試試場及座位起訖號碼公告
 ntpu,written_exam,2027-02-13,2027-02-14,筆試；面試由各系所通知
 ntpu,results,2027-03-09 12:00,,第一梯次放榜

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { EnrolRule } from './offers';
 import { type Fee, parseFee } from './fees';
-import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type Program, type Region, type Requirement, type Review, type WStep, pd, tidy } from './model';
+import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type TicketWindow, type Program, type Region, type Requirement, type Review, type WStep, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -79,6 +79,11 @@ const TimetableRow = z.object({
   subject: z.string().min(1), source: z.string(),
 });
 const WDT = /^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/;
+const TicketRow = z.object({
+  code: z.string().regex(/^[a-z]+$/), scope: z.string().min(1),
+  start: z.string().regex(/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/, 'start'), end: z.string().regex(/^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/, 'end'),
+  end_text: z.string(), mailed: z.enum(['', '是', '否']), note: z.string(), evidence: z.string().regex(/^text\/[a-z_]+\.txt:\d/, 'evidence'),
+});
 const WaitRow = z.object({
   code: z.string().regex(/^[a-z]+$/), program: z.string().min(1), batch: z.string(),
   kind: z.enum(['register', 'none', 'last']), step: z.string().min(1),
@@ -255,7 +260,23 @@ export function loadData(): Data {
     if (w.kind === 'register' && !w.end && !w.note) throw new Error(`waitlist_steps.csv row ${i + 2}: an undated register row needs the brochure wording in note`);
     W.push({ c: w.code, k: w.program === '全部' ? '' : keyOf(w.code, w.program), batch: w.batch, kind: w.kind, step: w.step, st: w.start, en: w.end, how: w.how, n: w.note });
   });
-  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C, R, W };
+  // Ticket windows: every schedule.csv ticket row must appear here with the same start and end (TICKET-10); a row with
+  // a narrower scope (銘傳 全部系所 3/19) may stand alone.
+  const TW: Record<string, TicketWindow[]> = {};
+  if (existsSync(DATA_DIR + 'ticket_windows.csv')) {
+    read('ticket_windows.csv').forEach((r, i) => {
+      const v = TicketRow.safeParse(r);
+      if (!v.success) throw new Error(`ticket_windows.csv row ${i + 2}: ${v.error.issues.map(x => `${x.path.join('.')} ${x.message}`).join(', ')}`);
+      const t = v.data;
+      if (!codes.has(t.code)) return;
+      if (t.scope === '全部' && !S.some(s => s.code === t.code && s.event === 'admission_ticket' && s.start === t.start && s.end === t.end))
+        throw new Error(`ticket_windows.csv row ${i + 2}: ${t.code} ${t.start}–${t.end} differs from schedule.csv`);
+      (TW[t.code] ||= []).push({ scope: t.scope, st: t.start, en: t.end, et: t.end_text, mailed: t.mailed });
+    });
+    for (const s of S.filter(s => s.event === 'admission_ticket'))
+      if (!TW[s.code]?.some(t => t.st === s.start && t.en === s.end)) throw new Error(`schedule.csv: ${s.code} ticket ${s.start}–${s.end} has no matching row in ticket_windows.csv`);
+  }
+  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C, R, W, TW };
   return cache;
 }
 

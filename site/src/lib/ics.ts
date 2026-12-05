@@ -1,5 +1,5 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import { type Data, type Milestone, type Program, type Session, type WStep, SHARED_OK, dLabel, isConditional, letterHint, letterTitle, msWhen, siteText } from './model';
+import { type Data, type Milestone, type Program, type Session, type WStep, SHARED_OK, dLabel, isConditional, letterHint, letterTitle, msWhen, siteText, ticketDesc } from './model';
 import { enrolmentsFor } from './offers';
 import type { Status } from './store';
 import { waitFor } from './waitlist';
@@ -7,7 +7,7 @@ import { waitFor } from './waitlist';
 /** Marked results for which a 備取 registration no longer applies (out of the running, or already admitted). */
 const NO_WAIT: Status[] = ['out1', 'out', 'declined', 'admit', 'enrolled'];
 
-export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L' | 'C' | 'W'>>, keys: string[], now = new Date(), status: Record<string, Status> = {}): string {
+export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L' | 'C' | 'W' | 'TW'>>, keys: string[], now = new Date(), status: Record<string, Status> = {}): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
   const ps = [...new Set(keys)].map(k => byKey[k]).filter(Boolean);
   const reg: Record<string, Data['D'][number]> = {};
@@ -69,7 +69,8 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
   for (const p of ps) {
     const r = reg[p.c];
     for (const m of (data.M || []).filter(m => m.c === p.c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice')))
-      ev(idOf(m, `${m.ev}|${p.c}`, m.n), `【${m.ev === 'admission_ticket' ? '准考證' : '試場公告'}】${p.s} 碩士班`, msWhen(m), m.n, 0, true);
+      ev(idOf(m, `${m.ev}|${p.c}`, m.n), `【${m.ev === 'admission_ticket' ? '准考證' : '試場公告'}】${p.s} 碩士班`, msWhen(m),
+        m.ev === 'admission_ticket' ? ticketDesc(m, ps.filter(q => q.c === p.c), data.TW?.[p.c]) : m.n, 0, true);
     // Payment and document cutoffs can fall on other days than registration (even before it), so each gets its own event.
     for (const d of data.D.filter(d => d.c === p.c && d.ev !== 'registration')) {
       const what = d.ev === 'payment' ? dLabel(d) : '資料上傳／寄件截止';

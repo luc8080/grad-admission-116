@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { enrolmentsFor } from './offers';
 import { waitFor, waitId } from './waitlist';
 import type { Status } from './store';
-import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, tm } from './model';
+import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, ticketEnd, ticketHint, tm, ymd } from './model';
 export { letterHint };
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
@@ -26,6 +26,7 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
   payment: { title: '繳交報名費', kind: 'deadline' },
   document_upload: { title: '上傳或寄送審查資料', kind: 'deadline' },
   admission_ticket: { title: '列印准考證', kind: 'result' },
+  admission_ticket_cut: { title: '列印准考證', kind: 'deadline' },
   exam_room_notice: { title: '查看試場公告', kind: 'result' },
   we: { title: '筆試', kind: 'exam' },
   wr: { title: '查看初試放榜／口試名單', kind: 'result' },
@@ -87,9 +88,17 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status:
         isAccountStep(d) ? '取得繳費帳號' : undefined);
     }
     // Before the exam: tickets and room notices (score review and enrolment only matter to some, so they stay off the checklist).
-    // Tickets keep their whole printing window (師大 12/24–3/7), so the step and its link stay up while printing is open.
-    data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))
-      .forEach((m, i) => push(`${c}|${m.ev}|${i}`, m.ev === 'admission_ticket' && m.st && m.en ? `${m.st}~${m.en}` : msWhen(m), m.ev, m.s, m.n));
+    // A ticket stays up until the day before the first exam of these groups (臺大 opens 1/13, exam 1/30), or until a cutoff the
+    // school states before that, so the step and its link do not vanish the day printing opens (specs/ticket-window.md).
+    data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice')).forEach((m, i) => {
+      const id = `${c}|${m.ev}|${i}`;
+      if (m.ev !== 'admission_ticket') return push(id, msWhen(m), m.ev, m.s, m.n);
+      const t = ticketEnd(m, mine), st = m.st || m.en;
+      const w = data.TW?.[c]?.find(x => x.st === m.st && x.en === m.en);
+      if (t.stated) return push(id, `${st}~${m.en}`, 'admission_ticket_cut', m.s, [tm(m.en) && `截止 ${tm(m.en)}`, m.n].filter(Boolean).join('，'));
+      const lastDay = ymd(t.last), open = st.slice(0, 10);
+      push(id, lastDay > open ? `${st}~${lastDay}` : st, 'admission_ticket', m.s, m.n, ticketHint(t, w) || undefined);
+    });
   }
   for (const p of ps) {
     const l = data.L?.[p.k];
