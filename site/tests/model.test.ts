@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/lib/load';
-import { blocks, clashes, fspan, seasonPos, sessionsOf, span, type Program } from '../src/lib/model';
+import { blocks, clashes, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
 
 const data = loadData();
 const sess = sessionsOf(data);
@@ -102,5 +102,50 @@ describe('upcoming events', () => {
     expect(ev.length).toBeGreaterThan(0);
     expect(ev.every(e => e.c === 'ntnu')).toBe(true);
     expect(ev.some(e => e.label === '列印准考證')).toBe(true);
+  });
+});
+
+describe('phaseOf', () => {
+  const data = loadData();
+  it('is registration while many programs still take applications', () => {
+    expect(phaseOf(data, new Date(2026, 11, 5, 9)).phase).toBe('reg');
+  });
+  it('moves to exams once most registration has closed, naming the next exam', () => {
+    const r = phaseOf(data, new Date(2027, 0, 20, 9));
+    expect(r.phase).toBe('exam');
+    expect(r.examsAhead).toBeGreaterThan(0);
+    expect(r.firstExam! >= new Date(2027, 0, 20)).toBe(true);
+  });
+  it('ends with results after the last written exam', () => {
+    expect(phaseOf(data, new Date(2027, 3, 1, 9)).phase).toBe('result');
+  });
+});
+
+describe('trips', () => {
+  const data = loadData(), sess = sessionsOf(data);
+  const find = (c: string, s: string) => data.P.find(p => p.c === c && p.p.includes(s))!;
+  it('flags the same-day exams in 花蓮 and 嘉義 with only 40 minutes between them', () => {
+    const t = trips([find('ndhu', '諮商心理學組'), find('ncyu', '乙組（諮商心理組）')], sess);
+    expect(t).toHaveLength(1);
+    expect(t[0]).toMatchObject({ d: '2027-02-20', kind: 'same', gap: 40, cities: ['花蓮', '嘉義'] });
+    expect(t[0].fix).toBeUndefined(); // 東華's Taipei site does not help: 嘉大 only tests in 嘉義
+  });
+  it('flags consecutive exam days in different regions', () => {
+    const t = trips([find('ntnu', '諮商心理學組'), find('ccu', '臨床')], sess);
+    expect(t.map(x => [x.kind, x.d, x.d2])).toEqual([['next', '2027-01-26', '2027-01-27']]);
+    // 中正 also tests in Taipei (政大): picking that 考區 removes the trip
+    expect(t[0].fix).toEqual([{ id: find('ccu', '臨床').id, city: '台北' }]);
+  });
+  it('stays quiet for schools in the same metro area', () => {
+    expect(trips([find('ntu', '臨床'), find('ntnu', '諮商心理學組')], sess)).toEqual([]);
+  });
+});
+
+describe('exam sites', () => {
+  const data = loadData();
+  it('has a row for every program and lists the main campus first', () => {
+    const ntu = data.P.find(p => p.c === 'ntu' && p.p.includes('臨床'))!;
+    expect(ntu.ws.map(w => w.city)).toEqual(['台北', '台南']);
+    expect(data.P.filter(p => span(p.we)).every(p => p.ws.length >= 1)).toBe(true);
   });
 });

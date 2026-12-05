@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
 import {
-  type Data, EVN, deadlineEnd, registrationOf, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, md,
+  type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, md, phaseOf,
   type Upcoming, sessionsOf, span, tm, upcomingEvents, wk, ymd,
 } from '../lib/model';
 import { Route, stationsOf } from './Visual';
@@ -40,8 +40,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
 
   const mine = data.P.filter(p => sel.keys.includes(p.k));
   const cl = clashes(mine, sess);
-  const reg = registrationOf(data);
-  const nOpen = data.P.filter(p => { const r = reg[p.c], e = r && deadlineEnd(r.en); return !!e && e >= now; }).length;
+  const ph = phaseOf(data, now), nOpen = ph.open;
   const [scope, setScope] = useState<'mine' | 'all'>('mine');
   const onMine = mine.length > 0 && scope === 'mine';
   const myUp = useMemo(() => mine.length ? upcomingEvents(data, now, new Set(mine.map(p => p.k))) : [], [data, now, sel.keys.join()]);
@@ -93,9 +92,12 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
       <div class="h-top">
         <div class="h-pitch">
           <h1><span class="nb">116 學年度</span><span class="nb">心理、諮商、臨床</span><span class="nb">碩士班考季</span></h1>
-          <p><span class="n">{data.P.length}</span> 個系所組的報名、筆試、放榜日期與考科配分，整理自 <span class="n">{data.schools.length}</span> 校官方簡章並逐筆核對。免費、免註冊，加入清單就能檢查筆試撞期。</p>
+          {ph.phase === 'reg' ? <p><span class="n">{data.P.length}</span> 個系所組的報名、筆試、放榜日期與考科配分，整理自 <span class="n">{data.schools.length}</span> 校官方簡章並逐筆核對。免費、免註冊，加入清單就能檢查筆試撞期。</p>
+            : ph.phase === 'exam' ? <p>報名大多已截止，接下來是列印准考證、查看試場與筆試。還有 <span class="n">{ph.examsAhead}</span> 組的筆試沒考完{ph.firstExam && <>，最近一場在 <span class="n">{md(ph.firstExam)}</span></>}。把要考的系所加入清單，就能看到自己的考程與撞期。</p>
+            : <p>筆試已經結束，接下來是初試放榜、口試、正式放榜與報到。加入清單的系所會依日期列出每一步。</p>}
           <p class="trust">最後核對 <span class="n">{data.verified}</span>。清單只存在你的瀏覽器，不必登入。</p>
-          <div class="h-cta"><a class="btn pri" href="/list?sort=reg">找系所</a>{!mine.length && <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a>}</div>
+          <div class="h-cta">{ph.phase === 'reg' || !mine.length ? <a class="btn pri" href={ph.phase === 'reg' ? '/list?sort=reg' : '/list'}>找系所</a> : <a class="btn pri" href="/plan#progress">看我的考程</a>}
+            {!mine.length ? <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a> : ph.phase === 'reg' && <a class="btn" href="/plan#progress">看我的考程</a>}</div>
         </div>
         <div class="h-next">{nx ? <>
           <p class="h-lab">{myUp.some(act) ? '我的清單中，' : ''}{nx.kind === 'deadline' ? '最近的截止' : '下一件事'}</p>
@@ -106,7 +108,8 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
             <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
             {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
-              : <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{nOpen}</b><span>組尚可報名</span></a>}
+              : ph.phase === 'reg' ? <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{nOpen}</b><span>組尚可報名</span></a>
+              : <a class="stat" href="/list"><b class="n">{ph.examsAhead}</b><span>組筆試未考</span></a>}
           </div>
         </div>
       </div>

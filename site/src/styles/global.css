@@ -620,20 +620,35 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .fver{font-size:13px;color:var(--mut);margin-top:8px}
 .fver a{color:inherit}
 
-/* ---- print: my list as a one-sheet exam schedule ---- */
+/* ---- print: my list as an answer-sheet exam schedule ---- */
+.psheet{display:none}
 @media print{
-  :root{color-scheme:light;--bg:#fff;--ink:#000;--mut:#444;--line:#bbb;--soft:#fff;--rule:#e9a0aa}
-  header,nav,footer,.jump,.a-tools,.banner,.tools,.hide-done,.btn,button,.skip{display:none!important}
-  body{background:#fff;color:#000;font-size:11pt}
-  .wrap{max-width:none;padding:0}
-  .planx{display:block}
-  .plan-head h1::after{content:"　116 學年度碩士班考程";font-size:.6em;font-weight:600;color:#444}
-  .csum{break-inside:avoid}.csum div{border:1px solid #bbb;background:#fff!important;color:#000!important}
-  .sec,.clash,.board,.task,.tasks>*{break-inside:avoid}
+  :root{color-scheme:light;--bg:#fff;--ink:#000;--mut:#555;--line:#ccc;--soft:#fff;--rule:#d9b9a0;--red:#c8432b;--g1:#ddd;--g3:#000}
+  body{background:#fff;color:#000;font-size:10pt}
+  header,footer,nav,.skip,main>*:not(.psheet){display:none!important}
+  main.wrap{max-width:none;padding:0}
+  .psheet{display:block}
+  .ps-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5pt solid #000;padding-bottom:4pt;margin-bottom:8pt}
+  .ps-h b{font-family:var(--serif);font-size:18pt}
+  .ps-h span{font-size:9pt;color:#555}
+  .ps-b{gap:2pt 1.5pt;grid-template-columns:1.4em repeat(var(--w),minmax(0,1fr))}
+  .ps-b .bm,.ps-b .bw{font-size:7pt;color:#555;height:auto;line-height:1.2}
+  .psheet .b{display:block;width:100%;max-width:11pt;aspect-ratio:1;justify-self:center;border-radius:50%;border:.7pt solid var(--rule);background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .psheet .b.l3{background:#000;border-color:#000}.psheet .b.l1{background:#ddd;border-color:#ddd}.psheet .b.rg{border:1.6pt solid var(--red)}
+  .ps-key{display:flex;gap:4pt 14pt;align-items:center;font-size:8pt;color:#555;margin:6pt 0 10pt}
+  .ps-key .b{display:inline-block;width:8pt;margin-right:4pt;vertical-align:-1pt}
+  .ps-t{width:100%;border-collapse:collapse;font-size:9pt}
+  .ps-t th{text-align:left;font-size:8pt;color:#555;border-bottom:1pt solid #000;padding:3pt 4pt;white-space:nowrap}
+  .ps-t td{border-bottom:.5pt solid #ccc;padding:4pt;vertical-align:top}
+  .ps-t td:first-child{width:22pt}.ps-t td:first-child .b{width:10pt}
+  .ps-t td:nth-child(2){white-space:nowrap;font-weight:700;width:68pt}
+  .ps-t td:nth-child(3){white-space:nowrap;width:40pt}
+  .ps-t td:nth-child(4){width:92pt}
+  .ps-t tr.exam td{font-weight:700}.ps-t tr.exam td:last-child{font-weight:400}
+  .ps-t tr{break-inside:avoid}
+  .ps-foot{font-size:8pt;color:#555;margin-top:8pt}
   a{color:#000;text-decoration:none}
-  .badge{border:1px solid #888;background:#fff!important;color:#000!important}
-  .blk{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  @page{margin:14mm}
+  @page{margin:12mm}
 }
 /* ---- compare ---- */
 .cmp-pick select{min-height:46px;max-width:100%;border-radius:4px;padding:0 14px;border:1px solid color-mix(in srgb,var(--ink) 35%,var(--bg));background:var(--bg);color:var(--ink);font:inherit}

@@ -222,3 +222,21 @@ test('programs can be compared side by side and the choice stays in the URL', as
   await page.getByRole('button', { name: /從比較移除/ }).first().click();
   await expect(page.locator('.cmp-t thead th')).toHaveCount(2);
 });
+
+test('my list warns about exams that need travel and prints as an answer sheet', async ({ page }) => {
+  await page.goto('/plan?l=ntnuc03c0-ccu65b03-ndhu3dd96-ncyu6f2bd&sample=1');
+  const cards = page.locator('#travel .trip');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('中正選台北考區');
+  await expect(cards.nth(1)).toContainText('40 分鐘');
+  await expect(page.locator('.psheet')).toBeHidden();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.psheet')).toBeVisible();
+  await expect(page.locator('.psheet .ps-t tbody tr').first()).toBeVisible();
+  await expect(page.locator('#travel')).toBeHidden();
+});
+
+test('program page states where the written exam is held', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('#req').locator('xpath=following-sibling::div[1]')).toContainText('台北、台南考區擇一');
+});

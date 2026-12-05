@@ -163,13 +163,22 @@ export function loadData(): Data {
     if (!sch[r.code]) throw new Error(`unknown school code ${r.code}`);
     return v.data;
   });
+  // Written-exam sites per program (data/exam_sites.csv, from each brochure's 考區 rules); main campus when absent.
+  const siteRows = existsSync(DATA_DIR + 'exam_sites.csv') ? read('exam_sites.csv') : [];
+  const sites = new Map(siteRows.map((r, i) => {
+    const cs = (r.sites || '').split('|').filter(Boolean);
+    for (const c of cs) if (!REGION[c]) throw new Error(`exam_sites.csv row ${i + 2}: unknown site city ${c}`);
+    return [`${r.code}|${r.program}`, cs];
+  }));
   const P: Program[] = progs.map((r, i) => {
     const city = cityOf(r.code, r.program);
     if (!city) throw new Error(`no city for ${r.code}`);
+    if (siteRows.length && !sites.has(`${r.code}|${r.program}`)) throw new Error(`exam_sites.csv: no row for ${r.code} ${r.program}`);
+    const ws = (sites.get(`${r.code}|${r.program}`) || []).map(c => ({ city: c, rg: REGION[c] }));
     return {
       id: i, k: keyOf(r.code, r.program), c: r.code, s: r.school, sf: sch[r.code].name_zh, p: tidy(r.program), pr: r.program, q: r.quota,
       we: r.written_exam, wr: r.written_results, iv: r.interview, fr: r.final_results, n: r.note,
-      f: fieldOf(r.program), city, rg: REGION[city],
+      f: fieldOf(r.program), city, rg: REGION[city], ws,
     };
   });
   if (new Set(P.map(p => p.k)).size !== P.length) throw new Error('duplicate program keys');

@@ -20,7 +20,12 @@ export interface Program {
   f: Field;
   city: string;
   rg: Region;
+  /** Written-exam sites, main campus first; more than one when the applicant picks a 考區 at registration. */
+  ws: Site[];
 }
+export interface Site { city: string; rg: Region }
+/** Where a program's written exam is, in words: one city, or the 考區 to choose from at registration. */
+export const siteText = (p: Program) => (p.ws?.length > 1 ? `${p.ws.map(w => w.city).join('、')}考區擇一（報名時選定）` : p.ws?.[0]?.city || p.city);
 export interface Deadline { c: string; s: string; ev: 'registration' | 'payment' | 'document_upload'; st: string; en: string; n: string }
 /** School-wide dates after registration: printing the admission ticket, the exam-room notice, score review, enrolment. */
 export type MilestoneEv = 'admission_ticket' | 'exam_room_notice' | 'score_review' | 'enrollment';
@@ -154,6 +159,71 @@ export function clashes(ps: Program[], sess: Record<number, Session[]>): Clash[]
     if (!x.u && !y.u) { const [p, q] = x.id === ids[0] ? [x, y] : [y, x]; c.segs.push(`${p.ta}–${p.tb} ${p.sj} × ${q.ta}–${q.tb} ${q.sj}`); }
   }
   return Object.values(out).sort((a, b) => a.d.localeCompare(b.d));
+}
+
+/** Same metro area: Taipei and New Taipei count as one place to get to. */
+const area = (city: string) => (city === '新北' ? '台北' : city);
+const sitesOf = (p: Program): Site[] => (p.ws?.length ? p.ws : [{ city: p.city, rg: p.rg }]);
+export interface Trip {
+  d: string; d2?: string; ids: [number, number]; kind: 'same' | 'next'; gap?: number;
+  /** The default sites (main campus) of the two programs, in exam order. */
+  cities: [string, string];
+  /** When picking another 考區 removes the trip: which school, which site. */
+  fix?: { id: number; city: string }[];
+}
+/**
+ * Exams that do not clash but need travel: the same day in two different cities (both timetables published, no overlap),
+ * or consecutive days in different regions. Sites come from each brochure's 考區; when another 考區 would avoid the trip,
+ * `fix` says which. The admission ticket names the actual exam room.
+ */
+export function trips(ps: Program[], sess: Record<number, Session[]>): Trip[] {
+  const out: Trip[] = [];
+  const next = (d: string) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + 1); return ymd(t); };
+  const days = (b: Block[]) => [...new Set(b.map(k => k.d))].sort();
+  const items = ps.map(p => ({ p, bl: blocks(p, sess[p.id]), ss: sitesOf(p) })).sort((a, b) => a.p.id - b.p.id);
+  // The cheapest change that makes `ok` true: keep both main sites if possible, else move one school, else both.
+  const fixFor = (x: typeof items[0], y: typeof items[0], ok: (a: Site, b: Site) => boolean) => {
+    const [a0, b0] = [x.ss[0], y.ss[0]];
+    if (ok(a0, b0)) return null;
+    for (const a of x.ss.slice(1)) if (ok(a, b0)) return [{ id: x.p.id, city: a.city }];
+    for (const b of y.ss.slice(1)) if (ok(a0, b)) return [{ id: y.p.id, city: b.city }];
+    for (const a of x.ss.slice(1)) for (const b of y.ss.slice(1)) if (ok(a, b)) return [{ id: x.p.id, city: a.city }, { id: y.p.id, city: b.city }];
+    return undefined; // no choice helps
+  };
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const x = items[i], y = items[j];
+    if (x.p.c === y.p.c) continue; // same school: one exam site plan
+    const ids: [number, number] = [x.p.id, y.p.id];
+    const sameArea = fixFor(x, y, (a, b) => area(a.city) === area(b.city));
+    if (sameArea !== null) for (const d of days(x.bl).filter(d => days(y.bl).includes(d))) {
+      const a = x.bl.filter(k => k.d === d), b = y.bl.filter(k => k.d === d);
+      if (a.some(k => k.u) || b.some(k => k.u) || a.some(k => b.some(m => overlaps(k, m)))) continue; // a clash, shown as such
+      const xFirst = Math.max(...a.map(k => k.b)) <= Math.min(...b.map(k => k.a));
+      const [first, second] = xFirst ? [a, b] : [b, a];
+      out.push({ d, ids, kind: 'same', gap: Math.min(...second.map(k => k.a)) - Math.max(...first.map(k => k.b)),
+        cities: xFirst ? [x.ss[0].city, y.ss[0].city] : [y.ss[0].city, x.ss[0].city], fix: sameArea });
+    }
+    const sameRegion = fixFor(x, y, (a, b) => a.rg === b.rg);
+    if (sameRegion === null) continue;
+    for (const [u, v] of [[x, y], [y, x]] as const) for (const d of days(u.bl)) if (days(v.bl).includes(next(d)) && !days(v.bl).includes(d))
+      out.push({ d, d2: next(d), ids, kind: 'next', cities: [u.ss[0].city, v.ss[0].city], fix: sameRegion });
+  }
+  return out.sort((a, b) => a.d.localeCompare(b.d));
+}
+
+/**
+ * Where the season stands, for the home page's lead: registration while a fair number of programs still take applications,
+ * then exams while any written exam is ahead, then results.
+ */
+export type Phase = 'reg' | 'exam' | 'result';
+export function phaseOf(data: Data, now: Date): { phase: Phase; open: number; examsAhead: number; firstExam?: Date } {
+  const reg = registrationOf(data);
+  const open = data.P.filter(p => { const r = reg[p.c], e = r && deadlineEnd(r.en); return !!e && e >= now; }).length;
+  const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const ahead = data.P.map(p => span(p.we)).filter((s): s is [Date, Date] => !!s && s[1] >= day0);
+  const firstExam = ahead.map(s => (s[0] >= day0 ? s[0] : day0)).sort((a, b) => +a - +b)[0];
+  const phase: Phase = open >= 10 ? 'reg' : ahead.length ? 'exam' : 'result';
+  return { phase, open, examsAhead: ahead.length, firstExam };
 }
 
 /** End of a deadline: the stated time if there is one (local time), otherwise the end of that day. */

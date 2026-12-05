@@ -2,7 +2,7 @@ import ShareBar from './ShareBar';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
 import { readSelection, toggleKey, writeSelection } from '../lib/store';
-import { type Data, type Program, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf } from '../lib/model';
+import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, siteText, trips, ymd } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
@@ -45,6 +45,11 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
 
   const cl = clashes(ps, sess);
   const firm = cl.filter(c => !c.unknown), maybe = cl.filter(c => c.unknown);
+  const tr = trips(ps, sess);
+  const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分鐘`);
+  // "嘉義（嘉義）" reads oddly: use the full name when the short name is the city.
+  const nm = (p: Program) => (p.s === p.city || p.s === p.city.replace('台', '臺') ? p.sf.replace(/^國立/, '') : p.s);
+  const dd = (d: string) => { const D = new Date(d + 'T00:00:00'); return `${md(D)}（${WK[D.getDay()]}）`; };
   const bl = ps.flatMap(p => blocks(p, sess[p.id]));
   const days = [...new Set(bl.map(b => b.d))].sort();
   const pos = (m: number) => Math.max(0, Math.min(100, (m - 480) / 720 * 100));
@@ -83,15 +88,15 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const wc = subUrl.replace(/^https?:/, 'webcal:');
 
   return <main class="wrap" id="main">
+    <div class="plan-head">
+      <h1>{shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'}</h1>
+    </div>
     {shared && <div class="tile banner">
       <b>{shared.sample ? `撞期範例（${ps.length} 組）` : `分享的清單（${ps.length} 組）`}</b>
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="plan-head">
-      <h1>{shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'}</h1>
-    </div>
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
@@ -99,7 +104,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
       {own ? <div class="prog"><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
         : <div><b class="n">{ps.length}</b><span>系所組</span></div>}
     </div>
-    {ps.length > 1 && !firm.length && <p class="cheer">{maybe.length ? `目前沒有確認的撞期；有 ${maybe.length} 處時段未公告，學校公告後會再檢查。` : '目前沒有撞期，可以安心準備。'}</p>}
+    {ps.length > 1 && !firm.length && <p class="cheer">{maybe.length ? `目前沒有確認的撞期；有 ${maybe.length} 處時段未公告，學校公告後會再檢查。` : tr.length ? `目前沒有撞期，不過有 ${tr.length} 處要先安排交通，見下方交通提醒。` : '目前沒有撞期，可以安心準備。'}</p>}
     {own && justDone && <p class="cheer" role="status">「{justDone}」完成了。{nextTask ? '' : '清單上的步驟都完成了，祝考試順利。'}</p>}
     {own && nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{(() => { const n = daysBetween(today, nextTask.d[1]); const bits = [dueTime(nextTask) && `${dueTime(nextTask)} 截止`, n <= 14 && (n === 0 ? '今天' : `剩 ${n} 天`)].filter(Boolean); return bits.length ? `（${bits.join('，')}）` : ''; })()}</p>}
     <div class="planx">
@@ -119,7 +124,20 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
               <div class="meta">{a.p}<br />{b.p}</div>
               {c.unknown ? <p class="meta" style="margin:6px 0 0">其中一校尚未公告各科時段，公告後會更新。</p>
                 : <ul class="segs">{c.segs.map(s => <li class="n">{s}</li>)}</ul>}
-              {a.city !== b.city && <p class="meta" style="margin:6px 0 0">考場分別位於{a.city}、{b.city}。</p>}
+              {siteText(a) !== siteText(b) && <p class="meta" style="margin:6px 0 0">筆試地點：{a.s} {siteText(a)}；{b.s} {siteText(b)}。</p>}
+            </div>; })}
+        </section>}
+        {tr.length > 0 && <section class="sec" id="travel"><h2>交通提醒</h2>
+          <p class="meta" style="margin-top:0">時間沒有重疊，但要換城市應考。地點依各校簡章的考區推算，實際試場以准考證為準。</p>
+          {tr.map(t => { const [a, b] = t.ids.map(i => byId[i]); const [first, second] = t.kind === 'same' && t.cities[0] !== siteText(a).split('、')[0] && t.cities[0] === (b.ws[0]?.city || b.city) ? [b, a] : t.kind === 'next' && t.cities[0] !== (a.ws[0]?.city || a.city) ? [b, a] : [a, b];
+            const tip = t.fix?.map(f => `${nm(byId[f.id])}選${f.city}考區`).join('、');
+            return <div class={`clash trip${t.fix ? ' maybe' : ''}`}>
+              <div class="ch"><span class="n">{dd(t.d)}</span>{t.kind === 'next' && <>→<span class="n">{dd(t.d2!)}</span></>}<b>{nm(first)}（{t.cities[0]}）→ {nm(second)}（{t.cities[1]}）</b>
+                <span class={`badge ${t.fix ? 'b-mut' : t.kind === 'same' && t.gap! < 120 ? 'b-red' : 'b-or'}`}>{t.kind === 'same' ? '同日兩地' : '隔天換地'}</span></div>
+              <p class="meta" style="margin:4px 0 0">{t.kind === 'same'
+                ? <>同一天上午、下午分在兩地，前一場結束到下一場開始只有 <b class="n">{dur(t.gap!)}</b>{t.gap! < 120 && !t.fix ? '，很可能來不及移動，可能需要擇一應考。' : '，請確認交通時間來得及。'}</>
+                : <>前一天在{t.cities[0]}考完，隔天要到{t.cities[1]}應考，請預留交通與住宿。</>}</p>
+              {tip && <p class="meta" style="margin:4px 0 0">可以避開：報名時{tip}，兩場就在同一{t.kind === 'same' ? '地區' : '區域'}。考區報名截止後不能更改。</p>}
             </div>; })}
         </section>}
         <section class="sec" id="progress"><div class="sec-h"><h2>備考進度</h2>
@@ -133,7 +151,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
             const D0 = new Date(d + 'T00:00:00'), ids = [...new Set(bl.filter(b => b.d === d).map(b => b.id))], n = daysBetween(today, D0);
             return <div class="board"><div class="d n">{md(D0)}<small>週{WK[D0.getDay()]}，{n >= 0 ? `${n} 天後` : '已結束'}</small></div><div>{axis}
               {ids.map(id => { const p = byId[id], bs = bl.filter(b => b.d === d && b.id === id);
-                return <div class="row"><div class="who">{p.s} {p.p} <span class="meta">{p.city}</span></div>
+                return <div class="row"><div class="who">{p.s} {p.p} <span class="meta">{siteText(p)}</span></div>
                   <div class="track">{bs.map((b, i) => <div class={`blk${b.u ? ' u' : bl.some(o => overlaps(o, b)) ? ' x' : ''}`} style={{ left: `${pos(b.a)}%`, width: `${pos(b.b) - pos(b.a)}%` }} title={`${b.ta ? `${b.ta}–${b.tb} ` : ''}${b.sj}`}><span class="full">{b.sj}</span><span class="short n">{b.u ? '?' : i + 1}</span></div>)}</div>
                   <ol class="subj">{bs.map((b, i) => <li>{b.u ? '各科時段尚未公告' : <><span class="short n">{i + 1}</span><span class="n">{b.ta}–{b.tb}</span> {b.sj}</>}</li>)}</ol></div>; })}
             </div></div>;
@@ -156,5 +174,48 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
           <p class="meta" style="margin-bottom:0">不需要自動同步時，可<a href={`${subUrl}&download=1`} download="grad-admission-116.ics">下載一次性的 .ics 檔</a>，之後的更正不會更新。</p></section>
       </div>
     </div>
+    <PrintSheet tasks={tasks} ps={ps} sess={sess} title={shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'} printed={`${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`} />
   </main>;
+}
+
+/**
+ * The printed exam schedule: an answer-sheet strip of the season with only this list's dates marked,
+ * then every step in date order with a bubble to fill in by hand. Screen-hidden; shown by @media print.
+ */
+function PrintSheet({ tasks, ps, sess, title, printed }: { tasks: Task[]; ps: Program[]; sess: Record<number, Session[]>; title: string; printed: string }) {
+  const byKey = Object.fromEntries(ps.map(p => [p.k, p]));
+  // One mark per day, the strongest wins: exam fill > cutoff ring > light fill. Deadlines mark their last day;
+  // a long window (e.g. printing the admission ticket over weeks) marks only its first day.
+  const order = ['l1', 'rg', 'l3'], cls = { exam: 'l3', deadline: 'rg', result: 'l1' } as const;
+  const mark: Record<string, string> = {};
+  const put = (d: Date, c: string) => { const k = ymd(d); if (order.indexOf(c) > order.indexOf(mark[k] ?? '')) mark[k] = c; };
+  for (const t of tasks) {
+    if (t.kind === 'deadline' || daysBetween(t.d[0], t.d[1]) > 3) { put(t.kind === 'deadline' ? t.d[1] : t.d[0], cls[t.kind]); continue; }
+    for (let d = new Date(t.d[0]); d <= t.d[1]; d.setDate(d.getDate() + 1)) put(d, cls[t.kind]);
+  }
+  const days: Date[] = []; for (let d = new Date(SEASON_START); d <= SEASON_END; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+  const lead = SEASON_START.getDay(), weeks = Math.ceil((lead + days.length) / 7);
+  const detail = (t: Task) => {
+    const [k, step] = t.id.split('|'), p = byKey[k];
+    if (p && step === 'we') {
+      const ss = (sess[p.id] || []).filter(x => x.a).map(x => `${x.a}–${x.b} ${x.sj}`);
+      return <>{p.p}<br />{ss.length ? ss.join('；') : '各科時段尚未公告'}<br />{siteText(p)}</>;
+    }
+    return t.sub;
+  };
+  return <section class="psheet" aria-hidden="true">
+    <div class="ps-h"><b>{title}</b><span>116 學年度碩士班考程　列印於 {printed}</span></div>
+    <div class="bubbles ps-b" style={{ '--w': weeks }}>
+      <span />{Array.from({ length: weeks }, (_, w) => { for (let r = 0; r < 7; r++) { const i = w * 7 + r - lead; if (i >= 0 && i < days.length && days[i].getDate() === 1) return <span class="bm on">{days[i].getMonth() + 1} 月</span>; } return <span class="bm" />; })}
+      {Array.from({ length: 7 }, (_, r) => <><span class="bw">{WK[r]}</span>{Array.from({ length: weeks }, (_, w) => {
+        const i = w * 7 + r - lead; if (i < 0 || i >= days.length) return <span />;
+        return <i class={`b ${mark[ymd(days[i])] || ''}`} />;
+      })}</>)}
+    </div>
+    <p class="ps-key"><i class="b l3" />筆試、口試<i class="b rg" />報名相關截止<i class="b l1" />准考證、試場公告、放榜</p>
+    <table class="ps-t"><thead><tr><th>完成</th><th>日期</th><th>學校</th><th>事項</th><th>說明</th></tr></thead>
+      <tbody>{tasks.map(t => { const one = +t.d[0] === +t.d[1];
+        return <tr class={t.kind}><td><i class="b" /></td><td class="n">{one ? md(t.d[0]) : `${md(t.d[0])}–${md(t.d[1])}`}（{WK[t.d[one ? 0 : 1].getDay()]}）{dueTime(t) && <><br />{dueTime(t)} 截止</>}</td><td>{t.who}</td><td>{t.title}</td><td>{detail(t)}</td></tr>; })}</tbody></table>
+    <p class="ps-foot">考試當天請帶准考證與身分證件，其餘規定以各校簡章為準。資料來源：grad-admission-116.pages.dev（非官方整理）</p>
+  </section>;
 }
