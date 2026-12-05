@@ -1,4 +1,5 @@
 ---
+import { programTopics } from '../../lib/subjects';
 import Base from '../../layouts/Base.astro';
 import AddButton from '../../components/AddButton.tsx';
 import { extrasOf, linksOf, loadData } from '../../lib/load';
@@ -57,6 +58,7 @@ const ev = (name: string, v: string) => { const s = span(v); return s ? {
   organizer: { '@type': 'CollegeOrUniversity', name: p.sf },
 } : null; };
 const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆試', p.we), ev('碩士班口試', p.iv)].filter(Boolean) };
+const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
 ---
 <Base title={title} description={desc} active="list" jsonld={jsonld} og={`/og/${p.k}.png`}>
   <section class="phero" data-f={p.f} data-cd-root>
@@ -102,6 +104,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆�
           <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />
           <p class="meta">科目後的比例依簡章原文；計算基準（占初試或占總成績）不同時，以各項說明為準。</p>
+          {myTopics.length > 0 && <p class="more-row"><a href={`/subjects?t=${myTopics.map(encodeURIComponent).join(',')}`}>準備同樣的科目，還能報考哪些組？ →</a></p>}
         </>}
         <h2 id="stats" style="margin-top:28px">歷年報名與錄取</h2>
         {st.length > 0 ? <>

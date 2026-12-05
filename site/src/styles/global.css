@@ -623,3 +623,6 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .hang .t .hl:hover{text-decoration:underline;text-underline-offset:3px}
 .more-row{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-weight:700}
 .s-h3{font-size:15px;margin:18px 0 4px;color:var(--mut)}
+/* ---- subjects page ---- */
+.wrap-seg{flex-wrap:wrap!important;overflow:visible!important}
+.linkbtn{background:none;border:0;padding:4px 2px;font:inherit;color:var(--brand2);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}

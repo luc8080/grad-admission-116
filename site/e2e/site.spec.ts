@@ -75,7 +75,7 @@ test('program pages are indexable with dates and structured data', async ({ page
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
-  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/guide', '/p/ntu0488c', '/s/ntu']) {
+  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/guide', '/subjects?t=%E6%99%AE%E9%80%9A%E5%BF%83%E7%90%86%E5%AD%B8', '/p/ntu0488c', '/s/ntu']) {
     await page.goto(path);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, path).toBeLessThanOrEqual(0);
@@ -186,4 +186,20 @@ test('past papers link to the official page, or say they are not public', async 
   await expect(page.locator('.pp a')).toHaveAttribute('href', /^https:\/\/exam\.lib\.ntu\.edu\.tw\//);
   await page.goto('/s/nthu');
   await expect(page.locator('.pp')).toContainText('試題不公開');
+});
+
+test('subjects page lists programs a set of subjects covers, and those one subject short', async ({ page }) => {
+  await page.goto('/subjects');
+  await expect(page.locator('#main')).toContainText('選擇科目後');
+  await page.getByRole('button', { name: '普心＋研究法', exact: true }).click();
+  await expect(page).toHaveURL(/t=/);
+  const status = page.getByRole('status').filter({ hasText: '考科都在範圍內' });
+  await expect(status).toBeVisible();
+  await expect(status).toContainText('只差一科');
+  await expect(page.locator('#no-exam li').first()).toBeVisible();
+  // A program page links here with its own subjects selected.
+  await page.goto('/list');
+  await page.locator('.item h3 a').first().click();
+  const more = page.getByRole('link', { name: /準備同樣的科目/ });
+  if (await more.count()) { await more.click(); await expect(page.locator('.chip[aria-pressed="true"]').first()).toBeVisible(); }
 });
