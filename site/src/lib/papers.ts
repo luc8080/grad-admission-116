@@ -12,7 +12,10 @@ const Row = z.object({
   years: z.string(), note: z.string(),
   status: z.enum(['ok', 'not_public', 'not_found', 'unverified']),
   checked: z.string(),
-});
+  // A second official page at the same school (e.g. another psychology department's papers), shown as its own link.
+  url2: z.string().regex(/^(https:\/\/[^/]+\.edu\.tw\/\S*)?$/, 'empty or https .edu.tw url').default(''),
+  label2: z.string().default(''),
+}).refine(r => !r.url2 === !r.label2, 'url2 and label2 go together');
 export type Paper = z.infer<typeof Row>;
 export const HOST: Record<string, string> = { library: '圖書館', admissions: '招生單位', department: '系所', '': '' };
 

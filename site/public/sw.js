@@ -1,5 +1,5 @@
 // Offline support: pages are network-first (so corrections show up), static assets cache-first.
-const CACHE = 'ga116-v12';
+const CACHE = 'ga116-v13';
 const CORE = ['/', '/list', '/plan', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

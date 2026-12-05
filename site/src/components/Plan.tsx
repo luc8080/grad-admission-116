@@ -40,6 +40,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const [showAll, setShowAll] = useState(false);
   const [justDone, setJustDone] = useState('');
   const [importErr, setImportErr] = useState(false);
+  // 帶走這份清單: one panel for sharing, moving to another device and the calendar (opened by its button or #share/#move/#subscribe).
+  const [take, setTake] = useState<'' | 'share' | 'move' | 'cal'>('');
+  const [gNote, setGNote] = useState(false);
+  const [stMsg, setStMsg] = useState('');
   const done = useDone();
   const sites = useSites();
   const status0 = useStatus();
@@ -53,6 +57,8 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     // A move link opened in a tab already on /plan only changes the fragment, so listen as well.
     // A shared list opened in a tab already on /plan only changes the fragment too.
     const readMove = () => { const m = decodeMove(location.hash, valid); if (m) { setMove(m); scrollTo(0, 0); } else if (location.hash.startsWith('#l=')) setShared(sharedKeys(valid)); };
+    const TAKE: Record<string, 'share' | 'move' | 'cal'> = { '#share': 'share', '#move': 'move', '#subscribe': 'cal' };
+    if (TAKE[location.hash]) setTake(TAKE[location.hash]);
     readMove(); addEventListener('hashchange', readMove);
     return () => removeEventListener('hashchange', readMove);
   }, []);
@@ -104,7 +110,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
 
   if (!ps.length) return <main class="wrap" id="main"><h1>我的清單</h1>
     <div class="empty"><svg width="160" height="56" viewBox="0 0 160 56" fill="none" aria-hidden="true"><path d="M14 28H146" stroke="currentColor" stroke-width="3" stroke-dasharray="6 7" opacity=".45" />{[14, 47, 80, 113, 146].map((x, i) => <circle cx={x} cy="28" r={i ? 8 : 10} fill={i ? 'var(--soft)' : 'var(--coral)'} stroke={i ? 'currentColor' : 'none'} stroke-width="3" opacity={i ? .6 : 1} />)}</svg>
-      <p>還沒有加入系所</p><p class="meta" style="font-weight:400">挑選想報考的系所後，這裡會整理出各校的報名步驟與筆試時段，檢查是否撞期，也能訂閱到行事曆。</p>
+      <p>還沒有加入系所</p><p class="meta" style="font-weight:400">加入想報考的系所，這裡會列出報名步驟、筆試時段和撞期。</p>
       <div class="tools" style="justify-content:center"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div></div></main>;
 
   const cl = clashes(ps, sess);
@@ -170,7 +176,8 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     return u && !isDone(t) && endsAt(t) >= +now ? <a class="badge b-mut go" href={u.url} target="_blank" rel="noopener" aria-label={`${t.who}${t.title}：${w}（學校網站，另開視窗）`}>{w}</a> : null; };
   const taskRow = (t: Task) => {
     const one = +t.d[0] === +t.d[1], dn = isDone(t);
-    const date = <span class="d n">{one ? md(t.d[0]) : `${md(t.d[0])}–${md(t.d[1])}`}<small>{one ? `週${WK[t.d[0].getDay()]}` : ''}</small></span>;
+    // A range sits on two lines so a long one (12/30–1/27) never runs into the step name.
+    const date = one ? <span class="d n">{md(t.d[0])}<small>週{WK[t.d[0].getDay()]}</small></span> : <span class="d n rng">{md(t.d[0])}–<br />{md(t.d[1])}</span>;
     const body = <span class="t">{t.who} {t.title}<small>{t.sub}</small>{t.hint && <small class="hint">{t.hint}</small>}</span>;
     // The badge stays outside the <label>: a link inside it would be a second focus stop read as part of the checkbox name.
     return own
@@ -204,24 +211,31 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   // The window the visitor's marked result points to: 初試未通過 → 初試 review, 未錄取／備取 → 最終 review.
   const rvMine = (p: Program, stage: string) => (status[p.k] === 'out1' && stage === '初試') || ((status[p.k] === 'out' || status[p.k] === 'wait') && stage === '最終');
   const rvWhen = (st: string, en: string) => st ? `${rd(st)}–${rd(en)}`.replace(/^(\d+\/\d+)( [\d:]+)?–\1 /, '$1$2–') : `${rd(en)} 前`;
+  // Pressing the suggestion records the 考區 that avoids the trip; the select in 清單 undoes it.
+  const fixBtn = (t: (typeof tr)[number]) => t.fix ? <button class="btn sm" onClick={() => t.fix!.forEach(f => writeSite(byId[f.id].k, f.city))}>{t.fix.map(f => `${nm(byId[f.id])}改選${f.city}考區`).join('、')}</button> : null;
+  // After a result is marked, say once what changed in 備考進度 instead of explaining it in advance.
+  const statusMsg = (p: Program, v: Status | '') => {
+    const hasRv = (data.R || []).some(r => r.k === p.k);
+    return v === 'admit' || v === 'enrolled' ? `${p.s}的報到步驟已加進備考進度。`
+      : v === 'wait' ? `${p.s}的遞補步驟${hasRv ? '與成績複查期限' : ''}已加進備考進度。`
+      : v === 'out' || v === 'out1' ? `${p.s}之後用不到的步驟已收起${hasRv ? '，成績複查期限已加進備考進度' : ''}。`
+      : v === 'declined' ? `${p.s}之後的步驟已收起。` : ''; };
   const S: Record<string, preact.JSX.Element | false | null> = {
     season: (ps.length > 1 && <section class="sec" id="season"><h2>整季總覽</h2>
-          <p class="meta" style="margin-top:0">清單裡每一組的報名、考試、放榜與報到排在同一條時間軸上。滑鼠移到標記上可看日期；完整日期見下方各段。</p>
           <SeasonChart data={data} ps={ps} clashes={cl} rows={of.rows} squeezes={of.squeezes} today={today} /></section>),
     clash: (cl.length > 0 && <section class="sec" id="clash"><h2>撞期明細</h2>
           {cl.map(c => { const [a, b] = c.ids.map(i => byId[i]); const D0 = new Date(c.d + 'T00:00:00');
             return <div class={`clash${c.unknown ? ' maybe' : ''}`}>
               <div class="ch"><span class="n">{md(D0)}</span>（{WK[D0.getDay()]}）<b>{a.s} × {b.s}</b><span class={`badge ${c.unknown ? 'b-or' : 'b-red'}`}>{c.unknown ? '可能撞期' : '確認撞期'}</span></div>
               <div class="meta">{a.p}<br />{b.p}</div>
-              {c.unknown ? <p class="meta" style="margin:6px 0 0">其中一校尚未公告各科時段，公告後會更新。</p>
+              {c.unknown ? <p class="meta" style="margin:6px 0 0">一校各科時段未公告，公告後會重新檢查。</p>
                 : <ul class="segs">{c.segs.map(s => <li class="n">{s}</li>)}</ul>}
-              {a.c === b.c && !c.unknown && c.diff && <p class="meta" style="margin:6px 0 0">同校兩組在同一時段考不同科目，無法兩組都應考。是否允許兼報、如何擇一，以{a.s}簡章為準。</p>}
-              {a.c === b.c && !c.unknown && c.same && <p class="meta" style="margin:6px 0 0"><b>同校同科同時段</b>：科目名稱相同，但兩組分開入座，只能進一間試場。例如台大簡章明定只採計到場入座組別的成績，另一組以缺考論。除非{a.s}簡章明載可共用成績，請當作只能擇一。</p>}
+              {a.c === b.c && !c.unknown && c.diff && <p class="meta" style="margin:6px 0 0">同校兩組同一時段考不同科目，只能擇一應考。</p>}
+              {a.c === b.c && !c.unknown && c.same && <p class="meta" style="margin:6px 0 0"><b>同校同科同時段</b>：兩組分開入座，只能進一間試場（例：台大只採計入座組別的成績）。{a.s}簡章沒寫可共用成績，就視為擇一。</p>}
               {siteText(a) !== siteText(b) && <p class="meta" style="margin:6px 0 0">筆試地點：{a.s} {siteText(a)}；{b.s} {siteText(b)}。</p>}
             </div>; })}
         </section>),
     travel: (tr.length > 0 && <section class="sec" id="travel"><h2>交通提醒</h2>
-          <p class="meta" style="margin-top:0">時間沒有重疊，但要換城市應考。地點依各校簡章的考區推算，實際試場以准考證為準。</p>
           {tr.map(t => { const [a, b] = t.ids.map(i => byId[i]); const [first, second] = t.kind === 'same' && t.cities[0] !== siteText(a).split('、')[0] && t.cities[0] === (b.ws[0]?.city || b.city) ? [b, a] : t.kind === 'next' && t.cities[0] !== (a.ws[0]?.city || a.city) ? [b, a] : [a, b];
             const tip = t.fix?.map(f => `${nm(byId[f.id])}選${f.city}考區`).join('、');
             return <div class={`clash trip${t.fix ? ' maybe' : ''}`}>
@@ -230,11 +244,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
               <p class="meta" style="margin:4px 0 0">{t.kind === 'same'
                 ? <>同一天上午、下午分在兩地，前一場結束到下一場開始只有 <b class="n">{dur(t.gap!)}</b>{t.gap! < 120 && !t.fix ? '，很可能來不及移動，可能需要擇一應考。' : '，請確認交通時間來得及。'}</>
                 : <>前一天在{t.cities[0]}考完，隔天要到{t.cities[1]}應考，請預留交通與住宿。</>}</p>
-              {tip && <p class="meta" style="margin:4px 0 0">可以避開：報名時{tip}，兩場就在同一{t.kind === 'same' ? '地區' : '區域'}。考區報名截止後不能更改。</p>}
+              {tip && (own ? <div class="tools" style="margin-top:8px">{fixBtn(t)}</div> : <p class="meta" style="margin:4px 0 0">報名時{tip}就能避開。</p>)}
             </div>; })}
         </section>),
     ivclash: (ivc.length > 0 && <section class="sec" id="ivclash"><h2>口試撞期</h2>
-          <p class="meta" style="margin-top:0">只有進入口試才需要注意。口試時段多半由系所另行通知，所以這裡依日期和地點判斷；口試地點以本校計。</p>
           {ivc.map(c => { const [a, b] = c.ids.map(i => byId[i]); const D0 = new Date(c.d + 'T00:00:00'); const sameSchool = a.c === b.c;
             const badge = c.kind === 'range' ? <span class="badge b-mut">系所排日</span> : c.far ? <span class="badge b-red">同日兩地</span> : <span class="badge b-or">同日同城</span>;
             const what = c.kind === 'range'
@@ -252,7 +265,6 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
         </section>),
     progress: (<section class="sec" id="progress"><div class="sec-h"><h2>備考進度</h2>
           {own && nDone > 0 && <label class="hide-done"><input type="checkbox" checked={hideDone} onChange={() => setHideDone(!hideDone)} />隱藏已完成</label>}</div>
-          <p class="meta" style="margin-top:0">{own ? '依各校簡章整理的報名與考試步驟，完成一項就勾一項。' : '依各校簡章整理的報名與考試步驟。'}</p>
           <div class="tasks">{(showAll || showPast ? shown : shown.slice(0, 8)).map(taskRow)}</div>
           {!showAll && !showPast && shown.length > 8 && <button class="btn" style="margin:10px 10px 0 0" onClick={() => setShowAll(true)}>顯示其餘 {shown.length - 8} 項</button>}
           {nPast > 0 && <button class="btn" style="margin-top:10px" onClick={() => setShowPast(!showPast)}>{showPast ? '收起已過日期的項目' : `顯示已過日期的 ${nPast} 項`}</button>}
@@ -272,14 +284,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
             </div></div>;
           }) : <p>清單中的系所都不考筆試。</p>}
           {own && days.length > 0 && <div class="ecard" id="card"><h3>應試卡</h3>
-            <p class="meta" style="margin-top:0">准考證和試場公告出來後，把試場與准考證號記在這裡，可以列印成一張應試卡帶在身上。只存在這個瀏覽器，不會放進分享或轉移連結。</p>
             {ps.filter(p => bl.some(b => b.id === p.id)).map(p => <fieldset class="ec-row"><legend>{p.s} {p.p}</legend>
               <label>試場<input maxLength={60} placeholder="例：綜合大樓 302" value={cards[p.k]?.room || ''} onChange={e => writeCard(p.k, { ...cards[p.k], room: (e.target as HTMLInputElement).value })} /></label>
               <label>准考證號<input maxLength={30} inputMode="text" value={cards[p.k]?.no || ''} onChange={e => writeCard(p.k, { ...cards[p.k], no: (e.target as HTMLInputElement).value })} /></label></fieldset>)}
-            <div class="tools"><button class="btn" onClick={() => { document.body.classList.add('print-card'); addEventListener('afterprint', () => document.body.classList.remove('print-card'), { once: true }); setTimeout(() => print(), 50); }}>列印應試卡</button></div></div>}
+            <div class="tools"><button class="btn" onClick={() => { document.body.classList.add('print-card'); addEventListener('afterprint', () => document.body.classList.remove('print-card'), { once: true }); setTimeout(() => print(), 50); }}>列印應試卡</button><span class="meta tools-note">只存在這台裝置</span></div></div>}
         </section>),
     cost: (<section class="sec" id="cost"><h2>報考花費</h2>
-          <p class="meta" style="margin-top:0">報名費依各校簡章；交通與住宿只算趟數和晚數，金額由你自己填，本站不估價。</p>
           <div class="tscroll"><table class="dtable cost-t"><thead><tr><th>系所組</th><th>報名費</th><th>若進口試另繳</th></tr></thead>
             <tbody>{co.fees.map(({ p, f }) => <tr><td>{p.s} {p.p}{f.note && <div class="meta">減免：{f.note}</div>}</td><td class="n">{money(f.base)}</td><td class="n">{f.second ? money(f.second) : '—'}</td></tr>)}</tbody>
             <tfoot><tr><th>合計</th><th class="n">{money(co.base)} 元</th><th class="n">{co.second ? `${money(co.second)} 元` : '—'}</th></tr></tfoot></table></div>
@@ -287,9 +297,9 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
           <div class="cost-in">
             <label>從哪裡出發<select value={cost.home} onChange={e => setCost({ home: (e.target as HTMLSelectElement).value })}><option value="">選擇城市</option>{cities.map(c => <option value={c}>{c}</option>)}</select></label>
             {cost.home && <>
-              <label>區內來回交通<input inputMode="numeric" placeholder="元／趟" value={cost.near} onInput={e => setCost({ near: (e.target as HTMLInputElement).value })} /></label>
-              <label>跨區來回交通<input inputMode="numeric" placeholder="元／趟" value={cost.far} onInput={e => setCost({ far: (e.target as HTMLInputElement).value })} /></label>
-              <label>住宿<input inputMode="numeric" placeholder="元／晚" value={cost.night} onInput={e => setCost({ night: (e.target as HTMLInputElement).value })} /></label></>}
+              <label>區內來回交通<input inputMode="numeric" placeholder="自己填，元／趟" value={cost.near} onInput={e => setCost({ near: (e.target as HTMLInputElement).value })} /></label>
+              <label>跨區來回交通<input inputMode="numeric" placeholder="自己填，元／趟" value={cost.far} onInput={e => setCost({ far: (e.target as HTMLInputElement).value })} /></label>
+              <label>住宿<input inputMode="numeric" placeholder="自己填，元／晚" value={cost.night} onInput={e => setCost({ night: (e.target as HTMLInputElement).value })} /></label></>}
           </div>
           {cost.home && <>
             {([['筆試', co.examTrips], ['若進入口試', co.ivTrips]] as const).map(([lab, ts]) => <div class="cost-trips"><h3>{lab}：{ts.length ? `${ts.length} 趟` : '不必離開' + cost.home}{ts.some(t => t.nights) && `，約住 ${ts.reduce((n, t) => n + t.nights, 0)} 晚`}</h3>
@@ -297,17 +307,14 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
             <p class="cost-sum">筆試階段約 <b class="n">{money(co.base + (examTotal ?? 0))}</b> 元{examTotal == null && co.examTrips.length > 0 && <span class="meta">（只含報名費；填入交通與住宿金額後會加總）</span>}
               {(co.second > 0 || co.ivTrips.length > 0) && <>；若都進入口試，另需約 <b class="n">{money(co.second + (ivTotal ?? 0))}</b> 元{ivTotal == null && co.ivTrips.length > 0 && <span class="meta">（只含口試費）</span>}</>}。</p>
           </>}
-          <p class="meta">考前一晚住宿是估計：跨區（北、中、南、東）應考算一晚，區內當天往返。多數學校另有低收入戶、中低收入戶減免，詳見各校簡章。</p>
+          {cost.home && <p class="meta">跨區（北、中、南、東）應考算考前住一晚。</p>}
         </section>),
     review: (rv.length > 0 && <section class="sec" id="review"><h2>成績複查</h2>
-          <p class="meta" style="margin-top:0">對成績有疑問，可在期限內向學校申請複查。分「初試」（口試名單公告後）與「最終」（放榜後）；有些學校只開一次。期限多半很短，郵寄以郵戳為憑的要提早寄。</p>
           <div class="tscroll"><table class="dtable offers-t"><thead><tr><th>系所組</th><th class="nw">階段</th><th>申請期間</th><th>方式</th></tr></thead>
-            <tbody>{rv.map(({ p, r }) => <tr class={rvMine(p, r.stage) ? 'hit' : out(p) && !rvMine(p, r.stage) ? 'gone' : ''}><td>{p.s} {p.p}{rvMine(p, r.stage) && <div class="meta">依你標記的結果，這個期限適用</div>}</td><td class="nw">{r.stage}</td><td class="n">{rvWhen(r.st, r.en)}</td><td>{r.how}{r.fee && <div class="meta">{r.fee}</div>}</td></tr>)}</tbody></table></div>
-          <p class="meta">整理自各校簡章，每列的簡章原文行號見<a href="https://github.com/luc8080/grad-admission-116/blob/main/data/score_review.csv">公開資料表</a>。在「放榜與報到」標記未通過、未錄取或備取，對應的複查期限會加進備考進度。沒有列出初試複查的組，是簡章沒有另訂或沒有寫明初試能否複查，需要時請洽學校招生單位。多數學校複查以一次為限。</p>
+            <tbody>{rv.map(({ p, r }) => <tr class={rvMine(p, r.stage) ? 'hit' : out(p) && !rvMine(p, r.stage) ? 'gone' : ''}><td>{p.s} {p.p}{rvMine(p, r.stage) && <span class="badge b-or" style="margin-left:6px">適用</span>}</td><td class="nw">{r.stage}</td><td class="n">{rvWhen(r.st, r.en)}</td><td>{r.how}{r.fee && <div class="meta">{r.fee}</div>}</td></tr>)}</tbody></table></div>
+          <p class="meta">沒有列初試的組，簡章沒有另訂或沒寫明初試能否複查。</p>
         </section>),
     offers: (<section class="sec" id="offers"><h2>放榜與報到</h2>
-          <p class="meta" style="margin-top:0">{own ? '還沒標記結果的組，先假設錄取：' : '假設每一組都錄取：'}各校何時放榜、何時要報到。報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。</p>
-          {own && <p class="meta">放榜後在「我的結果」標記每一組。標記正取或備取，報到步驟會加進備考進度；標記未通過或未錄取，之後用不到的步驟會收起，並列出成績複查期限。結果只存在這個瀏覽器。</p>}
           {of.squeezes.map(q => { const by = new Map<string, Date>(); for (const w of q.waiting) if (!by.has(w.p.s)) by.set(w.p.s, w.fr);
             const wd = (rules[q.c] || []).filter(r => r.item === 'withdraw' || r.item === 'multi');
             return <div class="clash maybe">
@@ -321,42 +328,84 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
               <td>{r.byEnd ? <><span class="n">{fd2(r.byEnd)}{!(r.byEnd.getHours() === 23 && r.byEnd.getMinutes() === 59) && ` ${hhmm(r.byEnd)}`}</span><div class="meta">{r.by!.n}</div>
                 {r.later.map(m => { const e = deadlineEnd(m.en || m.st)!; return <div class="meta">之後還要：<span class="n">{fd2(e)}{!(e.getHours() === 23 && e.getMinutes() === 59) && ` ${hhmm(e)}`}</span> {m.n}</div>; })}</> : <span class="meta">簡章未載明，依錄取通知</span>}
                 {!out(r.p) && (() => { const w = waitFor(r.p, data.W); const l = lastText(w.last); return <div class="meta">{waitLine(w)}{l && `；${l}`}</div>; })()}
-                {status[r.p.k] === 'wait' && <div class="meta">你標記為備取：上面的報到截止是正取生的期限，備取生看「若備取」這一行。</div>}</td>
-              {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => writeStatus(r.p.k, (e.target as HTMLSelectElement).value as Status | '')}>
+                {status[r.p.k] === 'wait' && <div class="meta">備取看「若備取」這一行。</div>}</td>
+              {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => { const v = (e.target as HTMLSelectElement).value as Status | ''; writeStatus(r.p.k, v); setStMsg(statusMsg(r.p, v)); }}>
                 <option value="">還沒放榜</option>{statusOpts(r.p).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select>
-                {status[r.p.k] === 'wait' && <div class="meta wait-tip">遞補上了，請依學校通知的期限報到；完成後把標記改成已報到</div>}</td>}</tr>)}</tbody></table></div>
+                {status[r.p.k] === 'wait' && <div class="meta wait-tip">遞補上、報到後改標「已報到」</div>}</td>}</tr>)}</tbody></table></div>
+          {own && stMsg && <p class="meta" role="status">{stMsg}</p>}
           {ps.some(p => rules[p.c]?.length) && <details class="ch-table"><summary>各校報到、遞補與放棄規定</summary>
             {[...new Set(ps.map(p => p.c))].filter(c => rules[c]?.length).map(c => <div class="rules"><h3>{ps.find(p => p.c === c)!.s}</h3>
               <ul class="plain-ul">{rules[c].map(r => <li><b>{RULE_LABEL[r.item]}</b>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}：{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></div>)}
-            <p class="meta">整理自各校簡章，每項的簡章原文行號列在<a href="https://github.com/luc8080/grad-admission-116/blob/main/data/enrollment_rules.csv">公開資料表</a>；實際以學校公告為準。</p></details>}
+</details>}
         </section>),
   };
+  const LABEL: Record<string, string> = { season: '整季總覽', clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到', review: '成績複查' };
+  const left = (t: Task) => { const n = daysBetween(today, t.d[1]); return n <= 14 ? (n === 0 ? '今天' : `剩 ${n} 天`) : ''; };
+  // 要處理的事: what needs acting on, each with the one thing to do about it.
+  const todo: preact.JSX.Element[] = [];
+  if (own && nextTask) todo.push(<li><span class="k r">下一步</span><span><b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{dueTime(nextTask) && `，${dueTime(nextTask)} 截止`}{left(nextTask) && <span class="due">{left(nextTask)}</span>}</span><span class="todo-b">{go(nextTask)}</span></li>);
+  if (firm.length) todo.push(<li><span class="k r">撞期</span><span>筆試確認撞期 <b class="n">{firm.length}</b> 處</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
+  if (maybe.length) todo.push(<li><span class="k">撞期</span><span><b class="n">{maybe.length}</b> 處時段未公告，公告後重新檢查</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
+  for (const t of tr) { const [c0, c1] = t.cities;
+    todo.push(<li><span class="k">交通</span><span>{t.kind === 'next' ? <><span class="n">{dd(t.d)}</span>{c0} → <span class="n">{dd(t.d2!)}</span>{c1}</> : <><span class="n">{dd(t.d)}</span>同日 {c0} → {c1}</>}</span><span class="todo-b">{own && t.fix ? fixBtn(t) : <a class="btn sm" href="#travel">看細節</a>}</span></li>); }
+  if (ivc.length) todo.push(<li><span class="k">口試</span><span>進入口試後有 <b class="n">{ivc.length}</b> 處要留意</span><span class="todo-b"><a class="btn sm" href="#ivclash">看細節</a></span></li>);
   return <main class="wrap" id="main">
     <div class="plan-head">
       <h1>{shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'}</h1>
+      <div class="tools ph-acts">
+        {own && <a class="btn" href="/list">加入系所</a>}
+        {own && ps.length > 1 && <a class="btn" href={`/compare#l=${ps.map(p => p.k).join('-')}`}>並排比較</a>}
+        {own && <button class="btn wide-only" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button>}
+        <button class={`btn${take ? ' pri' : ''}`} aria-expanded={!!take} aria-controls="take" onClick={() => setTake(take ? '' : 'share')}>帶走這份清單</button>
+      </div>
     </div>
     {shared && <div class="tile banner">
       <b>{shared.sample ? `撞期範例（${ps.length} 組）` : `分享的清單（${ps.length} 組）`}</b>
-      <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
+      {shared.sample && <p class="meta" style="margin:4px 0 0">以四個系所組示範撞期檢查。</p>}
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{order.filter(k => S[k]).map(k => <a href={`#${k}`}>{({ season: '整季總覽', clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到', review: '成績複查' } as Record<string, string>)[k]}</a>)}{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
-    </div>
+    {take && <section class="take" id="take" aria-label="帶走這份清單">
+      <div class="seg" role="group" aria-label="帶走方式">
+        <button class="chip" aria-pressed={take === 'share'} onClick={() => setTake('share')}>傳給別人</button>
+        {own && <button class="chip" aria-pressed={take === 'move'} onClick={() => setTake('move')}>我的其他裝置</button>}
+        <button class="chip" aria-pressed={take === 'cal'} onClick={() => setTake('cal')}>行事曆</button>
+      </div>
+      {take === 'share' && <div id="share">
+        <input type="text" readOnly class="url" value={shareUrl} aria-label="分享網址" onFocus={e => (e.target as HTMLInputElement).select()} />
+        <ShareBar url={shareUrl} title={`${ps.length} 個碩士班的考試清單`} label="分享清單" />
+        <p class="meta">只含系所，不含你的勾選{picked.length > 0 && '與考區'}。</p></div>}
+      {take === 'move' && own && <div id="move">
+        <div class="tools" style="margin-top:0"><button class="btn pri" onClick={() => copy('move', moveUrl, '已複製，傳給自己後在另一台裝置打開。')}>複製轉移連結</button>
+          {canShare && <button class="btn" onClick={() => navigator.share({ title: '我的碩士班考試清單', url: moveUrl }).catch(() => {})}>傳到其他 App</button>}</div>
+        {msg?.at === 'move' && <p class="meta" role="status">{msg.text}</p>}
+        {msg?.at === 'move' && msg.text.startsWith('無法') && <input type="text" readOnly class="url" value={moveUrl} aria-label="轉移網址" onFocus={e => (e.target as HTMLInputElement).select()} />}
+        <p class="meta">清單只存在這個瀏覽器。這個連結連勾選、考區和結果一起帶走，只傳給自己。</p></div>}
+      {take === 'cal' && <div id="subscribe">
+        <input type="text" readOnly class="url" value={subUrl} aria-label="訂閱網址" onFocus={e => (e.target as HTMLInputElement).select()} />
+        <div class="tools"><button class="btn pri" onClick={() => copy('sub', subUrl, '已複製，貼到行事曆的「新增訂閱」。')}>複製訂閱網址</button>
+          <a class="btn" href={wc}>Apple 行事曆</a>
+          <a class="btn" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(wc)}`} target="_blank" rel="noopener" onClick={() => setGNote(true)}>Google 日曆</a>
+          <a class="btn" href={`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(subUrl)}&name=${encodeURIComponent('碩士班考試日程')}`} target="_blank" rel="noopener">Outlook</a></div>
+        {msg?.at === 'sub' && <p class="meta" role="status">{msg.text}</p>}
+        {gNote && <p class="meta" role="status">Google 日曆不會帶入提醒，請在該日曆設定預設通知。</p>}
+        <p class="meta">截止前 3 天、考試前 2 天提醒，資料更正會自動更新。訂閱網址含你選的系所；清單改了要重新訂閱。</p>
+        <p class="meta" style="margin-bottom:0">不想讓清單離開這台裝置：<button type="button" class="linkbtn" onClick={download}>下載一次性的 .ics 檔</button>（不會自動更新）</p></div>}
+    </section>}
+    <nav class="jump pj" aria-label="本頁內容">{order.filter(k => S[k]).map(k => <a href={`#${k}`}>{LABEL[k]}</a>)}</nav>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
       <div><b class="n">{maybe.length}</b><span>可能撞期<span class="wide-only">（時段未公告）</span></span></div>
       {own ? <div class="prog"><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
         : <div><b class="n">{ps.length}</b><span>系所組</span></div>}
     </div>
-    {ps.length > 1 && !firm.length && <p class="cheer">{maybe.length ? `筆試沒有確認的撞期；有 ${maybe.length} 處時段未公告，學校公告後會再檢查。` : tr.length ? `筆試沒有撞期，不過有 ${tr.length} 處要先安排交通，見下方交通提醒。` : '筆試沒有撞期。'}{ivc.length > 0 && ` 若進入口試，有 ${ivc.length} 處要留意，見口試撞期。`}</p>}
     {(() => { // Letters due within 30 days and not yet ticked: the one step that depends on someone else.
       const soon = tasks.filter(t => t.id.endsWith('|rec') && !isDone(t) && endsAt(t) >= +now && daysBetween(today, t.d[1]) <= 30);
       return soon.length > 0 && <div class="tile banner rec-alert" role="note"><b>推薦信要請別人寫，越早聯絡越好</b>
         <ul class="plain-ul" style="margin:6px 0 0">{soon.map(t => { const n = daysBetween(today, t.d[1]); return <li><span class="n">{md(t.d[1])}{dueTime(t) && ` ${dueTime(t)}`}</span> 前　{t.who} {t.sub.replace(/^截止 \d\d:\d\d，/, '')}（{t.title}）：{t.hint}<span class={`badge ${n <= 3 ? 'b-red' : 'b-or'}`} style="margin-left:6px">{n === 0 ? '今天截止' : `剩 ${n} 天`}</span></li>; })}</ul>
-        <p class="meta" style="margin:6px 0 0">完成後到下方備考進度勾選：「登錄推薦人截止」是你自己要在報名系統完成的步驟；「推薦信截止」等推薦人送出後再勾。</p></div>;
+        <p class="meta" style="margin:6px 0 0">「推薦信截止」等推薦人送出後再勾。</p></div>;
     })()}
     {own && justDone && <p class="cheer" role="status">「{justDone}」完成了。{nextTask ? '' : '清單上的步驟都完成了，祝考試順利。'}</p>}
-    {own && nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{(() => { const n = daysBetween(today, nextTask.d[1]); const bits = [dueTime(nextTask) && `${dueTime(nextTask)} 截止`, n <= 14 && (n === 0 ? '今天' : `剩 ${n} 天`)].filter(Boolean); return bits.length ? `（${bits.join('，')}）` : ''; })()}</p>}
+    {todo.length > 0 && <ul class="todo" aria-label="要處理的事">{todo}</ul>}
     <div class="planx">
       <div class="a-list">
         <h2>清單</h2>
@@ -366,35 +415,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
           {!shared && p.ws?.length > 1 && <label class="site-pick">筆試考區
             <select aria-label={`${p.s} ${p.p} 筆試考區`} value={sites[p.k] || ''} onChange={e => writeSite(p.k, (e.target as HTMLSelectElement).value)}>
               <option value="">還沒決定（先以{p.ws[0].city}計算）</option>
-              {p.ws.map(w => <option value={w.city}>{w.city}</option>)}</select></label>}</li>)}</ul>
-        {!shared && raw.some(p => p.ws?.length > 1) && <p class="meta">有些學校可以選筆試考區。記下報名時選的考區，交通提醒會依此計算；考區報名後通常不能更改。</p>}
-        {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a>{ps.length > 1 && <a class="btn" href={`/compare#l=${ps.map(p => p.k).join('-')}`}>並排比較</a>}<button class="btn" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button></div>}
-        {!shared && <p class="meta">清單與進度只儲存在這個瀏覽器，不需註冊。</p>}
+              {p.ws.map(w => <option value={w.city}>{w.city}（報名時選定）</option>)}</select></label>}</li>)}</ul>
       </div>
       <div class="a-main">
         {order.map(k => S[k])}
-      </div>
-      <div class="a-tools">
-        {own && <section class="tile" id="move"><h2>帶到其他裝置</h2>
-          <p class="meta" style="margin-top:0">在手機和電腦之間搬移清單，連勾選進度和考區一起帶走。在另一台裝置打開這個連結，確認後匯入。連結含有你的進度，請只傳給自己。</p>
-          <div class="tools"><button class="btn pri" onClick={() => copy('move', moveUrl, '已複製連結，傳給自己後在另一台裝置打開。')}>複製轉移連結</button>
-            {canShare && <button class="btn" onClick={() => navigator.share({ title: '我的碩士班考試清單', url: moveUrl }).catch(() => {})}>傳到其他 App</button>}</div>
-          {msg?.at === 'move' && <p class="meta" role="status">{msg.text}</p>}
-          {msg?.at === 'move' && msg.text.startsWith('無法') && <input type="text" readOnly class="url" value={moveUrl} aria-label="轉移網址" onFocus={e => (e.target as HTMLInputElement).select()} />}</section>}
-        <section class="tile" id="share"><h2>分享清單</h2><p class="meta" style="margin-top:0">開啟此網址即可看到同一份清單與撞期結果，可以傳給朋友或家人。分享連結只包含所選系所，不含你的勾選進度{picked.length > 0 && '和考區選擇；對方看到的交通提醒以各校第一個考區計算'}。按「傳到 LINE」會把連結交給 LINE。</p>
-          <input type="text" readOnly class="url" value={shareUrl} aria-label="分享網址" onFocus={e => (e.target as HTMLInputElement).select()} />
-          <ShareBar url={shareUrl} title={`${ps.length} 個碩士班的考試清單`} label="分享清單" /></section>
-        <section class="tile" id="subscribe"><h2>訂閱行事曆</h2>
-          <p class="meta" style="margin-top:0">本站資料更正後，訂閱的行事曆會自動更新，多久讀取一次由 Apple、Google 或 Outlook 決定。報名、繳費與資料上傳截止前 3 天，筆試與口試前 2 天提醒；已公告時段的科目會列出各節時間，當天第一節前 1 小時提醒。</p>
-          <p class="meta">訂閱網址含有你選的系所代碼：行事曆服務會定期拿它向本站讀取日曆，本站程式不保存清單。不想讓清單離開這台裝置，請改用下方的 .ics 檔。</p>
-          <input type="text" readOnly class="url" value={subUrl} aria-label="訂閱網址" onFocus={e => (e.target as HTMLInputElement).select()} />
-          <div class="tools"><button class="btn pri" onClick={() => copy('sub', subUrl, '已複製訂閱網址，請貼到行事曆的「新增訂閱」。')}>複製訂閱網址</button>
-            <a class="btn" href={wc}>Apple 行事曆</a>
-            <a class="btn" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(wc)}`} target="_blank" rel="noopener">Google 日曆</a>
-            <a class="btn" href={`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(subUrl)}&name=${encodeURIComponent('碩士班考試日程')}`} target="_blank" rel="noopener">Outlook</a></div>
-          {msg?.at === 'sub' && <p class="meta" role="status">{msg.text}</p>}
-          <p class="meta">Google 日曆的訂閱不會帶入提醒，請在該日曆設定預設通知。清單變更後需重新訂閱。</p>
-          <p class="meta" style="margin-bottom:0">不需要自動同步時，可<button type="button" class="linkbtn" onClick={download}>下載一次性的 .ics 檔</button>：在這台裝置產生，不經過網路；之後的更正不會更新。</p></section>
       </div>
     </div>
     {own && <ExamCard ps={ps} bl={bl} days={days} cards={cards} />}

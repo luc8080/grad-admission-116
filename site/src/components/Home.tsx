@@ -93,10 +93,9 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
       <div class="h-top">
         <div class="h-pitch">
           <h1><span class="nb">116 學年度</span><span class="nb">心理、諮商、臨床</span><span class="nb">碩士班考季</span></h1>
-          {ph.phase === 'reg' ? <p><span class="n">{data.P.length}</span> 個系所組的報名、筆試、放榜日期與考科配分，整理自 <span class="n">{data.schools.length}</span> 校官方簡章並逐筆核對。免費、免註冊，加入清單就能檢查筆試撞期。</p>
+          {ph.phase === 'reg' ? <p><span class="n">{data.P.length}</span> 個系所組的報名、筆試、放榜日期與考科配分，整理自 <span class="n">{data.schools.length}</span> 校官方簡章並逐筆核對。免費、免註冊。</p>
             : ph.phase === 'exam' ? <p>報名大多已截止，接下來是列印准考證、查看試場與筆試。還有 <span class="n">{ph.examsAhead}</span> 組的筆試沒考完{ph.firstExam && <>，最近一場在 <span class="n">{md(ph.firstExam)}</span></>}。把要考的系所加入清單，就能看到自己的考程與撞期。</p>
             : <p>筆試已經結束，接下來是初試放榜、口試、正式放榜與報到。加入清單的系所會依日期列出每一步。</p>}
-          <p class="trust">最後核對 <span class="n">{data.verified}</span>。清單只存在你的瀏覽器，不必登入。</p>
           <div class="h-cta">{ph.phase === 'reg' || !mine.length ? <a class="btn pri" href={ph.phase === 'reg' ? '/list?sort=reg' : '/list'}>找系所</a> : <a class="btn pri" href="/plan#progress">看我的考程</a>}
             {!mine.length ? <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a> : ph.phase === 'reg' && <a class="btn" href="/plan#progress">看我的考程</a>}</div>
         </div>
@@ -116,8 +115,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
       </div>
       <div class="sheet">
         <h2>考季劃記卡</h2>
-        <p class="how">11 月到 4 月，每一格是一天。塗得越深，當天的筆試、口試與放榜越多；紅圈是網路報名截止。點一格看當天事項，也可以用方向鍵移動。</p>
-        <div class="halves" ref={sheetRef} role="group" aria-label="考季日期" onKeyDown={onKey}>
+        <div class="halves" ref={sheetRef} role="group" aria-label="考季日期，可用方向鍵移動" onKeyDown={onKey}>
           {[[0, Math.ceil(weeks / 2)], [Math.ceil(weeks / 2), weeks]].map(([w0, w1]) => <div class="bubbles" style={{ '--w': w1 - w0 }}>
             <span />{months.slice(w0, w1).map((m, j) => <span class={`bm${m || j === 0 ? ' on' : ''}`}>{m || (j === 0 ? `${days[Math.max(0, w0 * 7 - lead)].getMonth() + 1} 月` : '')}</span>)}
             {Array.from({ length: 7 }, (_, r) => <>
@@ -164,14 +162,13 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           {mine.length ? <>
             <div class="me-big"><div><b class="n">{mine.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>筆試撞期</span></div><div><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span></div></div>
             <div class="pbar" role="img" aria-label={`備考進度 ${nDone}／${tasks.length}`}><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
-            {mine.length > 1 && !cl.length && <p class="cheer" style="margin:0 0 10px">目前沒有撞期，可以安心準備。</p>}
             {nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{dueTime(nextTask) && `（${dueTime(nextTask)} 截止）`}</p>}
             {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}，{daysBetween(today, nextExam.s![0])} 天後<br />
               <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s} {nextExam.p.p}</a>
               <Route stations={stationsOf(nextExam.p, data)} today={today} compact /></div>}
             <div class="tools"><a class="btn pri" href="/plan#progress">查看備考進度與撞期</a></div>
           </> : <>
-            <p class="meta" style="margin-top:0">還沒有加入系所。挑選想報考的系所後，這裡會顯示備考進度、筆試撞期與下一個截止日。清單只儲存在這個瀏覽器。</p>
+            <p class="meta" style="margin-top:0">還沒有加入系所。</p>
             <div class="tools"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div>
           </>}
         </section>
@@ -183,8 +180,8 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <li><b>報考花費</b><span class="meta">報名費合計，依出發地算要跑幾趟、住幾晚</span></li>
           </ul>
           <div class="tools">{mine.length ? <a class="btn" href="/plan">看我的清單</a> : <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看範例清單</a>}</div></section>
-        <a class="tile tlink" href="/subjects"><h2>準備同一套科目，能報哪幾組？</h2><p class="meta" style="margin:0">選擇你準備的筆試科目，看哪些系所組的考科都在範圍內，哪些只差一類科目。</p><span class="more">依考科找系所 →</span></a>
-        <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有任何一組限定相關科系。看哪些組不限科系也不用補修、哪些錄取後要補修，以及同等學力與在職生的規定。</p><span class="more">跨考生與在職者 →</span></a>
+        <a class="tile tlink" href="/subjects"><h2>準備同一套科目，能報哪幾組？</h2><p class="meta" style="margin:0">選你準備的筆試科目，看哪些組的考科都在範圍內。</p><span class="more">依考科找系所 →</span></a>
+        <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有一組限定相關科系。哪些要補修，同等學力與在職生規定。</p><span class="more">跨考生與在職者 →</span></a>
         <section class="tile"><h2>尚未公告 116 學年度簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>
       </div>
     </div></main>

@@ -9,20 +9,19 @@ const none = rows.filter(r => !r.topics.length);
 <Base title="依考科找系所" description={`選擇你準備的筆試科目，看 ${nWritten} 個有筆試的心理、諮商、臨床碩士班中，哪些考科都在範圍內、哪些只差一類科目。`}>
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
     <h1>依考科找系所</h1>
-    <p class="ph-sub">準備同一套科目，可以報考哪幾組？選擇你準備的科目，看哪些系所組的筆試都在範圍內，哪些只差一類科目。</p>
+    <p class="ph-sub">準備同一套科目，可以報考哪幾組？</p>
   </div></div></div></section>
   <main class="wrap" id="main">
     <Subjects client:load rows={rows} topics={[...TOPICS]} notes={TOPIC_NOTE} />
     <section class="sec" id="no-exam">
       <h2>不考筆試<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{none.length} 組</span></h2>
-      <p class="lede" style="margin-bottom:12px">以書面審查、口試等方式評分，不考筆試。</p>
       <ul class="plist glist">{none.map(r => <li><a href={`/p/${r.k}`}>{r.s} {r.p}</a></li>)}</ul>
     </section>
-    <section class="sec prose" id="how">
-      <h2>怎麼歸類</h2>
+    <details class="sec prose ch-table" id="how">
+      <summary>科目怎麼歸類？</summary>
       <p>各校的科目名稱不同，本站依科目名稱與括號內註明的範圍歸類。例如「諮商心理學（含心理學、諮商理論與技術）」同時算「諮商與輔導」與「普通心理學」，「心理與教育統計學」算「研究法與統計」。</p>
       <ul>{TOPICS.map(t => <li><b>{t}</b>：{TOPIC_NOTE[t]}</li>)}</ul>
       <p>同一類科目在各校的範圍與難度仍可能不同，每組下方都列出簡章上的原始科目名稱。實際考科與配分以各校簡章為準，詳見各系所頁的「成績計算」。</p>
-    </section>
+    </details>
   </main>
 </Base>

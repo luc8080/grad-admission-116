@@ -9,10 +9,9 @@ const rows = compareRows();
 <Base title="系所比較" description="並排比較 2 到 4 個心理、諮商、臨床碩士班的名額、報名截止、考試日期、筆試科目、成績比重、跨考規定與報名人數。">
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
     <h1>系所比較</h1>
-    <p class="ph-sub">最多 4 組並排，比較名額、日期、筆試科目、成績比重、跨考規定與歷年報名人數。比較結果的網址可以直接分享。</p>
+    <p class="ph-sub">最多 4 組並排。</p>
   </div></div></div></section>
   <main class="wrap" id="main">
     <Compare client:load rows={rows} sampleKeys={sampleKeysOf(loadData())} />
-    <p class="src-note" style="margin-top:20px">資料整理自各校 116 學年度招生簡章；報名人數取自學校公布的統計表。詳細規定請點系所名稱看完整頁面，並以各校簡章為準。</p>
   </main>
 </Base>

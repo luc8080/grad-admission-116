@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Open the 帶走這份清單 panel on /plan at one of its tabs. */
+async function openTake(page: Page, tab: '傳給別人' | '我的其他裝置' | '行事曆') {
+  await page.getByRole('button', { name: '帶走這份清單' }).click();
+  await page.getByRole('button', { name: tab, exact: true }).click();
+}
 
 test('home shows a countdown and the season answer sheet', async ({ page }) => {
   await page.goto('/');
@@ -136,7 +142,6 @@ test('home states what the site offers under the new name', async ({ page }) => 
   await page.goto('/');
   await expect(page).toHaveTitle(/心理碩士班考季/);
   await expect(page.locator('.h-pitch h1')).toBeVisible();
-  await expect(page.locator('.trust')).toContainText('最後核對');
   await expect(page.locator('.brand')).toHaveText(/心理碩士班考季/);
 });
 
@@ -199,14 +204,15 @@ test('program pages show official admission statistics or say none were publishe
 
 test('past papers link to the official page, or say they are not public', async ({ page }) => {
   await page.goto('/p/ntu0488c');
-  await expect(page.locator('.pp a')).toHaveAttribute('href', /^https:\/\/exam\.lib\.ntu\.edu\.tw\//);
+  await expect(page.locator('.pp a').first()).toHaveAttribute('href', /^https:\/\/exam\.lib\.ntu\.edu\.tw\//);
+  await expect(page.locator('.pp a').nth(1)).toHaveText('腦與心智科學研究所考古題');
   await page.goto('/s/nthu');
   await expect(page.locator('.pp')).toContainText('試題不公開');
 });
 
 test('subjects page lists programs a set of subjects covers, and those one subject short', async ({ page }) => {
   await page.goto('/subjects');
-  await expect(page.locator('#main')).toContainText('選擇科目後');
+  await expect(page.locator('#main')).toContainText('科目旁的數字');
   await page.getByRole('button', { name: '普心＋研究法', exact: true }).click();
   await expect(page).toHaveURL(/t=/);
   const status = page.getByRole('status').filter({ hasText: '考科都在範圍內' });
@@ -275,7 +281,7 @@ test('compare says when the list has more groups than fit side by side', async (
   const keys = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.slice(0, 6).map((p: any) => p.k));
   await page.goto(`/compare?l=${keys.join('-')}`);
   await expect(page.locator('.cmp-t thead th[data-f]')).toHaveCount(4);
-  await expect(page.getByRole('status')).toContainText('共 6 組');
+  await expect(page.getByRole('status')).toContainText('一次最多並排 4 組');
 });
 
 test('a move link carries the list, ticks and 考區 to another browser', async ({ page, browser }) => {
@@ -284,6 +290,7 @@ test('a move link carries the list, ticks and 考區 to another browser', async 
   await page.reload();
   await page.locator('#progress .task input').first().check();
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await openTake(page, '我的其他裝置');
   await page.getByRole('button', { name: '複製轉移連結' }).click();
   await expect(page.locator('#move [role=status]')).toContainText('已複製');
   const url = await page.evaluate(() => navigator.clipboard.readText());
@@ -382,6 +389,7 @@ test('shared and compare links keep the list in the fragment, and old ?l= links 
   await page.goto('/plan');
   await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375', 'nthu6487f'])));
   await page.reload();
+  await openTake(page, '傳給別人');
   await expect(page.getByLabel('分享網址')).toHaveValue(/\/plan#l=ncku08375-nthu6487f$/);
   await expect(page.getByRole('link', { name: '並排比較' })).toHaveAttribute('href', '/compare#l=ncku08375-nthu6487f');
   const other = await (await page.context().browser()!.newContext()).newPage();
@@ -402,6 +410,7 @@ test('the one-off .ics is made in the browser without asking the server', async 
   await page.reload();
   const asked: string[] = [];
   page.on('request', r => asked.push(r.url()));
+  await openTake(page, '行事曆');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '下載一次性的 .ics 檔' }).click()]);
   expect(dl.suggestedFilename()).toBe('grad-admission-116.ics');
   const body = await (await import('node:fs')).promises.readFile((await dl.path())!, 'utf8');
@@ -414,6 +423,7 @@ test('an import that cannot be saved keeps the import screen', async ({ page, br
   await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375'])));
   await page.reload();
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await openTake(page, '我的其他裝置');
   await page.getByRole('button', { name: '複製轉移連結' }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
   const ctx = await browser.newContext();
@@ -444,6 +454,7 @@ test('an import that fails halfway puts the old list back', async ({ page, brows
   await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375'])));
   await page.reload();
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await openTake(page, '我的其他裝置');
   await page.getByRole('button', { name: '複製轉移連結' }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
   const ctx = await browser.newContext();
@@ -525,13 +536,14 @@ test('WAIT-07 WAIT-09 marking 備取 shows the waitlist registration and what to
   await page.reload();
   await expect(page.locator('#offers')).toContainText('若備取：3/24 17:00 前正、備取生網路登錄就讀意願');
   await expect(page.locator('#offers')).toContainText('若備取：免登記，等學校通知');
-  await expect(page.locator('#offers')).not.toContainText('遞補上了');
+  await expect(page.locator('#offers')).not.toContainText('遞補上');
   await page.locator('#offers tr').filter({ hasText: '中原' }).locator('select.st-pick').selectOption('wait');
-  await expect(page.locator('#offers tr').filter({ hasText: '中原' })).toContainText('遞補上了，請依學校通知的期限報到；完成後把標記改成已報到');
+  await expect(page.locator('#offers [role=status]')).toContainText('中原的遞補步驟');
+  await expect(page.locator('#offers tr').filter({ hasText: '中原' })).toContainText('遞補上、報到後改標「已報到」');
   await page.locator('#progress').getByRole('button', { name: /顯示其餘/ }).click();
   await expect(page.locator('#progress')).toContainText('正、備取生網路登錄就讀意願');
   await page.locator('#offers tr').filter({ hasText: '中原' }).locator('select.st-pick').selectOption('admit');
-  await expect(page.locator('#offers')).not.toContainText('遞補上了');
+  await expect(page.locator('#offers tr').filter({ hasText: '中原' })).not.toContainText('遞補上');
 });
 
 test('WAIT-07 a group marked 未錄取 drops its 若備取 line', async ({ page }) => {
@@ -570,6 +582,7 @@ test('LINK-01 LINK-03 中原 marked 正取 links its 報到 system and says what
   await page.goto('/plan');
   await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['cycu05558', 'nthu6487f'])); localStorage.setItem('ga116.status', JSON.stringify({ cycu05558: 'admit', nthu6487f: 'admit' })); localStorage.removeItem('ga116.done'); });
   await page.reload();
+  await expect(page.locator('#progress .task').first()).toBeVisible();
   const more = page.locator('#progress').getByRole('button', { name: /顯示其餘/ });
   if (await more.count()) await more.click();
   const cy = page.locator('#progress .task').filter({ hasText: '中原 完成錄取報到' });

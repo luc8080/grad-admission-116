@@ -119,11 +119,10 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
         </ul>
         {special.length > 0 && <details class="ch-table"><summary>依身分另需辦理（{special.length} 項）</summary>
           <ul class="plain-ul">{special.map(c => <li><span class="n">{fspan(`${c.st} ${c.en}`)}{c.en && tm(c.en) && ` ${tm(c.en)}`}</span> {c.step}<span class="meta">（{c.who}）</span></li>)}</ul>
-          <p class="meta">只有符合身分的考生需要辦理，所以不列入「我的清單」與行事曆。實際規定以簡章為準。</p></details>}
+          <p class="meta">只有符合身分的考生要辦，不列入我的清單與行事曆。</p></details>}
         {x && x.c.length > 0 && <>
           <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />
-          <p class="meta">科目後的比例依簡章原文；計算基準（占初試或占總成績）不同時，以各項說明為準。</p>
           <p class="more-row"><a href={`/compare#l=${p.k}`}>和其他系所組並排比較 →</a></p>
           {myTopics.length > 0 && <p class="more-row"><a href={`/subjects?t=${myTopics.map(encodeURIComponent).join(',')}`}>準備同樣的科目，還能報考哪些組？ →</a></p>}
         </>}
@@ -140,7 +139,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           </table></div>
           <p class="meta">報名人數為一般生，取自學校公布的統計表。{stCols.rate && '錄取率依學校原表，為錄取人數 ÷ 報名人數；學校沒有公布到考人數。'}{st.some(r => r.passed) && '† 為通過資格審查的人數。'}{st.some(r => r.whole) && '‡ 為全所合計，未分組。'}名額可能含甄試流用，詳見說明。</p>
           <details class="ch-table"><summary>各年度說明與出處</summary><ul class="plain-ul">{st.map(r => <li><b class="n">{r.year}</b> <a href={r.source_url} target="_blank" rel="noopener">{r.table}</a>{r.note && <div class="meta">{r.note}</div>}</li>)}</ul></details>
-        </> : <p class="meta">本站目前沒有找到學校公布的這個組的報名與錄取統計。</p>}
+        </> : <p class="meta">沒有找到學校公布的報名與錄取統計。</p>}
         <PastPapers code={p.c} school={p.s} id="papers" style="margin-top:28px" />
         {x?.r && <>
           <h2 id="req" style="margin-top:28px">報考須知</h2>
@@ -166,7 +165,6 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
       <aside>
         <div class="tile">
           <h2>撞期檢查與行事曆</h2>
-          <p class="meta" style="margin-top:0">加入清單後，可在「我的清單」檢查與其他系所的筆試是否撞期，並訂閱行事曆。</p>
           <div class="tools" style="margin-top:0"><a class="btn" href="/plan">前往我的清單</a></div>
         </div>
         <div class="tile" style="margin-top:16px"><h2>分享這個系所</h2>

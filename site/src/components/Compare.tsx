@@ -41,7 +41,7 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
       </select>}
       {sel.keys.length > 0 && keys && <button class="btn" onClick={() => set(sel.keys.filter(k => by[k]).slice(0, MAX))}>改用我的清單</button>}
     </div>
-    {cols.length === 0 ? <p class="lede">從上方選擇 2 到 4 個系所組。若已在「我的清單」加入系所，這裡會自動帶入前 4 組。</p> :
+    {cols.length === 0 ? <p class="lede">從上方選 2 到 4 組。</p> :
       <div class="tscroll"><table class="dtable cmp-t" style={{ '--n': cols.length } as Record<string, number>}>
         <thead><tr><th scope="col" class="cmp-h">項目</th>{cols.map(r => <th scope="col" data-f={r.f}>
           <div class="meta">{r.s} {r.city} <FieldTag f={r.f as Field} /></div>
@@ -51,7 +51,7 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
         <tbody>{ROWS.map(([f, label]) => <tr><th scope="row" class="cmp-h">{label}</th>{cols.map(r => <td class={f === 'q' || f === 'reg' || f === 'we' || f === 'wr' || f === 'iv' || f === 'fr' ? 'n' : ''}>
           {r[f]}{f === 'bg' && r.bgNote && <div class="meta">{r.bgNote}</div>}</td>)}</tr>)}</tbody>
       </table></div>}
-    {total > MAX && cur.length === MAX && <p class="meta" role="status">共 {total} 組，一次最多並排 {MAX} 組，先列出前 {MAX} 組。移除其中一組後，可從上方選單換成其他組。</p>}
+    {total > MAX && cur.length === MAX && <p class="meta" role="status">一次最多並排 {MAX} 組，先列出清單前 {MAX} 組。</p>}
     {cols.length === 1 && <p class="meta">再加入至少一組才能比較。</p>}
   </div>;
 }

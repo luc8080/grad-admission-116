@@ -71,7 +71,7 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試'], ['b', '背景要求'], ['o', '報名'], ['r', '推薦信']] as const).filter(([k]) => F[k] !== ALL);
   const nActive = active.length + (q ? 1 : 0);
   const empty = <div class="empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8M8 10.5h5" /></svg>
-    <p>沒有符合條件的系所</p><p class="meta" style="font-weight:400">可以放寬篩選條件，或改用其他關鍵字。</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL, r: ALL })}>清除篩選</button></div>;
+    <p>沒有符合條件的系所</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL, r: ALL })}>清除篩選</button></div>;
 
   const cell = (lab: string, v: string) => { const s = span(v); return s ? <div><small>{lab}</small><b class={`n${daysBetween(today, s[1]) < 0 ? ' past' : ''}`}>{fspan(v)}</b></div> : null; };
   // One element per program; CSS lays it out as a timeline row (wide) or a card (narrow), so nothing re-renders on resize.
@@ -99,7 +99,7 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
 
   return <main class="wrap" id="main">
     <h1>系所列表</h1>
-    <p class="lede" role="status">共 {data.P.length} 組，符合條件 <b class="n" style="color:var(--ink);font-size:20px">{ps.length}</b> 組。名額為一般生考試入學名額。<span class="wide-list">各系所排在同一條 11 月至 4 月的時間軸上，便於比較。</span></p>
+    <p class="lede" role="status">共 {data.P.length} 組，符合條件 <b class="n" style="color:var(--ink);font-size:20px">{ps.length}</b> 組。名額為一般生名額。</p>
     <div class="filters">
       <div class="frow">
         <input type="search" id="q" placeholder="搜尋學校、系所、城市" value={F.q} aria-label="搜尋" onInput={e => set({ q: (e.target as HTMLInputElement).value })} />

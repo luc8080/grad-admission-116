@@ -103,7 +103,7 @@ h2{font-family:var(--serif);font-size:21px;line-height:1.35;margin:0 0 12px;font
 .gadd.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}
 .key i{display:inline-block;vertical-align:-2px;margin-right:6px}
-.planx{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-areas:"list main" "tools main";grid-template-rows:auto 1fr;gap:20px 32px;align-items:start}
+.planx{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-areas:"list main";gap:20px 32px;align-items:start}
 .a-list{grid-area:list}.a-main{grid-area:main}.a-tools{grid-area:tools;display:grid;gap:16px}
 .a-main .sec:first-child{margin-top:0}
 .hang{display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
@@ -193,7 +193,7 @@ dialog::backdrop{background:rgba(20,20,22,.5)}
 .src{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding:12px 0 0}
 .empty{padding:40px 20px;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 footer{font-size:14px;color:var(--mut);padding-block:24px 110px;border-top:1px solid var(--ink)}
-@media(max-width:900px){.h-top{grid-template-columns:minmax(0,1fr)}.bento{grid-template-columns:minmax(0,1fr)}.planx{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "main" "tools"}}
+@media(max-width:900px){.h-top{grid-template-columns:minmax(0,1fr)}.bento{grid-template-columns:minmax(0,1fr)}.planx{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "main"}}
 @media(max-width:700px){
 .filters{position:static}
 .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
@@ -749,3 +749,26 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 @media(max-width:700px){.task-b{grid-column:3;justify-content:flex-start}.task.ro .task-b{grid-column:2}}
 .offers-t tr.hit td{background:var(--soft)}.offers-t tr.hit td:first-child{box-shadow:inset 3px 0 0 var(--coral)}
 .offers-t .nw{white-space:nowrap}
+
+/* 我的清單: actions in the header, one 帶走 panel, a one-line section bar, and 要處理的事 */
+.ph-acts{margin:0}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.tools-note{align-self:center}
+.task .d.rng{font-size:18px;line-height:1.15}
+.take{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0 16px;margin:4px 0 20px}
+.take .seg{margin-bottom:12px}
+.take .tools{margin-top:12px}
+.take .meta{margin:10px 0 0}
+.pj{position:sticky;top:60px;z-index:5;background:var(--bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 16px;padding-top:4px}
+.pj::-webkit-scrollbar{display:none}
+.pj a{flex:none}
+.todo{list-style:none;margin:-12px 0 28px;padding:0;border-top:1px solid var(--line)}
+.todo li{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.todo .k{font-size:13px;color:var(--mut);font-weight:700}
+.todo .k.r{color:var(--red)}
+.todo .due{color:var(--red);font-weight:700;margin-left:8px;white-space:nowrap}
+.todo-b{display:flex;gap:6px;justify-content:flex-end}
+@media(max-width:600px){.todo li{grid-template-columns:3.4em minmax(0,1fr)}.todo-b{grid-column:2;justify-content:flex-start}.ph-acts .btn{padding:6px 12px;min-height:40px}}
+@media(max-width:700px){.pj{top:64px;margin-inline:-16px;padding-inline:16px}}
+.a-main .sec{scroll-margin-top:110px}
+@media print{.take,.todo,.pj{display:none}}

@@ -72,14 +72,13 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status:
     const mine = ps.filter(p => p.c === c);
     // Letters with their own deadline get their own step below; the old hint stays only for programs without one.
     const recs = mine.filter(p => !data.L?.[p.k]?.due).map(p => hints[p.k]?.rec).filter(Boolean);
-    const docs = mine.some(p => hints[p.k]?.docs);
     const seenEv: Record<string, number> = {};
     for (const d of data.D.filter(d => d.c === c)) {
       // A second cutoff of the same kind (清大's two uploads) gets its own id; the first keeps the old one so saved ticks stay.
       const nth = seenEv[d.ev] = (seenEv[d.ev] ?? -1) + 1;
       const time = tm(d.en) ? `截止 ${tm(d.en)}` : '';
       const extra = d.ev === 'document_upload' || (d.ev === 'registration' && !data.D.some(x => x.c === c && x.ev === 'document_upload'))
-        ? [docs && '依簡章準備應繳資料', recs.length && `推薦信：${[...new Set(recs)].join('／')}`].filter(Boolean).join('；') : '';
+        ? (recs.length ? `推薦信：${[...new Set(recs)].join('／')}` : '') : '';
       // Registration, fees and documents are owed per group (政大 asks each 系所 to be registered and paid separately), so
       // the tick belongs to the group: adding or removing another group of the school never moves it. Ticks saved under the
       // old school-level id are moved once by migrateDone.

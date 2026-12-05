@@ -28,7 +28,7 @@ const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note]
     <div class="stat-row">
       {GROUPS.map(g => <a class="stile" href={`#${ID[g]}`} style="text-decoration:none;color:inherit"><small>{g}</small><b class="n">{by(g).length}</b><span>{LEAD[g].split('，')[0]}</span></a>)}
     </div>
-    <p class="src-note">共 {rows.length} 組。沒有任何一組限定「相關科系畢業」才能報考。整理自各校 116 學年度簡章；補修科目與學分常由系所在錄取後認定，報名前請以簡章與系所公告為準。</p>
+    <p class="src-note">共 {rows.length} 組，沒有一組限定相關科系畢業。補修科目常由系所在錄取後認定。</p>
 
     {GROUPS.map(g => <section class="sec" id={ID[g]}>
       <h2>{g}<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{by(g).length} 組</span></h2>
