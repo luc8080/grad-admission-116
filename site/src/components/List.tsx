@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useSelection, useToday } from '../lib/hooks';
 import { toggleKey } from '../lib/store';
 import { FieldTag, ProgramName } from './Visual';
-import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, fspan, md, pd, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
+import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
 
 type Sort = 'reg' | 'we' | 'fr' | 'q' | 's';
 const SORTS: Sort[] = ['reg', 'we', 'fr', 'q', 's'];
@@ -40,7 +40,7 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   const regEnd = (p: Program) => { const r = reg[p.c]; return r ? deadlineEnd(r.en) : null; };
   const isOpen = (p: Program) => { const e = regEnd(p); return !!e && +e >= now; };
   const q = F.q.trim();
-  const ps = data.P.filter(p => (F.f === ALL || p.f === F.f) && (F.rg === ALL || p.rg === F.rg) && (F.w === ALL || (F.w === '有筆試') === !!span(p.we)) && (F.b === ALL || bg[p.k] === F.b) && (F.o === ALL || isOpen(p)) && (!q || (p.s + p.sf + p.p + p.city).includes(q)));
+  const ps = data.P.filter(p => (F.f === ALL || p.f === F.f) && (F.rg === ALL || p.rg === F.rg) && (F.w === ALL || (F.w === '有筆試') === !!span(p.we)) && (F.b === ALL || bg[p.k] === F.b) && (F.o === ALL || isOpen(p)) && matches(p, q));
   const far = new Date(2099, 0);
   const sk: Record<Sort, (p: Program) => Date | number | string> = { reg: p => { const e = regEnd(p); return e ? (isOpen(p) ? +e : 1e15 + +e) : 2e15; }, we: p => span(p.we)?.[0] || far, fr: p => span(p.fr)?.[0] || far, q: p => -(parseInt(p.q.replace(/\D/g, '')) || 0), s: p => p.c };
   ps.sort((x, y) => { const a = sk[F.sort](x), b = sk[F.sort](y); return a < b ? -1 : a > b ? 1 : 0; });

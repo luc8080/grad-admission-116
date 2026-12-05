@@ -1,6 +1,6 @@
 // Preparation progress: dated steps derived from the data, ticked off by the visitor (stored only in this browser).
 import { useEffect, useState } from 'preact/hooks';
-import { type Data, type Program, deadlineEnd, span, tm } from './model';
+import { type Data, type Program, deadlineEnd, msWhen, span, tm } from './model';
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
 export type ReqHints = Record<string, { docs?: boolean; rec?: string }>;
@@ -21,6 +21,8 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
   registration: { title: '完成網路報名', kind: 'deadline' },
   payment: { title: '繳交報名費', kind: 'deadline' },
   document_upload: { title: '上傳或寄送審查資料', kind: 'deadline' },
+  admission_ticket: { title: '列印准考證', kind: 'result' },
+  exam_room_notice: { title: '查看試場公告', kind: 'result' },
   we: { title: '筆試', kind: 'exam' },
   wr: { title: '查看初試放榜／口試名單', kind: 'result' },
   iv: { title: '口試', kind: 'exam' },
@@ -46,6 +48,9 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
         ? [docs && '依簡章準備應繳資料', recs.length && `推薦信：${[...new Set(recs)].join('／')}`].filter(Boolean).join('；') : '';
       push(`${c}|${d.ev}`, d.en, d.ev, d.s, [time, names].filter(Boolean).join('・'), extra || undefined);
     }
+    // Before the exam: tickets and room notices (score review and enrolment only matter to some, so they stay off the checklist).
+    data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))
+      .forEach((m, i) => push(`${c}|${m.ev}|${i}`, msWhen(m), m.ev, m.s, m.n));
   }
   for (const p of ps) for (const step of ['we', 'wr', 'iv', 'fr'] as const) push(`${p.k}|${step}`, p[step], step, p.s, p.p);
   return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));

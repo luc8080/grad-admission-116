@@ -21,6 +21,12 @@ export interface Program {
   rg: Region;
 }
 export interface Deadline { c: string; s: string; ev: 'registration' | 'payment' | 'document_upload'; st: string; en: string; n: string }
+/** School-wide dates after registration: printing the admission ticket, the exam-room notice, score review, enrolment. */
+export type MilestoneEv = 'admission_ticket' | 'exam_room_notice' | 'score_review' | 'enrollment';
+export interface Milestone { c: string; s: string; ev: MilestoneEv; st: string; en: string; n: string }
+export const MSN: Record<MilestoneEv, string> = { admission_ticket: '列印准考證', exam_room_notice: '試場公告', score_review: '成績複查', enrollment: '錄取報到' };
+/** When a milestone matters: tickets and notices from the day they appear, review and enrolment by their last day. */
+export const msWhen = (m: Milestone) => (m.ev === 'score_review' || m.ev === 'enrollment' ? m.en || m.st : m.st || m.en);
 export interface Session { id: number; d: string; a: string; b: string; sj: string }
 export interface School { code: string; s: string; sf: string; en: string; city: string }
 export interface Component { cp: string; sj: { t: string; w: string }[]; w: string; role: string; n: string }
@@ -29,6 +35,7 @@ export type Extras = Record<string, { c: Component[]; r?: Requirement }>;
 export interface Data {
   P: Program[];
   D: Deadline[];
+  M: Milestone[];
   T: Session[];
   schools: School[];
   verified: string;
@@ -39,6 +46,24 @@ export const WK = '日一二三四五六';
 export const EVN: Record<Deadline['ev'], string> = { registration: '網路報名截止', payment: '繳費截止', document_upload: '資料上傳／寄件截止' };
 export const FIELDS: Field[] = ['諮商', '臨床', '心理學', '認知神經'];
 export const REGIONS: Region[] = ['北', '中', '南', '東'];
+
+// ---- search ----
+/** 台／臺 are the same character to a searcher; spacing and case should not matter either. */
+export const norm = (s: string) => s.replace(/臺/g, '台').replace(/\s+/g, '').toLowerCase();
+/** Everyday names that are not substrings of the official short or full name. */
+const ALIAS: Record<string, string> = {
+  ntu: '台灣大學', ntnu: '台師大', nycu: '陽明交大', ncnu: '暨大', ncyu: '嘉大', ncue: '彰化師大', nknu: '高師大 高雄師大',
+  ntue: '北教大 國北教 北教', utaipei: '北市大 北市', ntcu: '台中教大', nutn: '台南大', nptu: '屏大', fju: '輔仁',
+  cycu: '中原大', tcu: '慈大', ntunhs: '北護大 護理',
+};
+const hay: Record<number, string> = {};
+/** Whether a program matches every space-separated word of the query. */
+export function matches(p: Program, q: string) {
+  const words = q.split(/\s+/).map(norm).filter(Boolean);
+  if (!words.length) return true;
+  const h = hay[p.id] ??= norm(`${p.s}${p.sf}${p.p}${p.city}${ALIAS[p.c] || ''}${p.c}`);
+  return words.every(w => h.includes(w));
+}
 export const SEASON_START = new Date(2026, 10, 1);
 export const SEASON_END = new Date(2027, 3, 30);
 
@@ -124,6 +149,34 @@ export const deadlineEnd = (en: string) => {
   return t == null ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59) : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t);
 };
 /** Deadlines not yet passed at `now` (compared to the minute when a time is given), optionally limited to some schools. */
+export type UpKind = 'deadline' | 'ticket' | 'exam' | 'result' | 'after';
+export interface Upcoming { c: string; s: string; day: Date; until: Date; time: string; label: string; note: string; kind: UpKind }
+const endOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
+/**
+ * Everything still ahead at `now`, school by school: registration steps, admission tickets and exam-room notices,
+ * written exams and results (for the given programs only), then score review and enrolment.
+ * The order follows the season by itself, so the home page needs no notion of "phase".
+ */
+export function upcomingEvents(data: Data, now: Date, keys?: Set<string>): Upcoming[] {
+  const ps = keys ? data.P.filter(p => keys.has(p.k)) : data.P;
+  const codes = new Set(ps.map(p => p.c));
+  const out: Upcoming[] = [];
+  for (const d of data.D) { const day = pd(d.en); if (day && codes.has(d.c)) out.push({ c: d.c, s: d.s, day, until: deadlineEnd(d.en)!, time: tm(d.en), label: EVN[d.ev], note: d.n, kind: 'deadline' }); }
+  for (const m of data.M) {
+    const w = msWhen(m), day = pd(w); if (!day || !codes.has(m.c)) continue;
+    const cut = m.ev === 'score_review' || m.ev === 'enrollment';
+    out.push({ c: m.c, s: m.s, day, until: cut ? deadlineEnd(w)! : endOfDay(day), time: tm(w), label: MSN[m.ev] + (cut ? '截止' : ''), note: m.n, kind: cut ? 'after' : 'ticket' });
+  }
+  const seen = new Set<string>();
+  for (const p of ps) for (const [v, label, kind] of [[p.we, '筆試', 'exam'], [p.wr, '初試放榜', 'result'], [p.fr, '放榜', 'result']] as const) {
+    const sp = span(v); if (!sp) continue;
+    const id = `${p.c}|${label}|${ymd(sp[0])}`; if (seen.has(id)) continue; seen.add(id);
+    const n = ps.filter(q => q.c === p.c && span(q[label === '筆試' ? 'we' : label === '放榜' ? 'fr' : 'wr'])?.[0].getTime() === sp[0].getTime()).length;
+    out.push({ c: p.c, s: p.s, day: sp[0], until: endOfDay(label === '筆試' ? sp[1] : sp[0]), time: '', label, note: n > 1 ? `${n} 組` : p.p, kind });
+  }
+  return out.filter(e => e.until >= now).sort((x, y) => +x.day - +y.day || +x.until - +y.until || x.c.localeCompare(y.c));
+}
+
 export function upcomingDeadlines(data: Data, now: Date, codes?: Set<string>) {
   return data.D
     .map(d => ({ ...d, e: pd(d.en) }))

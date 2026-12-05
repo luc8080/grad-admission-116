@@ -64,3 +64,43 @@ describe('dates', () => {
     expect(seasonPos(new Date(2030, 0, 1))).toBe(100);
   });
 });
+
+describe('search', () => {
+  it('treats 台 and 臺 alike, knows everyday names and needs every word', async () => {
+    const { matches } = await import('../src/lib/model');
+    const { loadData } = await import('../src/lib/load');
+    const P = loadData().P;
+    const hit = (q: string) => P.filter(p => matches(p, q)).map(p => p.c);
+    for (const q of ['臺大', '台大', '台灣大學', '臺灣大學', 'NTU']) expect(hit(q), q).toContain('ntu');
+    expect(new Set(hit('臺大 臨床'))).toEqual(new Set(['ntu']));
+    expect(hit('北市大')).toContain('utaipei');
+    expect(hit('高師大')).toContain('nknu');
+    expect(hit('台師大')).toContain('ntnu');
+    expect(hit('  ')).toHaveLength(P.length);
+    expect(hit('不存在的學校')).toHaveLength(0);
+  });
+});
+
+describe('upcoming events', () => {
+  it('moves from registration to tickets, exams and results as the season goes on', async () => {
+    const { upcomingEvents } = await import('../src/lib/model');
+    const at = (s: string) => upcomingEvents(data, new Date(s));
+    expect(at('2026-12-01T09:00:00')[0].kind).toBe('deadline');
+    const jan = at('2027-01-05T09:00:00');
+    expect(jan.some(e => e.label === '列印准考證')).toBe(true);
+    expect(jan.some(e => e.kind === 'exam')).toBe(true);
+    expect(jan.every(e => +e.until >= +new Date('2027-01-05T09:00:00'))).toBe(true);
+    expect(jan.some(e => e.s === '成大' && e.label === '網路報名截止')).toBe(false);
+    const apr = at('2027-04-01T09:00:00');
+    expect(apr.every(e => e.kind === 'result' || e.kind === 'after' || e.kind === 'exam')).toBe(true);
+    for (let i = 1; i < jan.length; i++) expect(+jan[i].day).toBeGreaterThanOrEqual(+jan[i - 1].day);
+  });
+  it('limits exams and results to the chosen programs but keeps their school dates', async () => {
+    const { upcomingEvents } = await import('../src/lib/model');
+    const one = data.P.find(p => p.c === 'ntnu')!;
+    const ev = upcomingEvents(data, new Date('2026-12-10T00:00:00'), new Set([one.k]));
+    expect(ev.length).toBeGreaterThan(0);
+    expect(ev.every(e => e.c === 'ntnu')).toBe(true);
+    expect(ev.some(e => e.label === '列印准考證')).toBe(true);
+  });
+});

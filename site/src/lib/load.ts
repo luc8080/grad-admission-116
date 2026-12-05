@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import type { Component, Data, Extras, Field, Program, Region, Requirement } from './model';
+import { type Component, type Data, type Extras, type Field, type Program, type Region, type Requirement, pd } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -171,12 +171,16 @@ export function loadData(): Data {
   });
   if (new Set(P.map(p => p.k)).size !== P.length) throw new Error('duplicate program keys');
   const codes = new Set(P.map(p => p.c));
-  const D = read('schedule.csv').map((r, i) => {
+  const S = read('schedule.csv').map((r, i) => {
     const v = ScheduleRow.safeParse(r);
     if (!v.success) throw new Error(`schedule.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);
     return v.data;
-  }).filter(r => codes.has(r.code) && ['registration', 'payment', 'document_upload'].includes(r.event))
+  }).filter(r => codes.has(r.code));
+  const D = S.filter(r => ['registration', 'payment', 'document_upload'].includes(r.event))
     .map(r => ({ c: r.code, s: sch[r.code].name_zh_short, ev: r.event as Data['D'][number]['ev'], st: r.start, en: r.end, n: r.note }));
+  // Only dated rows: "遞補至開學日" style notes have no date to show.
+  const M = S.filter(r => ['admission_ticket', 'exam_room_notice', 'score_review', 'enrollment'].includes(r.event) && (pd(r.start) || pd(r.end)))
+    .map(r => ({ c: r.code, s: sch[r.code].name_zh_short, ev: r.event as Data['M'][number]['ev'], st: r.start, en: r.end, n: r.note }));
   const pid = new Map(P.map(p => [`${p.c}|${p.p}`, p.id]));
   const T = read('exam_timetable.csv').map((r, i) => {
     const v = TimetableRow.safeParse(r);
@@ -186,7 +190,7 @@ export function loadData(): Data {
     return { id, d: r.date, a: r.start, b: r.end, sj: r.subject };
   });
   const schools = [...codes].map(code => ({ code, s: sch[code].name_zh_short, sf: sch[code].name_zh, en: sch[code].name_en, city: CITY[code] }));
-  cache = { P, D, T, schools, verified: VERIFIED, unpub: UNPUBLISHED };
+  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED };
   return cache;
 }
 

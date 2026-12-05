@@ -1,7 +1,7 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import type { Data, Session } from './model';
+import { type Data, type Session, msWhen } from './model';
 
-export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'>, keys: string[], now = new Date()): string {
+export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M'>>, keys: string[], now = new Date()): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
   const ps = [...new Set(keys)].map(k => byKey[k]).filter(Boolean);
   const reg: Record<string, Data['D'][number]> = {};
@@ -30,6 +30,8 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'>, keys: s
   };
   for (const p of ps) {
     const r = reg[p.c];
+    for (const [i, m] of (data.M || []).filter(m => m.c === p.c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice')).entries())
+      ev(`${m.ev}|${p.c}|${i}`, `【${m.ev === 'admission_ticket' ? '准考證' : '試場公告'}】${p.s} 碩士班`, msWhen(m), m.n, 0);
     if (r) ev(`reg|${p.c}`, `【報名截止】${p.s} 碩士班 ${(r.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), r.en, `網路報名：${r.st} – ${r.en}\n${r.n}`, 3);
     const times = (sess[p.id] || []).map(t => t.a ? `${t.d} ${t.a}–${t.b} ${t.sj}` : `${t.d} 各科時段尚未公告`).join('\n');
     const head = `${p.sf} ${p.p}\n一般生名額 ${p.q || '未載明'}`;

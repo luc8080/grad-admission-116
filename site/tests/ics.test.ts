@@ -30,4 +30,8 @@ describe('buildIcs', () => {
     const uids = (s: string) => s.match(/^UID:.*$/gm);
     expect(uids(again)).toEqual(uids(ics));
   });
+  it('adds the admission-ticket date once per school', () => {
+    const n = (ics.match(/SUMMARY:【准考證】台大/g) || []).length;
+    expect(n).toBe(data.M.filter(m => m.c === 'ntu' && m.ev === 'admission_ticket').length);
+  });
 });

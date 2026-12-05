@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
 import {
   type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, fd, md, seasonDays, seasonPos,
-  sessionsOf, span, tm, upcomingDeadlines, wk, ymd,
+  type Upcoming, sessionsOf, span, tm, upcomingEvents, wk, ymd,
 } from '../lib/model';
 import { Route, stationsOf } from './Visual';
 import { dueTime, nextOf, tasksOf, useDone } from '../lib/progress';
@@ -43,13 +43,17 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
 
   const mine = data.P.filter(p => sel.keys.includes(p.k));
   const cl = clashes(mine, sess);
-  const myDl = mine.length ? upcomingDeadlines(data, now, new Set(mine.map(p => p.c))) : [];
-  const allDl = upcomingDeadlines(data, now);
-  const nx = myDl[0] || allDl[0];
+  const [scope, setScope] = useState<'mine' | 'all'>('mine');
+  const onMine = mine.length > 0 && scope === 'mine';
+  const myUp = useMemo(() => mine.length ? upcomingEvents(data, now, new Set(mine.map(p => p.k))) : [], [data, now, sel.keys.join()]);
+  const allUp = useMemo(() => upcomingEvents(data, now), [data, now]);
+  // The countdown shows the next thing to act on (a cutoff, a ticket to print, an exam), not a result to wait for.
+  const act = (u: Upcoming) => u.kind === 'deadline' || u.kind === 'ticket' || u.kind === 'exam';
+  const nx = myUp.find(act) || allUp.find(act);
   // One row per school and day: a school's registration, payment and upload cutoffs on the same day read as one errand.
-  const dlg: { e: Date; c: string; s: string; items: typeof allDl }[] = [];
-  for (const d of allDl) { const g = dlg.find(g => ymd(g.e) === ymd(d.e) && g.c === d.c); if (g) g.items.push(d); else dlg.push({ e: d.e, c: d.c, s: d.s, items: [d] }); }
-  const dl = dlg.slice(0, 5);
+  const dlg: { e: Date; c: string; s: string; items: Upcoming[] }[] = [];
+  for (const d of onMine ? myUp : allUp) { const g = dlg.find(g => ymd(g.e) === ymd(d.day) && g.c === d.c); if (g) g.items.push(d); else dlg.push({ e: d.day, c: d.c, s: d.s, items: [d] }); }
+  const dl = dlg.slice(0, 6);
   const tasks = tasksOf(data, mine);
   const nDone = tasks.filter(t => done.has(t.id)).length;
   const nextTask = nextOf(tasks, now, t => done.has(t.id));
@@ -57,6 +61,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const grp: Record<string, { s: string; label: string; n: number }> = {};
   for (const e of by[ymd(pickedDate)] || []) (grp[e.type + e.s] ||= { s: e.s, label: e.label, n: 0 }).n++;
   const badge = (n: number) => n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : <span class="badge b-mut">{n} 天後</span>;
+  const soon = (n: number) => <span class="badge b-mut">{n === 0 ? '今天' : `${n} 天後`}</span>;
   const N = seasonDays();
   const rel = (d: Date) => { const n = daysBetween(today, d); return n === 0 ? '今天' : n > 0 ? `${n} 天後` : `${-n} 天前`; };
   const tipOf = (d: Date) => {
@@ -86,9 +91,9 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           <div class="h-cta"><a class="hbtn" href="/list?sort=reg">找系所</a>{!mine.length && <a class="hbtn on" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a>}</div>
         </div>
         <div class="h-count">{nx ? <>
-          <p class="eyebrow">{myDl[0] ? '我的清單・最近截止' : '全部系所・最近截止'}</p>
-          <div class="count"><span class="n">{daysBetween(today, nx.e)}</span><span>天</span></div>
-          <p class="what">{nx.s} {EVN[nx.ev]}<small><span class="n" style="font-size:18px">{md(nx.e)}</span>{wk(nx.e)} {tm(nx.en)}{nx.n ? `・${nx.n}` : ''}</small></p>
+          <p class="eyebrow">{myUp.some(act) ? '我的清單' : '全部系所'}・{nx.kind === 'deadline' ? '最近截止' : '下一件事'}</p>
+          <div class="count"><span class="n">{daysBetween(today, nx.day)}</span><span>天</span></div>
+          <p class="what">{nx.s} {nx.label}<small><span class="n" style="font-size:18px">{md(nx.day)}</span>{wk(nx.day)} {nx.time}{nx.note ? `・${nx.note}` : ''}</small></p>
         </> : <p class="what">目前沒有即將截止的項目</p>}</div>
         <div class="stats">
           <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
@@ -123,14 +128,17 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
     </div></section>
 
     <main class="wrap" id="main"><div class="bento">
-      <section class="tile"><h2>即將截止</h2>
+      <section class="tile"><div class="sec-h"><h2>接下來</h2>
+        {mine.length > 0 && <div class="seg" role="group" aria-label="範圍"><button class="chip" aria-pressed={onMine} onClick={() => setScope('mine')}>我的清單</button><button class="chip" aria-pressed={!onMine} onClick={() => setScope('all')}>全部</button></div>}</div>
         {dl.map(g => <div class="hang">
           <span class="d n">{md(g.e)}<small>週{WK[g.e.getDay()]}</small></span>
           <span class="t"><a href={`/s/${g.c}`} class="hl">{g.s}</a>
-            {g.items.map(d => <small>{EVN[d.ev]}{tm(d.en) && <> <span class="n">{tm(d.en)}</span></>}</small>)}</span>
-          {badge(daysBetween(today, g.e))}
+            {g.items.map(d => <small>{d.label}{d.time && <> <span class="n">{d.time}</span></>}{(d.kind === 'exam' || d.kind === 'result') && d.note && <span class="meta">・{d.note}</span>}</small>)}</span>
+          {g.items.some(d => d.kind === 'deadline' || d.kind === 'after') ? badge(daysBetween(today, g.e)) : soon(daysBetween(today, g.e))}
         </div>)}
-        {dlg.length > dl.length && <p class="more-row"><a href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D">依報名截止查看所有尚可報名的系所 →</a></p>}
+        {!dl.length && <p class="meta">目前沒有排定的日期。</p>}
+        {onMine ? <p class="more-row"><a href="/plan#progress">查看完整備考進度 →</a></p>
+          : allUp.some(u => u.kind === 'deadline' && u.label === EVN.registration) && <p class="more-row"><a href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D">依報名截止查看所有尚可報名的系所 →</a></p>}
       </section>
       <div class="col">
         <section class="tile"><h2>我的清單</h2>
