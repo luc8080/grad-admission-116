@@ -565,3 +565,15 @@ test('QUERY-06 輔大 school page says 查詢應考號碼 and never asks to prin
   await page.goto('/s/ntu');
   await expect(page.locator('#dates')).toContainText('列印准考證');
 });
+
+test('LINK-01 LINK-03 中原 marked 正取 links its 報到 system and says what is still owed; 清大 gets no link', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['cycu05558', 'nthu6487f'])); localStorage.setItem('ga116.status', JSON.stringify({ cycu05558: 'admit', nthu6487f: 'admit' })); localStorage.removeItem('ga116.done'); });
+  await page.reload();
+  const more = page.locator('#progress').getByRole('button', { name: /顯示其餘/ });
+  if (await more.count()) await more.click();
+  const cy = page.locator('#progress .task').filter({ hasText: '中原 完成錄取報到' });
+  await expect(cy.locator('a.go')).toHaveAttribute('href', 'https://icare.cycu.edu.tw');
+  await expect(cy).toContainText('線上完成後仍要：');
+  await expect(page.locator('#progress .task').filter({ hasText: '清大 完成錄取報到' }).locator('a.go')).toHaveCount(0);
+});

@@ -1,6 +1,6 @@
 # 複查與報到的系統連結
 
-狀態：draft｜前綴：LINK｜對應程式：`site/src/components/Plan.tsx` 的 `linkOf`／`go`、`site/src/lib/load.ts`、新檔 `site/src/lib/modes.ts`
+狀態：done｜前綴：LINK｜對應程式：`site/src/components/Plan.tsx` 的 `linkOf`／`go`、`site/src/lib/load.ts`、新檔 `site/src/lib/modes.ts`
 
 ## 問題
 放榜後，考生要在幾天內申請成績複查或完成報到。待辦清單已列出這兩步的期限，卻不給「前往系統」連結：各校辦法不同，有的線上申請，有的要郵寄、傳真或到校，給錯連結會讓人以為線上送出就完成了。結果考生還得自己翻簡章找系統。

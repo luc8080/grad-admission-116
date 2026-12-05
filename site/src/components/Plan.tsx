@@ -11,6 +11,7 @@ import { costOf } from '../lib/cost';
 import type { Region } from '../lib/model';
 import { buildIcs } from '../lib/ics';
 import { lastText, waitFor, waitLine } from '../lib/waitlist';
+import { type ModeStep, stepLink } from '../lib/modes';
 import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, md, overlaps, ivClashes, phaseOf, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, mergeDone, migrateDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
@@ -158,10 +159,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     return n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : null;
   };
   // The official system where this step is done, when the brochure names one (checked https *.edu.tw links only).
-  // Review and enrolment are left out: whether a school's system does the step itself (not by post or in person) differs by
-  // school and by step, and a wrong link misleads more than none. Their verified links stay in data/action_links.csv.
+  // Review and enrolment get one only where the brochure says that step is done online (data/step_modes.csv, see modes.ts):
+  // elsewhere it is done by post or in person, and a wrong link misleads more than none.
   const ACT: Record<string, ActionKind> = { registration: 'registration', payment: 'registration', document_upload: 'registration', admission_ticket: 'ticket', exam_room_notice: 'ticket', wr: 'results', fr: 'results' };
   const linkOf = (t: Task) => { const [k, step] = t.id.split('|'); const c = byKey[k]?.c ?? k; const a = ACT[step];
+    // 複查 and the first 報到 step: only where the brochure says the step is done online (specs/step-links.md).
+    if (byKey[k] && (step === 'review' || t.id === `${k}|enrol`)) return stepLink(byKey[k], step as ModeStep, data.SM, links[c]);
     return a ? links[c]?.[a] ?? (a === 'ticket' ? links[c]?.registration : undefined) : undefined; };
   const go = (t: Task) => { const u = linkOf(t); const w = u?.query ? '線上查詢' : '前往系統';
     return u && !isDone(t) && endsAt(t) >= +now ? <a class="badge b-mut go" href={u.url} target="_blank" rel="noopener" aria-label={`${t.who}${t.title}：${w}（學校網站，另開視窗）`}>{w}</a> : null; };

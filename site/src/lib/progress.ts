@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { enrolmentsFor } from './offers';
 import { waitFor, waitId } from './waitlist';
+import { modeFor, modeHint } from './modes';
 import type { Status } from './store';
 import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, ticketEnd, ticketHint, ticketTitle, ticketWin, tm, ymd } from './model';
 export { letterHint };
@@ -122,7 +123,7 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status:
     if (st === 'admit' || st === 'enrolled') {
       enrolmentsFor(p, data.M).forEach((m, i) => push(i ? `${p.k}|enrol|${i}` : `${p.k}|enrol`, m.en ? `${m.st && m.st !== m.en ? `${m.st}~` : ''}${m.en}` : m.st, 'enrol', p.s,
         [tm(m.en || m.st) && `截止 ${tm(m.en || m.st)}`, p.p].filter(Boolean).join('，'),
-        m.n, i ? '完成後續報到步驟' : undefined));
+        [m.n, !i && modeHint(modeFor(p, 'enrol', data.SM))].filter(Boolean).join('；') || undefined, i ? '完成後續報到步驟' : undefined));
     }
     // 備取: the registration the brochure requires to stay on the waitlist (中原 登錄就讀意願 by 3/24 17:00), only when marked.
     if (st === 'wait') waitFor(p, data.W).reg.forEach((w, i) => push(waitId(p.k, i), w.st ? `${w.st}~${w.en}` : w.en, 'wait', p.s,
@@ -134,7 +135,7 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status:
     const passed = (stage: string) => st === 'admit' || st === 'enrolled' || st === 'declined' || (stage === '初試' && st === 'pass1');
     const want = (r: Review) => !passed(r.stage) && ((r.stage === '初試' && st === 'out1') || (r.stage === '最終' && (st === 'out' || st === 'wait')) || (before(r) && !(r.stage === '最終' && st === 'out1')));
     for (const stage of ['初試', '最終'] as const) data.R?.filter(r => r.k === p.k && r.stage === stage && want(r)).forEach((r, i) => push(`${p.k}|review|${stage}${i ? `|${i}` : ''}`,
-      r.st && r.en ? `${r.st}~${r.en}` : r.en || r.st, 'review', p.s, [tm(r.en) && `截止 ${tm(r.en)}`, p.p].filter(Boolean).join('，'), [r.how, r.fee].filter(Boolean).join('；') || undefined));
+      r.st && r.en ? `${r.st}~${r.en}` : r.en || r.st, 'review', p.s, [tm(r.en) && `截止 ${tm(r.en)}`, p.p].filter(Boolean).join('，'), [r.how, r.fee, modeHint(modeFor(p, 'review', data.SM))].filter(Boolean).join('；') || undefined));
   }
   const cut = Object.fromEntries(ps.map(p => [p.k, cutAfter(p, status[p.k])]).filter(([, d]) => d)) as Record<string, Date>;
   const kept = out.filter(t => { const c = cut[t.id.split('|')[0]]; return !c || t.d[0] <= c || /\|review\b/.test(t.id); });

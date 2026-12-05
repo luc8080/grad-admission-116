@@ -1,0 +1,55 @@
+code,program,step,mode,extra,evidence,note
+nthu,全部,review,online,,text/nthu.txt:834–845,一律以網路申請，由原報名網頁「其他作業」登入；繳費同報名費方式
+nycu,全部,review,offline,,text/nycu.txt:1086–1098,以電子郵件寄送成績複查申請書及成績單影本（臺北陽明校區nycuadmission1@nycu.edu.tw；新竹光復校區等admitms@nycu.edu.tw），須確認收到本校回信
+nycu,教育研究所碩士班甲組(主修諮商心理),enrol,offline,,"text/nycu.txt:1049–1053, text/nycu.txt:5762",正取生4/16於新竹光復校區人社一館HA212A室報到
+nycu,教育研究所碩士班乙組(主修教育心理),enrol,offline,,"text/nycu.txt:1049–1053, text/nycu.txt:5807",正取生4/16於新竹光復校區人社一館HA212A室報到
+nycu,神經科學研究所碩士班乙組(認知神經科學組),enrol,online+,待系所通知註冊報到時再至系所核驗學歷(力)證件（日期由系所通知）,text/nycu.txt:3571–3580,3/5～3/11 17:00至報到系統完成線上登錄報到；報到系統無法上傳學歷(力)證件
+nccu,全部,review,online,,text/nccu.txt:918–925,一律以網路方式申請，成績複查系統examscore.nccu.edu.tw，依系統繳費帳號繳費
+nccu,全部,enrol,online+,7/21 10:00–14:00本人親至四維堂現場驗證（可委託他人）,"text/nccu.txt:945, text/nccu.txt:949–960, text/nccu.txt:967–977",上網登記報到意願（2/25 14:00～4/13 17:00）及辦理現場驗證始完成報到；應屆尚未取得學位證書者改以上傳切結書方式驗證
+ntnu,全部,review,online,,text/ntnu.txt:715–721,碩士班考試入學招生專區「線上成績複查」
+ntnu,全部,enrol,online,,"text/ntnu.txt:727–749, text/ntnu.txt:768–771",日間學制新生報到系統完成網路報到並上傳資料；應屆生勾選補件切結，8/13前補繳學歷證件
+ncku,全部,review,offline,,text/ncku.txt:635–640,須以書函為之（郵戳為憑），附網路列印之成績單及回郵信封
+ncku,全部,enrol,online+,7/21～7/28（不含假日）至系所完成學歷證件正本實體驗證,"text/ncku.txt:508–515, text/ncku.txt:537–558, text/ncku.txt:570–572, text/ncku.txt:3556, text/ncku.txt:3566",報名網頁就讀意願登記＋新生基本資料系統上傳證件；心理學系、行為醫學研究所為線上報到系所（其他實體報到系所另有規定）
+ncu,全部,review,online,,text/ncu.txt:1105–1114,一律至報名系統申請，繳費後勾選複查科目
+ccu,全部,review,online,,"text/ccu.txt:5509–5513, text/ccu.txt:5533",一律以網路方式申請（招生資訊網「碩士班成績複查」）；申請表無須寄回
+ccu,全部,enrol,online+,持證件至錄取系所現場驗證、報到（依榜示梯次4/8、4/9擇一日或4/29）,"text/ccu.txt:5544–5557, text/ccu.txt:5582–5593, text/ccu.txt:5613–5615",網路報到意願登記後仍須至錄取系所完成現場驗證報到；無法親自者可申請委託
+ccu,心理學系碩士班,enrol,online+,4/8、4/9擇一日持證件至錄取系所辦理驗證、報到,"text/ccu.txt:5551–5552, text/ccu.txt:5584–5588, text/ccu.txt:62–66",第二次榜示（僅有筆試）系所；網路報到意願登記3/18 9:00～3/22 17:00
+ccu,心理學系臨床心理學碩士班,enrol,online+,4/29持證件至錄取系所辦理驗證、報到,"text/ccu.txt:5553–5554, text/ccu.txt:5589–5593, text/ccu.txt:86–88",第三次榜示（有筆試且有口試）系所；網路報到意願登記4/22 9:00～4/23 17:00
+tku,全部,enrol,online,,"text/tku.txt:1394–1398, text/tku.txt:1410–1412, text/tku.txt:1427–1428",線上報到系統（非聯招組）上傳學位證書正本、身分證；應屆生線上填切結書
+fju,全部,review,offline,,text/fju.txt:821–828,下載填妥成績複查申請表，附回郵信封及郵政匯票函寄本校招生組（郵戳為憑）
+fju,全部,enrol,online,,"text/fju.txt:844–850, text/fju.txt:876–882",登入招生資訊平台上傳學位證書、身分證、照片完成線上報到
+cycu,全部,review,online,,"text/cycu.txt:677–684, text/cycu.txt:3984–3985",問鼎中原網【成績複查】申請
+cycu,全部,enrol,online+,3/30前學歷證書正本親送或掛號郵寄至本校招生服務中心（郵戳為憑）,"text/cycu.txt:717–728, text/cycu.txt:773–798",第一階段問鼎中原網【就讀意願】登錄同意；第二階段【線上報到】上傳學歷文件；備取遞補依通知截止日
+ndhu,全部,review,offline,,text/ndhu.txt:705–716,一律以郵寄方式向本校招生委員會提出（國內郵戳為憑）
+ndhu,全部,enrol,offline,,text/ndhu.txt:738–743,3/31前學經歷證件掛號郵寄或親自繳交至錄取系所班組辦理驗證、報到
+ncnu,全部,review,offline,,text/ncnu.txt:811–817,一律以通訊方式辦理，申請書、成績單影本、郵政匯票、回郵信封寄招生組（郵戳為憑）
+ncnu,全部,enrol,online+,該梯次報到截止日前（第3梯次3/18）將學歷證件正本寄送註冊課務組（郵戳為憑）,"text/ncnu.txt:751–762, text/ncnu.txt:771–777, text/ncnu.txt:83",線上報到網址exam.ncnu.edu.tw；輔諮碩士班第3梯次3/12～3/18 17:00；應屆生畢業證書正本7/16前補送
+ncyu,全部,review,offline,,text/ncyu.txt:425–431,指定成績複查申請書附回郵信封郵寄申請（郵戳為憑）
+ncyu,全部,enrol,offline,,text/ncyu.txt:349–360,親自報到或限時掛號通信報到；送件封面由網頁下載列印
+ncue,全部,review,offline,,text/ncue.txt:679–688,通訊方式辦理，申請表、郵政匯票、成績通知單寄（送）達招生委員會（郵戳為憑）
+ncue,全部,enrol,online+,依各系所訂定日期現場或通訊報到及驗（繳）證（總則寫 4/28～5/5，部分系所另訂）,text/ncue.txt:693–707,須先於4/19 17:00前至網路報名系統登錄就讀意願，始具現場報到資格
+ncue,輔導與諮商學系碩士班,enrol,online+,5/7 9:00–16:00現場報到,"text/ncue.txt:694–707, text/ncue.txt:845–847",網路登錄就讀意願4/19 17:00前
+ncue,輔導與諮商學系婚姻與家族治療碩士班,enrol,online+,5/7 9:00–16:00現場報到,"text/ncue.txt:694–707, text/ncue.txt:901–903",網路登錄就讀意願4/19 17:00前
+ncue,特殊教育學系復健諮商碩士班,enrol,online+,4/28～4/29現場報到（9:00–16:00）或通訊報到（郵戳為憑）,"text/ncue.txt:694–707, text/ncue.txt:1015–1018",網路登錄就讀意願4/19 17:00前
+nknu,全部,review,offline,,"text/nknu.txt:574–578, text/nknu.txt:3507–3513",申請書連同考試成績單原件、郵政匯票、回郵信封寄招生委員會（郵戳為憑）
+nknu,全部,enrol,online+,學籍資料表連同學歷(力)證明文件正本於報到截止日前以限時掛號寄送和平／燕巢教務組（第二階段放榜系所116年4月23日前，郵戳為憑）,"text/nknu.txt:592–605, text/nknu.txt:610–612",先至「新生報到平台」上網登錄學籍資料表；二項均完成方為報到成功
+ntue,全部,review,offline,,"text/ntue.txt:389–396, text/ntue.txt:2526–2535",複查申請表、成績單（自行下載列印）、郵政匯票、回郵信封以掛號寄教務處招生與宣傳組（郵戳為憑）
+ntue,全部,enrol,online,,text/ntue.txt:425–456,網路報到（遞補意願登記同系統）＋入學報到（網路完成並上傳身分證、學歷證件掃描檔、線上簽署學歷驗證授權書）；健康檢查表「於入學報到時繳交」，方式未另說明（text/ntue.txt:465–466）
+utaipei,全部,review,online+,以「限時掛號」將成績複查申請表及郵政匯票郵寄本校招生委員會（不接受現場繳件），並於截止日 12:00 前上傳匯票及掛號執據,"text/utaipei.txt:191–196, text/utaipei.txt:214–220, text/utaipei.txt:246–254, text/utaipei.txt:1265–1291",先於招生系統「成績複查線上申請與查詢」填寫申請並列印申請表；截止日中午12:00前再上傳匯票及掛號執據；諮商組可申請初試（3/15 12:00止）或放榜（3/31 12:00止）複查，每班組限1次
+utaipei,全部,enrol,online+,116年7月8日9:30–11:30本人或委託親友到校現場驗證報到（繳驗證件正本）,"text/utaipei.txt:1300–1324, text/utaipei.txt:1326–1333",第一階段網路報到：新生報到園地填寫就讀意願及基本資料、送出並列印新生基本資料表（至116.04.07 16:00）
+ntcu,全部,review,online,,text/ntcu.txt:2171–2184,招生報名系統線上申請（上傳成績單）後取得轉帳帳號，以ATM或網路銀行轉帳繳費；兩者皆完成始完成申請
+ntcu,全部,enrol,online+,116年5月8日9時至12時本人親自或委託他人現場報到，繳驗證件正本,"text/ntcu.txt:2210–2216, text/ntcu.txt:2226–2236",先於校園資訊系統辦理「正取生新生資料確認」（4/16 10時–4/23 24時）
+nutn,全部,review,offline,,text/nutn.txt:1705–1711,附表九申請表、網路下載之成績通知單、郵政匯票、回函信封以掛號郵寄招生委員會（郵戳為憑）
+nptu,全部,review,online,,"text/nptu.txt:1514–1531, text/nptu.txt:1753–1763",一律線上申請；列印繳費單至合作金庫臨櫃或ATM、WebATM繳費，未完成繳費不受理；結果於系統查詢
+nptu,全部,enrol,online+,報到結束後一週內寄繳二吋照片及畢業（學位）證書正本或核印影本（郵寄者以國內郵戳為憑）,"text/nptu.txt:1556–1560, text/nptu.txt:1575–1587",正取生116年3月15日至17日「網路登錄報到」
+ntunhs,全部,review,offline,,"text/ntunhs.txt:417–429, text/ntunhs.txt:1481–1486",申請表及郵政匯票先掃描E-mail並來電確認，再以限時掛號郵寄正本（郵戳為憑）
+ntunhs,全部,enrol,online+,116年3月17日前（郵戳為憑）將報到單等應繳文件郵寄教務處註冊組（紙本報到）,text/ntunhs.txt:496–526,先完成線上報到並下載列印報到單
+tcu,全部,review,offline,,"text/tcu.txt:465–477, text/tcu.txt:2846–2852",成績複查申請及查覆表、成績單影本、郵政匯票以限時掛號郵寄招生委員會（郵戳為憑）
+ntu,全部,review,offline,,text/ntu.txt:466–472,填妥申請書及查覆表連同成績通知單影本寄研究生教務組（郵戳為憑）；第1梯次及未符合口試資格考生3/12前、第2梯次3/24前
+ntu,全部,enrol,online,,text/ntu.txt:431–446,「碩士班招生考試報到系統」網路報到；無口試系所組另上傳資格證明PDF；學力證明正本及身分證於新生註冊時繳驗
+cgu,全部,review,offline,,"text/cgu.txt:559–563, text/cgu.txt:3374–3377",以email寄成績複查申請書及成績通知單至ethos@mail.cgu.edu.tw（非網頁系統），可來電確認
+cgu,全部,enrol,offline,,"text/cgu.txt:573–586, text/cgu.txt:600–602",通訊報到（4/7前限時掛號，郵戳為憑）或現場報到（4/12 12:00前，教務處招生組）；繳就讀意願報到表及學位證書正本
+mcu,全部,review,offline,,"text/mcu.txt:1195–1203, text/mcu.txt:1785–1790",一律郵寄（郵戳為憑），郵政劃撥繳費，附原成績單影本
+nhu,全部,review,offline,,text/nhu.txt:658–666,上網下載申請暨回覆表後連同郵政匯票、成績單正本、掛號回郵信封郵寄招生委員會（郵戳為憑）
+fgu,全部,review,offline,,"text/fgu.txt:798–809, text/fgu.txt:1691–1695",以通訊方式辦理，申請表、郵政匯票、成績單、回郵信封以限時專送寄招生委員會（郵戳為憑）
+fgu,全部,enrol,offline,,text/fgu.txt:823–825,116年4月12日到校辦理報到手續，繳驗學歷(力)證書正本

@@ -82,6 +82,8 @@ export interface Data {
   W?: WStep[];
   /** Admission-ticket windows by school (data/ticket_windows.csv, verified against each brochure): wording and mailing. */
   TW?: Record<string, TicketWindow[]>;
+  /** How 成績複查 and 錄取報到 are done (data/step_modes.csv): online, online plus another step, or offline. */
+  SM?: import('./modes').StepMode[];
 }
 /** One school's admission-ticket window as the brochure words it; st/en equal the schedule.csv row (checked at build). */
 export interface TicketWindow { scope: string; st: string; en: string; et: string; mailed: '' | '是' | '否'; form: 'print' | 'query' }

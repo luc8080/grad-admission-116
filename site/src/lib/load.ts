@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { EnrolRule } from './offers';
 import { type Fee, parseFee } from './fees';
+import type { StepMode } from './modes';
 import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type TicketWindow, type Program, type Region, type Requirement, type Review, type WStep, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
@@ -83,6 +84,10 @@ const TicketRow = z.object({
   code: z.string().regex(/^[a-z]+$/), scope: z.string().min(1),
   start: z.string().regex(/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/, 'start'), end: z.string().regex(/^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/, 'end'),
   end_text: z.string(), mailed: z.enum(['', '是', '否']), form: z.enum(['print', 'query']), note: z.string(), evidence: z.string().regex(/^text\/[a-z_]+\.txt:\d/, 'evidence'),
+});
+const ModeRow = z.object({
+  code: z.string().regex(/^[a-z]+$/), program: z.string().min(1), step: z.enum(['review', 'enrol']),
+  mode: z.enum(['online', 'online+', 'offline']), extra: z.string(), evidence: z.string().regex(/^text\/[a-z_]+\.txt:\d/, 'evidence'), note: z.string(),
 });
 const WaitRow = z.object({
   code: z.string().regex(/^[a-z]+$/), program: z.string().min(1), batch: z.string(),
@@ -276,7 +281,18 @@ export function loadData(): Data {
     for (const s of S.filter(s => s.event === 'admission_ticket'))
       if (!TW[s.code]?.some(t => t.st === s.start && t.en === s.end)) throw new Error(`schedule.csv: ${s.code} ticket ${s.start}–${s.end} has no matching row in ticket_windows.csv`);
   }
-  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C, R, W, TW };
+  // How 複查 and 報到 are done (LINK-07): online+ must say what else is owed; a named program must be a listed one.
+  const SM: StepMode[] = [];
+  if (existsSync(DATA_DIR + 'step_modes.csv')) read('step_modes.csv').forEach((r, i) => {
+    const v = ModeRow.safeParse(r);
+    if (!v.success) throw new Error(`step_modes.csv row ${i + 2}: ${v.error.issues.map(x => `${x.path.join('.')} ${x.message}`).join(', ')}`);
+    const m = v.data;
+    if (!codes.has(m.code)) return;
+    if (m.mode === 'online+' && !m.extra) throw new Error(`step_modes.csv row ${i + 2}: online+ needs extra`);
+    if (m.program !== '全部' && !pid.has(`${m.code}|${m.program}`)) throw new Error(`step_modes.csv row ${i + 2}: program not in psych_programs.csv`);
+    SM.push({ c: m.code, k: m.program === '全部' ? '' : keyOf(m.code, m.program), step: m.step, mode: m.mode, extra: tidy(m.extra) });
+  });
+  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C, R, W, TW, SM };
   return cache;
 }
 
