@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
 import {
-  type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, fd, md, seasonDays, seasonPos,
+  type Data, EVN, deadlineEnd, registrationOf, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, fd, md, seasonDays, seasonPos,
   type Upcoming, sessionsOf, span, tm, upcomingEvents, wk, ymd,
 } from '../lib/model';
 import { Route, stationsOf } from './Visual';
@@ -43,6 +43,8 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
 
   const mine = data.P.filter(p => sel.keys.includes(p.k));
   const cl = clashes(mine, sess);
+  const reg = registrationOf(data);
+  const nOpen = data.P.filter(p => { const r = reg[p.c], e = r && deadlineEnd(r.en); return !!e && e >= now; }).length;
   const [scope, setScope] = useState<'mine' | 'all'>('mine');
   const onMine = mine.length > 0 && scope === 'mine';
   const myUp = useMemo(() => mine.length ? upcomingEvents(data, now, new Set(mine.map(p => p.k))) : [], [data, now, sel.keys.join()]);
@@ -93,12 +95,13 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
         <div class="h-count">{nx ? <>
           <p class="eyebrow">{myUp.some(act) ? '我的清單' : '全部系所'}・{nx.kind === 'deadline' ? '最近截止' : '下一件事'}</p>
           <div class="count"><span class="n">{daysBetween(today, nx.day)}</span><span>天</span></div>
-          <p class="what">{nx.s} {nx.label}<small><span class="n" style="font-size:18px">{md(nx.day)}</span>{wk(nx.day)} {nx.time}{nx.note ? `・${nx.note}` : ''}</small></p>
+          <p class="what">{nx.s} {nx.label}<small><span class="n" style="font-size:18px">{md(nx.day)}</span>{wk(nx.day)}{nx.time}{nx.note ? `・${nx.note}` : ''}</small></p>
         </> : <p class="what">目前沒有即將截止的項目</p>}</div>
         <div class="stats">
           <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
           <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
-          <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
+          {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
+            : <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{nOpen}</b><span>組尚可報名</span></a>}
         </div>
         <div class="dayinfo" aria-live="polite">
           <div><span class="n">{md(pickedDate)}</span>{wk(pickedDate)}<div class="rel">{rel(pickedDate)}</div></div>
@@ -128,6 +131,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
     </div></section>
 
     <main class="wrap" id="main"><div class="bento">
+      <div class="col">
       <section class="tile"><div class="sec-h"><h2>接下來</h2>
         {mine.length > 0 && <div class="seg" role="group" aria-label="範圍"><button class="chip" aria-pressed={onMine} onClick={() => setScope('mine')}>我的清單</button><button class="chip" aria-pressed={!onMine} onClick={() => setScope('all')}>全部</button></div>}</div>
         {dl.map(g => <div class="hang">
@@ -140,6 +144,10 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
         {onMine ? <p class="more-row"><a href="/plan#progress">查看完整備考進度 →</a></p>
           : allUp.some(u => u.kind === 'deadline' && u.label === EVN.registration) && <p class="more-row"><a href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D">依報名截止查看所有尚可報名的系所 →</a></p>}
       </section>
+        <section class="tile"><h2>依領域瀏覽</h2><div class="fields">
+          {FIELDS.map(f => <a class="fbtn" data-f={f} href={`/list?f=${encodeURIComponent(f)}`} style="text-decoration:none"><b class="n">{data.P.filter(p => p.f === f).length}</b><span>{f}</span></a>)}
+        </div></section>
+      </div>
       <div class="col">
         <section class="tile"><h2>我的清單</h2>
           {mine.length ? <>
@@ -157,9 +165,6 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
         </section>
         <a class="tile tlink" href="/subjects"><h2>準備同一套科目，能報哪幾組？</h2><p class="meta" style="margin:0">選擇你準備的筆試科目，看哪些系所組的考科都在範圍內，哪些只差一科。</p><span class="more">依考科找系所 →</span></a>
         <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有任何一組限定相關科系。看哪些組不限科系也不用補修、哪些錄取後要補修，以及同等學力與在職生的規定。</p><span class="more">跨考生與在職者 →</span></a>
-        <section class="tile"><h2>依領域瀏覽</h2><div class="fields">
-          {FIELDS.map(f => <a class="fbtn" data-f={f} href={`/list?f=${encodeURIComponent(f)}`} style="text-decoration:none"><b class="n">{data.P.filter(p => p.f === f).length}</b><span>{f}</span></a>)}
-        </div></section>
         <section class="tile"><h2>尚未公告 116 學年度簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>
       </div>
     </div></main>

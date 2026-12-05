@@ -83,7 +83,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
   <main class="wrap" id="main">
     <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名</a>{pp && <a href="#papers">考古題</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#note">備註</a></div>
     <div class="psum">
-      <a href="#timeline"><small>報名截止</small><b>{regEnd ? <><span class="n">{fd(regEnd)}</span>{tm(reg!.en) && <span class="n"> {tm(reg!.en)}</span>}</> : '未載明'}</b><span>{span(p.we) ? <>筆試 <span class="n">{val(p.we)}</span></> : '免筆試'}</span></a>
+      <a href="#timeline"><small>報名截止</small><b>{regEnd ? <><span class="n">{fd(regEnd)}</span>{tm(reg!.en) && <span class="n">{tm(reg!.en)}</span>}</> : '未載明'}</b><span>{span(p.we) ? <>筆試 <span class="n">{val(p.we)}</span></> : '免筆試'}</span></a>
       {scored.length > 0 && <a href="#score"><small>成績計算</small><b>{scored.map(c => `${c.cp} ${c.w}`).join('・')}</b><span>{(scored.find(c => c.cp === '筆試')?.sj || []).map(j => j.t).slice(0, 4).join('、') || '依簡章'}</span></a>}
       {el && <a href="#req"><small>非本科系背景</small><b>{groupOf(el.bg)}</b><span>{el.threshold_note || el.remedial_note || '其他資格依簡章規定'}</span></a>}
       <a href="#stats"><small>歷年報名</small><b>{latest ? <>{latest.year} 學年度 <span class="n">{fmtN(latest.applicants)}</span> 人{latest.passed ? '通過資審' : '報名'}</> : '學校未公布'}</b><span>{latest?.admitted ? `錄取 ${latest.admitted} 人${latest.admit_rate ? `（${latest.admit_rate}%）` : ''}` : pp?.status === 'ok' ? '另有官方考古題' : ' '}</span></a>
@@ -145,9 +145,9 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
         <div class="tile" style="margin-top:16px"><h2>分享這個系所</h2>
           <ShareBar client:idle url={new URL(`/p/${p.k}`, Astro.site).href} title={`${p.s} ${p.p}｜116 碩士班考試日程`} label="分享這個系所" /></div>
         <Outcomes code={p.c} school={p.s} style="margin-top:16px" />
-        {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關組別</h2>
-          <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">筆試 {val(x.we)}・放榜 {val(x.fr)}</div></li>)}</ul></div>}
-        <p class="src" style="margin-top:16px">資料來源：{p.sf} 116 學年度碩士班考試入學招生簡章{x?.r?.pages ? `（第 ${x.r.pages} 頁）` : ''}。經程式比對原文與 Codex 交叉核對（{data.verified}），實際內容以學校最新公告為準。
+        {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關系所組</h2>
+          <ul class="plist">{siblings.map(x => <li><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">{span(x.we) ? <>筆試 {val(x.we)}</> : '免筆試'}・放榜 {val(x.fr)}</div></li>)}</ul></div>}
+        <p class="src" style="margin-top:16px">資料來源：{p.sf} 116 學年度碩士班考試入學招生簡章{x?.r?.pages ? `（第 ${x.r.pages} 頁）` : ''}。經兩道獨立核對（{data.verified}），實際內容以學校最新公告為準。
           <a href="/about#verify">核對方式</a>・<a href={`/report?k=${p.k}`}>回報錯誤</a></p>
       </aside>
     </div>

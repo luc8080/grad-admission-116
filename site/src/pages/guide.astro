@@ -49,7 +49,7 @@ const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note]
 
     <section class="sec" id="inservice">
       <h2>在職生</h2>
-      <p>本站收錄的簡章中沒有心理、諮商類的碩士在職專班（在職專班通常另有簡章）。多數組別只招一般生，在職者以一般生身分報考，錄取後須依規定修業。下列各組對在職者另有說明：</p>
+      <p>本站收錄的簡章中沒有心理、諮商類的碩士在職專班（在職專班通常另有簡章）。多數系所組只招一般生，在職者以一般生身分報考，錄取後須依規定修業。下列各組對在職者另有說明：</p>
       <ul class="plist glist">{inServ.map(r => <li><div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a></div><div class="meta">{INSERV_TEXT[r.e.in_service]}{r.e.in_service_note && `：${r.e.in_service_note}`}</div></li>)}</ul>
     </section>
 

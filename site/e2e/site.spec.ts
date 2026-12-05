@@ -4,6 +4,7 @@ test('home shows a countdown and the season strip', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.count .n')).toHaveText(/^\d+$/);
   await expect(page.locator('.strip .day')).toHaveCount(181);
+  await page.locator('.strip').scrollIntoViewIfNeeded();
   const box = (await page.locator('.strip').boundingBox())!;
   await page.mouse.click(box.x + box.width * 86.5 / 181, box.y + box.height / 2);
   await expect(page.locator('.dayinfo')).toContainText('1/26');

@@ -23,7 +23,7 @@ export function statsOf(): Record<string, StatRow[]> {
   if (cache) return cache;
   cache = {};
   if (!existsSync(DATA_DIR + 'admission_stats.csv')) return cache;
-  const pid = new Map(loadData().P.map(p => [`${p.c}|${p.p}`, p.k]));
+  const pid = new Map(loadData().P.map(p => [`${p.c}|${p.pr}`, p.k]));
   read('admission_stats.csv').forEach((r, i) => {
     const v = Row.safeParse(r);
     if (!v.success) throw new Error(`admission_stats.csv row ${i + 2}: ${v.error.issues.map(x => `${x.path.join('.')} ${x.message}`).join(', ')}`);

@@ -50,7 +50,7 @@ export function eligibilityOf(): Record<string, Elig> {
   if (cache) return cache;
   cache = {};
   if (!existsSync(DATA_DIR + 'program_eligibility.csv')) return cache;
-  const pid = new Map(loadData().P.map(p => [`${p.c}|${p.p}`, p.k]));
+  const pid = new Map(loadData().P.map(p => [`${p.c}|${p.pr}`, p.k]));
   read('program_eligibility.csv').forEach((r, i) => {
     const v = Row.safeParse(r);
     if (!v.success) throw new Error(`program_eligibility.csv row ${i + 2}: ${v.error.issues.map(x => `${x.path.join('.')} ${x.message}`).join(', ')}`);

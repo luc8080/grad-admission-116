@@ -34,7 +34,7 @@ const regEnd = reg && pd(reg.en);
           {reg && regEnd && <p class="ph-reg">網路報名 <b class="n">{fspan(`${reg.st} ${reg.en}`)}</b>，截止 <b class="n">{fd(regEnd)}{tm(reg.en) ? ` ${tm(reg.en)}` : ''}</b><a class="ph-more" href="#dates">全校重要日期</a></p>}
         </div>
         <div class="ph-stats">
-          <div><b class="n">{ps.length}</b><span>心理相關組別</span></div>
+          <div><b class="n">{ps.length}</b><span>心理相關系所組</span></div>
           <div><b class="n">{quota}</b><span>一般生名額{gov ? `（另有公費 ${gov} 名）` : ''}</span></div>
         </div>
       </div>

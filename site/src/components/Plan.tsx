@@ -105,7 +105,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
         <ul class="mine">{ps.map(p => <li>
           <a class="link" href={`/p/${p.k}`} style="color:inherit;text-decoration:none">{p.s}・{p.p}</a>
           {!shared && <button class="btn" onClick={() => toggleKey(sampleKeys, p.k)} aria-label={`將 ${p.s} ${p.p} 移出清單`}>移除</button>}</li>)}</ul>
-        {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a></div>}
+        {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a><button class="btn" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button></div>}
         {!shared && <p class="meta">清單與進度只儲存在這個瀏覽器，不需註冊。</p>}
       </div>
       <div class="a-main">

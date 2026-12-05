@@ -9,7 +9,8 @@ export interface Program {
   c: string;        // school code
   s: string;        // school short name
   sf: string;       // school full name
-  p: string;        // program name
+  p: string;        // program name, tidied for display
+  pr: string;       // program name exactly as in the CSVs: the join key with every other data file
   q: string;        // quota (一般生考試入學)
   we: string;       // written exam: ISO date, ISO~ISO, or 無
   wr: string;       // first-stage results / interview list
@@ -46,6 +47,19 @@ export const WK = '日一二三四五六';
 export const EVN: Record<Deadline['ev'], string> = { registration: '網路報名截止', payment: '繳費截止', document_upload: '資料上傳／寄件截止' };
 export const FIELDS: Field[] = ['諮商', '臨床', '心理學', '認知神經'];
 export const REGIONS: Region[] = ['北', '中', '南', '東'];
+
+// ---- typography ----
+const CJK = '[\\u3400-\\u9fff\\uff01-\\uff5e]';
+/**
+ * Brochure text comes with mixed half- and full-width punctuation. Show it one way:
+ * parentheses around Chinese become full-width, ASCII ; : , after Chinese become full-width, no spaces hug full-width brackets.
+ */
+export const tidy = (s: string) => s
+  .replace(/\(([^()]*[\u3400-\u9fff][^()]*)\)/g, '（$1）')
+  .replace(new RegExp(`(${CJK})[;]`, 'g'), '$1；')
+  .replace(new RegExp(`(${CJK}),(?!\\d)`, 'g'), '$1，')
+  .replace(new RegExp(`(${CJK}):(?!\\d)`, 'g'), '$1：')
+  .replace(/\s+（/g, '（').replace(/）\s+/g, '）');
 
 // ---- search ----
 /** 台／臺 are the same character to a searcher; spacing and case should not matter either. */

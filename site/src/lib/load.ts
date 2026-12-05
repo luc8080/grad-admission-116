@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import { type Component, type Data, type Extras, type Field, type Program, type Region, type Requirement, pd } from './model';
+import { type Component, type Data, type Extras, type Field, type Program, type Region, type Requirement, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -47,7 +47,10 @@ export function parseCsv(text: string): Record<string, string>[] {
   const [head, ...body] = rows;
   return body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
-export const read = (name: string) => parseCsv(readFileSync(DATA_DIR + name, 'utf8'));
+/** Columns kept byte-for-byte: join keys, links, source pointers and dates. Everything else is display text and gets tidied. */
+const RAW = /^(code|program|school|key|.*url.*|source.*|evidence|date|start|end|checked|year|status|kind|host|scope|access|bg|equiv|in_service|event|region|measure|table)$/;
+export const read = (name: string) => parseCsv(readFileSync(DATA_DIR + name, 'utf8'))
+  .map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, RAW.test(k) ? v : tidy(v)])));
 
 const DATEISH = /^(\d{4}-\d\d-\d\d(~\d{4}-\d\d-\d\d)?|無)$/;
 const ProgramRow = z.object({
@@ -92,7 +95,7 @@ export function splitSubjects(v: string) {
 let xcache: Extras | undefined | null = null;
 /** Scoring components and requirements by program key; build-time only, kept out of island props. */
 export function extrasOf(): Extras | undefined {
-  if (xcache === null) xcache = loadExtras(new Map(loadData().P.map(p => [`${p.c}|${p.p}`, p.k])));
+  if (xcache === null) xcache = loadExtras(new Map(loadData().P.map(p => [`${p.c}|${p.pr}`, p.k])));
   return xcache;
 }
 function loadExtras(pid: Map<string, string>): Extras | undefined {
@@ -164,7 +167,7 @@ export function loadData(): Data {
     const city = cityOf(r.code, r.program);
     if (!city) throw new Error(`no city for ${r.code}`);
     return {
-      id: i, k: keyOf(r.code, r.program), c: r.code, s: r.school, sf: sch[r.code].name_zh, p: r.program, q: r.quota,
+      id: i, k: keyOf(r.code, r.program), c: r.code, s: r.school, sf: sch[r.code].name_zh, p: tidy(r.program), pr: r.program, q: r.quota,
       we: r.written_exam, wr: r.written_results, iv: r.interview, fr: r.final_results, n: r.note,
       f: fieldOf(r.program), city, rg: REGION[city],
     };
@@ -181,7 +184,7 @@ export function loadData(): Data {
   // Only dated rows: "遞補至開學日" style notes have no date to show.
   const M = S.filter(r => ['admission_ticket', 'exam_room_notice', 'score_review', 'enrollment'].includes(r.event) && (pd(r.start) || pd(r.end)))
     .map(r => ({ c: r.code, s: sch[r.code].name_zh_short, ev: r.event as Data['M'][number]['ev'], st: r.start, en: r.end, n: r.note }));
-  const pid = new Map(P.map(p => [`${p.c}|${p.p}`, p.id]));
+  const pid = new Map(P.map(p => [`${p.c}|${p.pr}`, p.id]));
   const T = read('exam_timetable.csv').map((r, i) => {
     const v = TimetableRow.safeParse(r);
     if (!v.success) throw new Error(`exam_timetable.csv row ${i + 2}: ${v.error.issues.map(x => x.message).join(', ')}`);

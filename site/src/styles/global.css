@@ -4,7 +4,7 @@
    COLOUR deep teal field #0c4a4f, white ground, coral #ff5b3a for today/urgency, amber deadlines, red clashes
    TYPE Archivo condensed 800 for every number and date, Noto Sans TC 400–900 for Chinese
    LAYOUT laptop: teal hero (countdown | stats, strip below) then bento grid; phone: hero stacks, bento single column, bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1112);--ink:light-dark(#101517,#e9eff0);--mut:light-dark(#5a666b,#9aa8ad);--line:light-dark(#e3e8e9,#223033);--soft:light-dark(#f1f5f4,#141d1f);--brand:light-dark(#0c4a4f,#0b3337);--brand2:light-dark(#0f6a70,#1d8b88);--tl2:light-dark(#2a8a80,#3d9c93);--coral:#ff5b3a;--coral-bg:#c8361a;--coral-ink:light-dark(#c8361a,#ff8a70);--amb:light-dark(#b45f00,#f0a640);--red:light-dark(#d1291a,#ff6b5b);--gry:light-dark(#a7b1b5,#56656a);--num:"Archivo Variable","Archivo",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--cjk:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1112);--ink:light-dark(#101517,#e9eff0);--mut:light-dark(#5a666b,#9aa8ad);--line:light-dark(#e3e8e9,#223033);--soft:light-dark(#f1f5f4,#141d1f);--brand:light-dark(#0c4a4f,#0b3337);--brand2:light-dark(#0f6a70,#1d8b88);--tl2:light-dark(#2a8a80,#3d9c93);--coral:#ff5b3a;--coral-bg:#c8361a;--coral-ink:light-dark(#c8361a,#ff8a70);--amb:light-dark(#b45f00,#f0a640);--red:light-dark(#d1291a,#ff6b5b);--gry:light-dark(#a7b1b5,#56656a);--num:"Archivo Variable","Archivo",-apple-system,"PingFang TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--cjk:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-padding-bottom:96px}
@@ -13,7 +13,7 @@ a{color:var(--brand2)}
 button,input,select{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .n{font-family:var(--num);font-stretch:78%;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:16px;height:64px}
 .brand{font-weight:900;font-size:18px;letter-spacing:-.01em;margin-right:auto;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
 .logo{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center}
@@ -31,7 +31,7 @@ nav a[aria-current]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .dayinfo .rel{font-size:13px;opacity:.8}
 .eyebrow{font-size:15px;opacity:.85;margin:0}
 .count{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}
-.count .n{font-size:clamp(88px,13vw,168px);line-height:.82;font-weight:800;font-stretch:70%}
+.count .n{font-size:clamp(72px,9vw,120px);line-height:.82;font-weight:800;font-stretch:70%}
 .count span:last-child{font-size:28px;font-weight:900}
 .what{font-size:clamp(19px,2.2vw,24px);font-weight:700;line-height:1.35;margin:0;text-wrap:balance}
 .what small{display:block;font-weight:400;font-size:15px;opacity:.85}
@@ -569,9 +569,9 @@ details p{margin:8px 0 0;color:var(--mut)}
 .facts span{font-size:13px;color:var(--mut)}
 ul.outl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:24px}
 .outl a{color:light-dark(#0f6a70,#7fd3c8);text-decoration:underline;text-underline-offset:3px}
-.h-pitch{grid-area:pitch;padding-bottom:18px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.18)}
-.h-pitch h1{font-size:clamp(20px,2.4vw,26px);font-weight:900;margin:0 0 6px;line-height:1.3;text-wrap:balance}
-.h-pitch p{margin:0;font-size:15px;line-height:1.6;opacity:.92;max-width:52em}
+.h-pitch{grid-area:pitch;padding:8px 0 32px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.18)}
+.h-pitch h1{font-size:clamp(28px,4.2vw,48px);font-weight:900;margin:0 0 12px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;max-width:18em}
+.h-pitch p{margin:0;font-size:clamp(15px,1.4vw,18px);line-height:1.7;opacity:.9;max-width:40em}
 .trust{list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0;padding:0}
 .trust li{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
 .sharebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
@@ -626,3 +626,21 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 /* ---- subjects page ---- */
 .wrap-seg{flex-wrap:wrap!important;overflow:visible!important}
 .linkbtn{background:none;border:0;padding:4px 2px;font:inherit;color:var(--brand2);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.fver{font-size:13px;color:var(--mut);margin-top:8px}
+.fver a{color:inherit}
+
+/* ---- print: my list as a one-sheet exam schedule ---- */
+@media print{
+  :root{color-scheme:light;--bg:#fff;--ink:#000;--mut:#444;--line:#bbb;--soft:#fff}
+  header,nav,footer,.jump,.a-tools,.banner,.tools,.hide-done,.btn,button,.skip{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  .planx{display:block}
+  .plan-head h1::after{content:"・116 學年度碩士班考程";font-size:.6em;font-weight:600;color:#444}
+  .csum{break-inside:avoid}.csum div{border:1px solid #bbb;background:#fff!important;color:#000!important}
+  .sec,.clash,.board,.task,.tasks>*{break-inside:avoid}
+  a{color:#000;text-decoration:none}
+  .badge{border:1px solid #888;background:#fff!important;color:#000!important}
+  .blk{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  @page{margin:14mm}
+}
