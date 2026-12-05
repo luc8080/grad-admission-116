@@ -104,6 +104,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />
           <p class="meta">科目後的比例依簡章原文；計算基準（占初試或占總成績）不同時，以各項說明為準。</p>
+          <p class="more-row"><a href={`/compare?l=${p.k}`}>和其他系所組並排比較 →</a></p>
           {myTopics.length > 0 && <p class="more-row"><a href={`/subjects?t=${myTopics.map(encodeURIComponent).join(',')}`}>準備同樣的科目，還能報考哪些組？ →</a></p>}
         </>}
         <h2 id="stats" style="margin-top:28px">歷年報名與錄取</h2>

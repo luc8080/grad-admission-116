@@ -76,7 +76,7 @@ test('program pages are indexable with dates and structured data', async ({ page
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
-  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/guide', '/subjects?t=%E6%99%AE%E9%80%9A%E5%BF%83%E7%90%86%E5%AD%B8', '/p/ntu0488c', '/s/ntu']) {
+  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/guide', '/compare?l=ntu0488c-ccu65b03', '/subjects?t=%E6%99%AE%E9%80%9A%E5%BF%83%E7%90%86%E5%AD%B8', '/p/ntu0488c', '/s/ntu']) {
     await page.goto(path);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, path).toBeLessThanOrEqual(0);
@@ -203,4 +203,17 @@ test('subjects page lists programs a set of subjects covers, and those one subje
   await page.locator('.item h3 a').first().click();
   const more = page.getByRole('link', { name: /準備同樣的科目/ });
   if (await more.count()) { await more.click(); await expect(page.locator('.chip[aria-pressed="true"]').first()).toBeVisible(); }
+});
+
+test('programs can be compared side by side and the choice stays in the URL', async ({ page }) => {
+  await page.goto('/compare?l=ntu0488c');
+  await expect(page.locator('.cmp-t thead th')).toHaveCount(2);
+  const pick = page.getByRole('combobox', { name: '加入比較' });
+  const second = await pick.locator('option').nth(1).getAttribute('value');
+  await pick.selectOption(second!);
+  await expect(page).toHaveURL(new RegExp(`l=ntu0488c-${second}`));
+  await expect(page.locator('.cmp-t thead th')).toHaveCount(3);
+  await expect(page.locator('.cmp-t tbody')).toContainText('成績比重');
+  await page.getByRole('button', { name: /從比較移除/ }).first().click();
+  await expect(page.locator('.cmp-t thead th')).toHaveCount(2);
 });

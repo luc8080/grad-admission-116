@@ -644,3 +644,12 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
   .blk{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   @page{margin:14mm}
 }
+/* ---- compare ---- */
+.cmp-pick select{min-height:46px;max-width:100%;border-radius:999px;padding:0 16px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit}
+.cmp-t{table-layout:fixed;min-width:calc(7em + var(--n) * 13em)}
+.cmp-t th,.cmp-t td{vertical-align:top;text-align:left!important;padding:10px 12px;border-bottom:1px solid var(--line);line-height:1.55}
+.cmp-t td.n{white-space:normal}
+.cmp-t thead th{border-top:4px solid var(--fc,var(--line));font-weight:400}
+.cmp-h{width:7em;position:sticky;left:0;background:var(--bg);z-index:1;color:var(--mut);font-weight:700}
+.cmp-name{display:block;font-weight:900;color:var(--ink);text-decoration:none;margin:4px 0 2px;font-size:16px}
+.cmp-name:hover{text-decoration:underline}
