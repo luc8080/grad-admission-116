@@ -29,5 +29,14 @@
 - nhu、fgu：簡章沒有准考證列印期間。nhu 只在試場規則提到准考證；fgu 憑國民身分證入場（text/fgu.txt:63）。
 - cgu「准考證號查詢」2/22 09:00 起（text/cgu.txt:193）：只是查詢，不是列印期間，不另成一列。
 
-## 留給之後處理
-- fju 取消應考證、憑身分證入場，2/1 起只是查詢應考號碼；tku、ntue 也只是查詢應試號碼或應考資訊。待辦清單仍寫「列印准考證」。這不在本規格範圍內，待使用者決定是否另立規格。
+## form 欄（2026-12-06，specs/ticket-query.md）
+- 標記：fju、tku、ntue 為 `query`，其餘 27 列為 `print`。
+  - fju：「取消應考證，以國民身分證正本入場應試」（text/fju.txt:77, 145），2/1 起只查詢應考號碼（:411）
+  - tku：只有網頁查詢應試號碼（text/tku.txt:448–449）
+  - ntue：准考證號與考場登入系統查詢（text/ntue.txt:356）
+- 核對：另一個 subagent 只拿 CSV 與原文，逐列自行判定 print／query。結果 30/30 OK（_parts/ticket_form_check.md）。
+- 措辭特別但判定不變的：
+  - tku：標題寫「應試號碼查詢與列印」，但本文沒有准考證可以印，判 query
+  - cycu：列印的是「應考資訊」，作用等同准考證，判 print
+  - nptu：「查閱或列印准考證明書」，判 print
+  - ntunhs：「若於考試前仍未收到准考證…自行下載列印」（text/ntunhs.txt:389），判 print

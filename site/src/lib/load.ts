@@ -82,7 +82,7 @@ const WDT = /^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/;
 const TicketRow = z.object({
   code: z.string().regex(/^[a-z]+$/), scope: z.string().min(1),
   start: z.string().regex(/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/, 'start'), end: z.string().regex(/^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/, 'end'),
-  end_text: z.string(), mailed: z.enum(['', '是', '否']), note: z.string(), evidence: z.string().regex(/^text\/[a-z_]+\.txt:\d/, 'evidence'),
+  end_text: z.string(), mailed: z.enum(['', '是', '否']), form: z.enum(['print', 'query']), note: z.string(), evidence: z.string().regex(/^text\/[a-z_]+\.txt:\d/, 'evidence'),
 });
 const WaitRow = z.object({
   code: z.string().regex(/^[a-z]+$/), program: z.string().min(1), batch: z.string(),
@@ -271,7 +271,7 @@ export function loadData(): Data {
       if (!codes.has(t.code)) return;
       if (t.scope === '全部' && !S.some(s => s.code === t.code && s.event === 'admission_ticket' && s.start === t.start && s.end === t.end))
         throw new Error(`ticket_windows.csv row ${i + 2}: ${t.code} ${t.start}–${t.end} differs from schedule.csv`);
-      (TW[t.code] ||= []).push({ scope: t.scope, st: t.start, en: t.end, et: t.end_text, mailed: t.mailed });
+      (TW[t.code] ||= []).push({ scope: t.scope, st: t.start, en: t.end, et: t.end_text, mailed: t.mailed, form: t.form });
     });
     for (const s of S.filter(s => s.event === 'admission_ticket'))
       if (!TW[s.code]?.some(t => t.st === s.start && t.en === s.end)) throw new Error(`schedule.csv: ${s.code} ticket ${s.start}–${s.end} has no matching row in ticket_windows.csv`);

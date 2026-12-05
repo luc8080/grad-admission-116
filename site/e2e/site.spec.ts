@@ -554,3 +554,14 @@ test('WAIT-05 WAIT-06 WAIT-12 program pages state the 備取 registration, or th
   await expect(page.locator('#enrol')).toContainText('網路報到意願登記（簡章未載日期）');
   await expect(page.locator('#enrol')).not.toContainText('簡章未載備取登記步驟');
 });
+
+test('QUERY-06 輔大 school page says 查詢應考號碼 and never asks to print', async ({ page }) => {
+  await page.goto('/s/fju');
+  const box = page.locator('#dates');
+  await expect(box).toContainText('查詢應考號碼');
+  await expect(box).toContainText('帶身分證件正本應試');
+  await expect(box).not.toContainText('請自行列印');
+  await expect(box).not.toContainText('考試前印好');
+  await page.goto('/s/ntu');
+  await expect(page.locator('#dates')).toContainText('列印准考證');
+});

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { enrolmentsFor } from './offers';
 import { waitFor, waitId } from './waitlist';
 import type { Status } from './store';
-import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, ticketEnd, ticketHint, tm, ymd } from './model';
+import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, ticketEnd, ticketHint, ticketTitle, ticketWin, tm, ymd } from './model';
 export { letterHint };
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
@@ -94,10 +94,10 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status:
       const id = `${c}|${m.ev}|${i}`;
       if (m.ev !== 'admission_ticket') return push(id, msWhen(m), m.ev, m.s, m.n);
       const t = ticketEnd(m, mine), st = m.st || m.en;
-      const w = data.TW?.[c]?.find(x => x.st === m.st && x.en === m.en);
-      if (t.stated) return push(id, `${st}~${m.en}`, 'admission_ticket_cut', m.s, [tm(m.en) && `截止 ${tm(m.en)}`, m.n].filter(Boolean).join('，'));
+      const w = ticketWin(data.TW, m);
+      if (t.stated) return push(id, `${st}~${m.en}`, 'admission_ticket_cut', m.s, [tm(m.en) && `截止 ${tm(m.en)}`, m.n].filter(Boolean).join('，'), ticketHint(t, w) || undefined, ticketTitle(w));
       const lastDay = ymd(t.last), open = st.slice(0, 10);
-      push(id, lastDay > open ? `${st}~${lastDay}` : st, 'admission_ticket', m.s, m.n, ticketHint(t, w) || undefined);
+      push(id, lastDay > open ? `${st}~${lastDay}` : st, 'admission_ticket', m.s, m.n, ticketHint(t, w) || undefined, ticketTitle(w));
     });
   }
   for (const p of ps) {

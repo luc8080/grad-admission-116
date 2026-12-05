@@ -1,6 +1,6 @@
 # 只查詢應考號碼的學校
 
-狀態：approved｜前綴：QUERY｜對應程式：`site/src/lib/progress.ts` 的 `tasksOf`、`site/src/lib/model.ts` 的 `upcomingEvents`／`ticketHint`、`site/src/lib/ics.ts`、`site/src/lib/load.ts`、`site/src/pages/s/[code].astro`
+狀態：done｜前綴：QUERY｜對應程式：`site/src/lib/progress.ts` 的 `tasksOf`、`site/src/lib/model.ts` 的 `upcomingEvents`／`ticketHint`、`site/src/lib/ics.ts`、`site/src/lib/load.ts`、`site/src/pages/s/[code].astro`
 
 ## 問題
 輔大這次取消應考證，考生憑國民身分證入場；淡江和北教大也只開放上網查詢號碼與考場，沒有要列印的准考證。網站卻對這三所都寫「列印准考證」，考生可能白找一張不存在的證件，或以為漏了步驟。

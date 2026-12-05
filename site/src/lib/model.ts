@@ -84,7 +84,13 @@ export interface Data {
   TW?: Record<string, TicketWindow[]>;
 }
 /** One school's admission-ticket window as the brochure words it; st/en equal the schedule.csv row (checked at build). */
-export interface TicketWindow { scope: string; st: string; en: string; et: string; mailed: '' | '是' | '否' }
+export interface TicketWindow { scope: string; st: string; en: string; et: string; mailed: '' | '是' | '否'; form: 'print' | 'query' }
+/** The verified window behind a schedule.csv ticket row (same school, start and end). */
+export const ticketWin = (tw: Data['TW'], m: Pick<Milestone, 'c' | 'st' | 'en'>) => tw?.[m.c]?.find(x => x.st === m.st && x.en === m.en);
+/** Schools with no ticket to print, only a number to look up (輔大 取消應考證, 淡江, 北教大): specs/ticket-query.md. */
+export const isQuery = (w?: Pick<TicketWindow, 'form'>) => w?.form === 'query';
+export const ticketTitle = (w?: Pick<TicketWindow, 'form'>) => (isQuery(w) ? '查詢應考號碼' : '列印准考證');
+export const QUERY_HINT = '簡章未要求列印准考證，記下號碼與試場，帶身分證件正本應試';
 
 export const WK = '日一二三四五六';
 export const EVN: Record<Deadline['ev'], string> = { registration: '網路報名截止', payment: '繳費截止', document_upload: '資料上傳／寄件截止' };
@@ -330,11 +336,15 @@ export function ticketEnd(m: Pick<Milestone, 'st' | 'en'>, ps: Pick<Program, 'we
   return { last: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59), stated: false, exam };
 }
 /** What the checklist and calendar say about when to print (TICKET wording). */
-export const ticketHint = (t: { stated: boolean; exam: Date | null }, w?: Pick<TicketWindow, 'en' | 'et'>) =>
-  t.stated ? '' : !t.exam ? '' : /考試當天/.test(w?.et || '') ? '可查詢至考試當天，仍請考前印好' : w?.en || w?.et ? '考試前印好' : '考試前印好（簡章未寫列印截止）';
+export const ticketHint = (t: { stated: boolean; exam: Date | null }, w?: Pick<TicketWindow, 'en' | 'et' | 'form'>) => {
+  const q = isQuery(w), v = q ? '查好' : '印好';
+  const when = t.stated || !t.exam ? '' : /考試當天/.test(w?.et || '') ? `可查詢至考試當天，仍請考前${v}` : w?.en || w?.et || q ? `考試前${v}` : '考試前印好（簡章未寫列印截止）';
+  return [when, q && QUERY_HINT].filter(Boolean).join('；');
+};
 /** The calendar description of a ticket event: the schedule note, then when to print (TICKET-09). */
 export const ticketDesc = (m: Pick<Milestone, 'st' | 'en' | 'n'>, ps: Pick<Program, 'we' | 'iv'>[], tws?: TicketWindow[]) => {
   const t = ticketEnd(m, ps), w = tws?.find(x => x.st === m.st && x.en === m.en);
+  if (isQuery(w)) return [m.n, ticketHint(t, w)].filter(Boolean).join('\n');
   return [m.n, t.stated ? `列印截止：${m.en}` : ticketHint(t, w)].filter(Boolean).join('\n');
 };
 /** Deadlines not yet passed at `now` (compared to the minute when a time is given), optionally limited to some schools. */
@@ -355,7 +365,7 @@ export function upcomingEvents(data: Data, now: Date, keys?: Set<string>): Upcom
     const w = msWhen(m), day = pd(w); if (!day || !codes.has(m.c)) continue;
     const cut = m.ev === 'score_review' || m.ev === 'enrollment';
     const until = cut ? deadlineEnd(w)! : m.ev === 'admission_ticket' ? ticketEnd(m, ps.filter(p => p.c === m.c)).last : endOfDay(day);
-    out.push({ c: m.c, s: m.s, day, until, time: tm(w), label: MSN[m.ev] + (cut ? '截止' : ''), note: m.n, kind: cut ? 'after' : 'ticket' });
+    out.push({ c: m.c, s: m.s, day, until, time: tm(w), label: (m.ev === 'admission_ticket' ? ticketTitle(ticketWin(data.TW, m)) : MSN[m.ev]) + (cut ? '截止' : ''), note: m.n, kind: cut ? 'after' : 'ticket' });
   }
   const seen = new Set<string>();
   for (const p of ps) for (const [v, label, kind] of [[p.we, '筆試', 'exam'], [p.wr, '初試放榜', 'result'], [p.fr, '放榜', 'result']] as const) {

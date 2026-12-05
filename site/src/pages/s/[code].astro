@@ -7,7 +7,7 @@ import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
 import EnrolRules from '../../components/EnrolRules.astro';
 import ShareBar from '../../components/ShareBar.tsx';
-import { MSN, dLabel, msWhen, type School, fd, fspan, pd, startOfDay, taipeiNow, tm } from '../../lib/model';
+import { MSN, QUERY_HINT, isQuery, ticketTitle, ticketWin, dLabel, msWhen, type School, fd, fspan, pd, startOfDay, taipeiNow, tm } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().schools.map(s => ({ params: { code: s.code }, props: { s } }));
@@ -59,9 +59,9 @@ const regEnd = reg && pd(reg.en);
         <h3 class="s-h3">報名</h3>
         <ul class="plist">{ds.map(d => <li><b>{dLabel(d).replace('截止', '')}</b> <span class="n">{fspan(`${d.st} ${d.en}`)}</span>{tm(d.en) && <span class="meta">（截止 {tm(d.en)}）</span>}<div class="meta">{d.n}</div></li>)}</ul>
         {ms.length > 0 && <><h3 class="s-h3">准考證、試場與放榜後</h3>
-        <ul class="plist">{ms.map(m => <li><b>{MSN[m.ev]}</b> <span class="n">{fspan(`${m.st} ${m.en}`)}</span>{tm(m.en || m.st) && <span class="meta">（{tm(m.en || m.st)}）</span>}<div class="meta">{m.n}</div>{m.ev === 'admission_ticket' && (() => { const w = data.TW?.[m.c]?.find(x => x.st === m.st && x.en === m.en);
-          const bits = [w?.et && `簡章原文：${w.et}`, w?.mailed === '否' && '不寄紙本，請自行列印', '請在考試前印好'].filter(Boolean);
-          return <div class="meta">{bits.join('；')}</div>; })()}</li>)}</ul></>}
+        <ul class="plist">{ms.map(m => <li><b>{m.ev === 'admission_ticket' ? ticketTitle(ticketWin(data.TW, m)) : MSN[m.ev]}</b> <span class="n">{fspan(`${m.st} ${m.en}`)}</span>{tm(m.en || m.st) && <span class="meta">（{tm(m.en || m.st)}）</span>}<div class="meta">{m.n}</div>{m.ev === 'admission_ticket' && (() => { const w = data.TW?.[m.c]?.find(x => x.st === m.st && x.en === m.en);
+          const bits = isQuery(w) ? [w?.et && `簡章原文：${w!.et}`, QUERY_HINT, '請在考試前查好'] : [w?.et && `簡章原文：${w.et}`, w?.mailed === '否' && '不寄紙本，請自行列印', '請在考試前印好'];
+          return <div class="meta">{bits.filter(Boolean).join('；')}</div>; })()}</li>)}</ul></>}
         <ShareBar client:idle url={new URL(`/s/${s.code}`, Astro.site).href} title={`${s.s} 116 碩士班考試日程`} label="分享這所學校" />
         <p class="src">資料來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對日期 {data.verified}），實際內容以學校最新公告為準。<a href="/about#verify">核對方式</a></p>
       </aside>
