@@ -1,8 +1,8 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import { type Data, type Session, msWhen, siteText } from './model';
+import { type Data, type Session, letterHint, msWhen, siteText } from './model';
 import { enrolmentFor } from './offers';
 
-export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M'>>, keys: string[], now = new Date()): string {
+export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L'>>, keys: string[], now = new Date()): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
   const ps = [...new Set(keys)].map(k => byKey[k]).filter(Boolean);
   const reg: Record<string, Data['D'][number]> = {};
@@ -45,6 +45,12 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     ev(`wr|${p.k}`, `【初試放榜】${p.s} ${p.p}`, p.wr, head, 0);
     ev(`iv|${p.k}`, `【口試】${p.s} ${p.p}`, p.iv, `${head}\n\n${p.n}`, 2);
     ev(`fr|${p.k}`, `【放榜】${p.s} ${p.p}`, p.fr, head, 0);
+    // Letters: remind 3 weeks ahead (time to ask the recommenders) and again 3 days ahead.
+    const l = data.L?.[p.k];
+    if (l?.due && !seen.has(`rec|${p.k}`)) {
+      ev(`rec|${p.k}`, `【推薦信截止】${p.s} ${p.p} ${(l.due.match(/\d\d:\d\d/) || [''])[0]}`.trim(), l.due, `${letterHint(l)}\n推薦人需要時間撰寫，請至少提前 3 週請託。`, 3);
+      L.splice(L.lastIndexOf('END:VEVENT'), 0, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${p.s} 推薦信 3 週後截止：記得請推薦人`)}`, 'TRIGGER:-P21D', 'END:VALARM');
+    }
     // The enrolment step that follows this program's results (one event per school step, however many groups lead to it).
     const en = enrolmentFor(p, data.M || []);
     if (en) ev(`en|${p.c}|${en.en || en.st}`, `【報到截止（若錄取）】${p.s} ${(en.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), en.en || en.st, `${en.n}${en.st && en.en ? `\n期間：${en.st} – ${en.en}` : ''}\n報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。`, 2);

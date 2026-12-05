@@ -315,3 +315,15 @@ test('my list warns when one school wants an answer before another announces', a
   await sec.locator('summary').click();
   await expect(sec.locator('.rules h3')).toHaveCount(2);
 });
+
+test('letters due soon are flagged at the top of my list, and the list filters by letters', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-05T10:00:00+08:00'));
+  await page.goto('/plan');
+  const k = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.find((p: any) => p.c === 'nycu' && p.p.includes('神經')).k);
+  await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify([k])), k);
+  await page.reload();
+  await expect(page.locator('.rec-alert')).toContainText('12/16 17:00');
+  await expect(page.locator('.rec-alert')).toContainText('剩 11 天');
+  await page.goto('/list?r=%E9%9C%80%E6%8E%A8%E8%96%A6%E4%BF%A1');
+  await expect(page.locator('.lede b')).toHaveText('12');
+});

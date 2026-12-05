@@ -85,3 +85,15 @@ describe('enrolment cutoffs', () => {
     expect(ev).toContain('TRIGGER:-P2D');
   });
 });
+
+describe('letter cutoffs', () => {
+  it('reminds 3 weeks and 3 days before a letter cutoff', () => {
+    const p = data.P.find(p => p.c === 'nycu' && p.p.includes('神經'))!;
+    const cal = buildIcs(data, [p.k]).replace(/\r\n /g, '');
+    const ev = cal.split('BEGIN:VEVENT').find(e => e.includes('【推薦信截止】'))!;
+    expect(ev).toContain('DTSTART;VALUE=DATE:20261216');
+    expect(ev).toContain('TRIGGER:-P21D');
+    expect(ev).toContain('TRIGGER:-P3D');
+    expect(ev.split('END:VEVENT')[0]).toContain('END:VALARM');
+  });
+});

@@ -6,15 +6,16 @@ import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, mat
 
 type Sort = 'reg' | 'we' | 'fr' | 'q' | 's';
 const SORTS: Sort[] = ['reg', 'we', 'fr', 'q', 's'];
-interface Filters { q: string; f: string; rg: string; w: string; b: string; o: string; sort: Sort }
+interface Filters { q: string; f: string; rg: string; w: string; b: string; o: string; r: string; sort: Sort }
 const OPEN = ['尚可報名'];
+const RECS = ['免推薦信', '需推薦信'];
 const BGS = ['不限科系', '入學後補修', '報考前有條件'];
 const ALL = '全部';
 
 function readFilters(): Filters {
   const u = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   const pick = (k: string, ok: string[]) => (ok.includes(u.get(k) || '') ? u.get(k)! : ALL);
-  return { q: u.get('q') || '', f: pick('f', FIELDS), rg: pick('rg', REGIONS), w: pick('w', ['有筆試', '免筆試']), b: pick('b', BGS), o: pick('o', OPEN), sort: (SORTS.includes(u.get('sort') as Sort) ? u.get('sort') : 'we') as Sort };
+  return { q: u.get('q') || '', f: pick('f', FIELDS), rg: pick('rg', REGIONS), w: pick('w', ['有筆試', '免筆試']), b: pick('b', BGS), o: pick('o', OPEN), r: pick('r', RECS), sort: (SORTS.includes(u.get('sort') as Sort) ? u.get('sort') : 'we') as Sort };
 }
 function writeFilters(F: Filters) {
   const u = new URLSearchParams();
@@ -24,13 +25,14 @@ function writeFilters(F: Filters) {
   if (F.w !== ALL) u.set('w', F.w);
   if (F.b !== ALL) u.set('b', F.b);
   if (F.o !== ALL) u.set('o', F.o);
+  if (F.r !== ALL) u.set('r', F.r);
   if (F.sort !== 'we') u.set('sort', F.sort);
   history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
 }
 export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }: { data: Data; buildDate: string; sampleKeys: string[]; bg?: Record<string, string>; apps?: Record<string, [string, number]> }) {
   const today = useToday(buildDate);
   const sel = useSelection(sampleKeys);
-  const [F, setF] = useState<Filters>({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL, sort: 'we' });
+  const [F, setF] = useState<Filters>({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL, r: ALL, sort: 'we' });
   const [open, setOpen] = useState(false);
   // Registration cutoffs compare to the minute; before hydration the build date stands in.
   const [now, setNow] = useState(() => +today);
@@ -40,12 +42,12 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   const regEnd = (p: Program) => { const r = reg[p.c]; return r ? deadlineEnd(r.en) : null; };
   const isOpen = (p: Program) => { const e = regEnd(p); return !!e && +e >= now; };
   const q = F.q.trim();
-  const ps = data.P.filter(p => (F.f === ALL || p.f === F.f) && (F.rg === ALL || p.rg === F.rg) && (F.w === ALL || (F.w === '有筆試') === !!span(p.we)) && (F.b === ALL || bg[p.k] === F.b) && (F.o === ALL || isOpen(p)) && matches(p, q));
+  const ps = data.P.filter(p => (F.f === ALL || p.f === F.f) && (F.rg === ALL || p.rg === F.rg) && (F.w === ALL || (F.w === '有筆試') === !!span(p.we)) && (F.b === ALL || bg[p.k] === F.b) && (F.o === ALL || isOpen(p)) && (F.r === ALL || (F.r === '需推薦信') === (data.L?.[p.k]?.req === '必繳')) && matches(p, q));
   const far = new Date(2099, 0);
   const sk: Record<Sort, (p: Program) => Date | number | string> = { reg: p => { const e = regEnd(p); return e ? (isOpen(p) ? +e : 1e15 + +e) : 2e15; }, we: p => span(p.we)?.[0] || far, fr: p => span(p.fr)?.[0] || far, q: p => -(parseInt(p.q.replace(/\D/g, '')) || 0), s: p => p.c };
   ps.sort((x, y) => { const a = sk[F.sort](x), b = sk[F.sort](y); return a < b ? -1 : a > b ? 1 : 0; });
 
-  const seg = (name: string, key: 'f' | 'rg' | 'w' | 'b' | 'o', opts: string[]) => (
+  const seg = (name: string, key: 'f' | 'rg' | 'w' | 'b' | 'o' | 'r', opts: string[]) => (
     <div class="seg" role="group" aria-label={name}>{[ALL, ...opts].map(o =>
       <button class="chip" aria-pressed={F[key] === o} onClick={() => set({ [key]: o } as Partial<Filters>)}>{o === ALL ? (key === 'o' ? '含已截止' : ALL + name) : o}</button>)}</div>);
   const N = seasonDays();
@@ -59,10 +61,10 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   const short = (l: string, v: string) => span(v) ? <span>{l} <b class="n">{fspan(v)}</b></span> : null;
   const dates = (p: Program) => [short('筆試', p.we), short('初試放榜', p.wr), short('口試', p.iv), short('放榜', p.fr)].filter(Boolean).flatMap((x, i) => i ? ['，', x] : [x]);
   const regTo = (p: Program) => { const r = reg[p.c], e = r && pd(r.en); return e ? `${isOpen(p) ? '報名至' : '報名已於'} ${md(e)}${tm(r.en) ? ` ${tm(r.en)}` : ''}${isOpen(p) ? '' : ' 截止'}` : ''; };
-  const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試'], ['b', '背景要求'], ['o', '報名']] as const).filter(([k]) => F[k] !== ALL);
+  const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試'], ['b', '背景要求'], ['o', '報名'], ['r', '推薦信']] as const).filter(([k]) => F[k] !== ALL);
   const nActive = active.length + (q ? 1 : 0);
   const empty = <div class="empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8M8 10.5h5" /></svg>
-    <p>沒有符合條件的系所</p><p class="meta" style="font-weight:400">可以放寬篩選條件，或改用其他關鍵字。</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL })}>清除篩選</button></div>;
+    <p>沒有符合條件的系所</p><p class="meta" style="font-weight:400">可以放寬篩選條件，或改用其他關鍵字。</p><button class="btn pri" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL, r: ALL })}>清除篩選</button></div>;
 
   const cell = (lab: string, v: string) => { const s = span(v); return s ? <div><small>{lab}</small><b class={`n${daysBetween(today, s[1]) < 0 ? ' past' : ''}`}>{fspan(v)}</b></div> : null; };
   // One element per program; CSS lays it out as a timeline row (wide) or a card (narrow), so nothing re-renders on resize.
@@ -99,10 +101,10 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
         </select>
         <button class="btn ftoggle" aria-expanded={open} aria-controls="fpanel" onClick={() => setOpen(!open)}>篩選{active.length ? `（${active.length}）` : ''}</button>
       </div>
-      <div class={`frow fpanel${open ? ' open' : ''}`} id="fpanel">{seg('報名', 'o', OPEN)}{seg('領域', 'f', FIELDS)}{seg('地區', 'rg', REGIONS)}{seg('考試', 'w', ['有筆試', '免筆試'])}{Object.keys(bg).length > 0 && seg('背景要求', 'b', BGS)}</div>
+      <div class={`frow fpanel${open ? ' open' : ''}`} id="fpanel">{seg('報名', 'o', OPEN)}{seg('領域', 'f', FIELDS)}{seg('地區', 'rg', REGIONS)}{seg('考試', 'w', ['有筆試', '免筆試'])}{Object.keys(bg).length > 0 && seg('背景要求', 'b', BGS)}{data.L && Object.keys(data.L).length > 0 && seg('推薦信', 'r', RECS)}</div>
       {nActive > 0 && <div class="achips">{q && <button class="achip" onClick={() => set({ q: '' })} aria-label={`清除搜尋「${q}」`}>「{q}」<span aria-hidden="true">×</span></button>}
         {active.map(([k, n]) => <button class="achip" onClick={() => set({ [k]: ALL } as Partial<Filters>)} aria-label={`清除${n}：${F[k]}`}>{n}：{F[k]}<span aria-hidden="true">×</span></button>)}
-        <button class="achip clear" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL })}>全部清除</button></div>}
+        <button class="achip clear" onClick={() => set({ q: '', f: ALL, rg: ALL, w: ALL, b: ALL, o: ALL, r: ALL })}>全部清除</button></div>}
       <div class="key wide-list" aria-hidden="true"><span><i class="k-rg" />報名期</span><span><i class="k-we" />筆試</span><span><i class="k-wr" />初試放榜</span><span><i class="k-iv" />口試</span><span><i class="k-fr" />放榜</span><span><i class="k-td" />今天</span></div>
       <div class="ghead wide-list" aria-hidden="true"><span>系所組</span><span style="text-align:right">名額</span>
         <div class="gaxis">{monthStarts.map(st => <span style={{ left: `${seasonPos(st)}%` }}>{st.getMonth() + 1} 月</span>)}</div><span /></div>

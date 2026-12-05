@@ -12,7 +12,7 @@ import { papersOf } from '../../lib/papers';
 import { BG_TEXT, groupOf, EQUIV_TEXT, INSERV_TEXT, eligibilityOf } from '../../lib/eligibility';
 import { sampleKeysOf } from '../../lib/sample';
 import { FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
-import { type Program, daysBetween, fd, fspan, md, pd, registrationOf, sessionsOf, siteText, span, startOfDay, tm, wk } from '../../lib/model';
+import { type Program, letterHint, daysBetween, fd, fspan, md, pd, registrationOf, sessionsOf, siteText, span, startOfDay, tm, wk } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().P.map(p => ({ params: { k: p.k }, props: { p } }));
@@ -44,6 +44,7 @@ const steps = [
   { when: val(p.fr) + wday(p.fr), what: '放榜', more: '' },
 ].filter(Boolean) as { when: string; what: string; more: string; sessions?: boolean }[];
 const x = extrasOf()?.[p.k];
+const letter = data.L?.[p.k];
 const scored = (x?.c || []).filter(c => c.w && c.role !== '門檻');
 const stations = stationsOf(p, data);
 const today = startOfDay(new Date());
@@ -123,7 +124,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           <div class="reqs">
             <div style="grid-column:1/-1"><small>口試（複試）資格</small>{x.r.el || '未載明'}</div>
             <div><small>應繳資料</small>{x.r.docs || '未載明'}</div>
-            <div><small>推薦信</small>{x.r.rec || '未載明'}</div>
+            <div><small>推薦信</small>{letter ? <>{letterHint(letter)}{letter.due && <span style="display:block;margin-top:4px"><b class="n">{fspan(letter.due)}{tm(letter.due) && ` ${tm(letter.due)}`}</b> 前</span>}</> : (x.r.rec || '未載明')}</div>
             <div><small>報名費</small>{x.r.fee || '未載明'}</div>
             <div><small>簡章頁碼</small>{x.r.pages ? `第 ${x.r.pages} 頁` : '未載明'}</div>
             {span(p.we) && <div style="grid-column:1/-1"><small>筆試地點</small>{siteText(p)}{p.ws.length > 1 && <span class="meta">（考區報名截止後不能更改；口試仍在本校）</span>}</div>}

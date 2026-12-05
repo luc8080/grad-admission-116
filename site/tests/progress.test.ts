@@ -21,7 +21,8 @@ describe('progress tasks', () => {
   });
   it('attaches recommendation-letter hints without inventing dates', () => {
     const t = tasksOf(data, ntu, hintsOf());
-    expect(t.some(x => x.hint?.includes('推薦信'))).toBe(true);
+    // Letters with a cutoff are their own step; their hint says how many and how they are sent.
+    expect(t.some(x => x.id.endsWith('|rec') && /封（必繳）/.test(x.hint || ''))).toBe(true);
     expect(t.every(x => x.d[0] instanceof Date)).toBe(true);
   });
 });
@@ -65,5 +66,26 @@ describe('school cutoffs of the same kind', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain('nthu|document_upload');
     expect(ids).toContain('nthu|document_upload|1');
+  });
+});
+
+describe('recommendation letters', () => {
+  it('adds a letter step with its own cutoff for programs that ask for letters', async () => {
+    const { loadData } = await import('../src/lib/load');
+    const { tasksOf } = await import('../src/lib/progress');
+    const d = loadData();
+    const p = d.P.find(p => p.c === 'ncku' && p.p.includes('心理學系碩士班甲組'))!;
+    const t = tasksOf(d, [p]).find(t => t.id === `${p.k}|rec`)!;
+    expect(t.title).toBe('推薦信截止');
+    expect(new Date(t.at).getDate()).toBe(7); // the applicant enters the recommenders by 12/7 23:59
+    expect(t.hint).toContain('2 封（必繳）');
+  });
+  it('adds nothing for programs without letters, and only 12 programs ask for them', async () => {
+    const { loadData } = await import('../src/lib/load');
+    const { tasksOf } = await import('../src/lib/progress');
+    const d = loadData();
+    expect(Object.values(d.L!).filter(l => l.req === '必繳')).toHaveLength(12);
+    const p = d.P.find(p => p.c === 'fju' && p.p.includes('臨床'))!;
+    expect(tasksOf(d, [p]).some(t => t.id.endsWith('|rec'))).toBe(false);
   });
 });

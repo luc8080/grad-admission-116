@@ -140,6 +140,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
         : <div><b class="n">{ps.length}</b><span>系所組</span></div>}
     </div>
     {ps.length > 1 && !firm.length && <p class="cheer">{maybe.length ? `目前沒有確認的撞期；有 ${maybe.length} 處時段未公告，學校公告後會再檢查。` : tr.length ? `目前沒有撞期，不過有 ${tr.length} 處要先安排交通，見下方交通提醒。` : '目前沒有撞期，可以安心準備。'}</p>}
+    {(() => { // Letters due within 30 days and not yet ticked: the one step that depends on someone else.
+      const soon = tasks.filter(t => t.id.endsWith('|rec') && !isDone(t) && endsAt(t) >= +now && daysBetween(today, t.d[1]) <= 30);
+      return soon.length > 0 && <div class="tile banner rec-alert" role="note"><b>推薦信要請別人寫，越早聯絡越好</b>
+        <ul class="plain-ul" style="margin:6px 0 0">{soon.map(t => { const n = daysBetween(today, t.d[1]); return <li><span class="n">{md(t.d[1])}{dueTime(t) && ` ${dueTime(t)}`}</span> 前　{t.who} {t.sub.replace(/^截止 \d\d:\d\d，/, '')}：{t.hint}<span class={`badge ${n <= 3 ? 'b-red' : 'b-or'}`} style="margin-left:6px">{n === 0 ? '今天截止' : `剩 ${n} 天`}</span></li>; })}</ul>
+        <p class="meta" style="margin:6px 0 0">確認推薦人送出後，到下方備考進度勾選「推薦信截止」那一項。</p></div>;
+    })()}
     {own && justDone && <p class="cheer" role="status">「{justDone}」完成了。{nextTask ? '' : '清單上的步驟都完成了，祝考試順利。'}</p>}
     {own && nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{(() => { const n = daysBetween(today, nextTask.d[1]); const bits = [dueTime(nextTask) && `${dueTime(nextTask)} 截止`, n <= 14 && (n === 0 ? '今天' : `剩 ${n} 天`)].filter(Boolean); return bits.length ? `（${bits.join('，')}）` : ''; })()}</p>}
     <div class="planx">

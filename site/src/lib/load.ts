@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { EnrolRule } from './offers';
-import { type Component, type Data, type Extras, type Field, type Program, type Region, type Requirement, pd, tidy } from './model';
+import { type Component, type Data, type Extras, type Field, type Letter, type Program, type Region, type Requirement, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -203,7 +203,16 @@ export function loadData(): Data {
     return { id, d: r.date, a: r.start, b: r.end, sj: r.subject };
   });
   const schools = [...codes].map(code => ({ code, s: sch[code].name_zh_short, sf: sch[code].name_zh, en: sch[code].name_en, city: CITY[code] }));
-  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED };
+  // Recommendation letters: only programs that ask for them, keyed like the programs.
+  const L: Record<string, Letter> = {};
+  if (existsSync(DATA_DIR + 'recommendation_letters.csv')) read('recommendation_letters.csv').forEach((r, i) => {
+    if (r.required === '無' || !r.required) return;
+    if (!pid.has(`${r.code}|${r.program}`)) throw new Error(`recommendation_letters.csv row ${i + 2}: program not in psych_programs.csv`);
+    if (!r.evidence) throw new Error(`recommendation_letters.csv row ${i + 2}: no evidence`);
+    if (r.required !== '必繳' && r.required !== '選繳') throw new Error(`recommendation_letters.csv row ${i + 2}: required must be 必繳/選繳/無`);
+    L[keyOf(r.code, r.program)] = { n: r.letters, req: r.required, how: tidy(r.submit), due: r.deadline, who: r.applies_to || '全部考生' };
+  });
+  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L };
   return cache;
 }
 

@@ -1,6 +1,7 @@
 // Preparation progress: dated steps derived from the data, ticked off by the visitor (stored only in this browser).
 import { useEffect, useState } from 'preact/hooks';
-import { type Data, type Program, deadlineEnd, msWhen, span, tm } from './model';
+import { type Data, type Program, deadlineEnd, letterHint, msWhen, span, tm } from './model';
+export { letterHint };
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
 export type ReqHints = Record<string, { docs?: boolean; rec?: string }>;
@@ -27,6 +28,7 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
   wr: { title: '查看初試放榜／口試名單', kind: 'result' },
   iv: { title: '口試', kind: 'exam' },
   fr: { title: '查看放榜結果', kind: 'result' },
+  rec: { title: '推薦信截止', kind: 'deadline' },
 };
 
 export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[] {
@@ -40,7 +42,8 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
   for (const c of [...new Set(ps.map(p => p.c))]) {
     const mine = ps.filter(p => p.c === c);
     const names = mine.length > 1 ? `${mine.length} 組共用` : mine[0].p;
-    const recs = mine.map(p => hints[p.k]?.rec).filter(Boolean);
+    // Letters with their own deadline get their own step below; the old hint stays only for programs without one.
+    const recs = mine.filter(p => !data.L?.[p.k]?.due).map(p => hints[p.k]?.rec).filter(Boolean);
     const docs = mine.some(p => hints[p.k]?.docs);
     const seenEv: Record<string, number> = {};
     for (const d of data.D.filter(d => d.c === c)) {
@@ -55,7 +58,11 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
     data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))
       .forEach((m, i) => push(`${c}|${m.ev}|${i}`, msWhen(m), m.ev, m.s, m.n));
   }
-  for (const p of ps) for (const step of ['we', 'wr', 'iv', 'fr'] as const) push(`${p.k}|${step}`, p[step], step, p.s, p.p);
+  for (const p of ps) {
+    const l = data.L?.[p.k];
+    if (l?.due) push(`${p.k}|rec`, l.due, 'rec', p.s, [tm(l.due) && `截止 ${tm(l.due)}`, p.p].filter(Boolean).join('，'), letterHint(l));
+    for (const step of ['we', 'wr', 'iv', 'fr'] as const) push(`${p.k}|${step}`, p[step], step, p.s, p.p);
+  }
   return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
 }
 

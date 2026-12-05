@@ -38,6 +38,12 @@ export interface School { code: string; s: string; sf: string; en: string; city:
 export interface Component { cp: string; sj: { t: string; w: string }[]; w: string; role: string; n: string }
 export interface Requirement { el: string; docs: string; rec: string; fee: string; pages: string }
 export type Extras = Record<string, { c: Component[]; r?: Requirement }>;
+/** Recommendation letters a program asks for (data/recommendation_letters.csv, each with brochure line evidence). */
+export interface Letter { n: string; req: '必繳' | '選繳'; how: string; due: string; who: string }
+/** "2 封（必繳），推薦人於系統線上填寫；筆試通過者" — what the checklist and calendar say about a program's letters. */
+export const letterHint = (l: { n: string; req: string; how: string; who: string }) =>
+  `${l.n ? `${l.n} 封` : '推薦信'}（${l.req}），${l.how}${l.who && l.who !== '全部考生' ? `；${l.who}` : ''}`;
+
 export interface Data {
   P: Program[];
   D: Deadline[];
@@ -46,6 +52,8 @@ export interface Data {
   schools: School[];
   verified: string;
   unpub: [string, string][];
+  /** Letters by program key; only programs that ask for them. */
+  L?: Record<string, Letter>;
 }
 
 export const WK = '日一二三四五六';
