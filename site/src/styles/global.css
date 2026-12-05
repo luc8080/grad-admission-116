@@ -689,3 +689,5 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 }
 .shared{margin-top:18px}.shared h3{font-size:16px;margin:0 0 4px}
 .site-pick{display:flex;align-items:center;gap:8px;flex-basis:100%;font-size:14px;color:var(--mut,#7a716a);margin-top:4px}.site-pick select{font:inherit;font-size:14px;padding:4px 28px 4px 8px;min-height:0;height:auto;width:auto}.mine .link{flex:1 1 0;min-width:0}
+.offers-t td:first-child{max-width:22em}.rules h3{font-size:16px;margin:12px 0 4px}
+.offers-t th,.offers-t td{text-align:left;vertical-align:top}

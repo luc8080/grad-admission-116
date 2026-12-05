@@ -65,7 +65,7 @@ test('the clash sample opens as its own list', async ({ page }) => {
 test('a shared list can be adopted', async ({ page }) => {
   await page.goto('/plan?l=ntu0488c-ntunhs5cf99');
   await expect(page.getByText('分享的清單（2 組）')).toBeVisible();
-  await expect(page.locator('.clash')).toHaveCount(1);
+  await expect(page.locator('#clash .clash')).toHaveCount(1);
   await page.getByRole('button', { name: '採用這份清單' }).click();
   await expect(page.locator('nav .cnt')).toHaveText('2');
   await expect(page).toHaveURL(/\/plan$/);
@@ -298,4 +298,20 @@ test('a move link carries the list, ticks and 考區 to another browser', async 
   await expect(other.locator('#travel')).toHaveCount(0);
   await expect(other.locator('#progress .task input:checked')).toHaveCount(1);
   expect(new URL(other.url()).hash).toBe('');
+});
+
+test('my list warns when one school wants an answer before another announces', async ({ page }) => {
+  await page.goto('/plan');
+  const keys = await page.evaluate(async () => {
+    const P = ((await (await fetch('/data.json')).json()) as { P: any[] }).P;
+    return [P.find((p: any) => p.c === 'fju' && p.p.includes('心理學系'))!.k, P.find((p: any) => p.c === 'nthu')!.k];
+  });
+  await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify(k)), keys);
+  await page.reload();
+  const sec = page.locator('#offers');
+  await expect(sec.locator('.clash')).toHaveCount(1);
+  await expect(sec.locator('.clash')).toContainText('輔大要先決定');
+  await expect(sec.locator('.clash')).toContainText('清大（4/2 放榜）');
+  await sec.locator('summary').click();
+  await expect(sec.locator('.rules h3')).toHaveCount(2);
 });

@@ -75,3 +75,13 @@ describe('timed exam papers', () => {
     expect(timed.filter(e => e.includes('TRIGGER:-PT1H'))).toHaveLength(days.size);
   });
 });
+
+describe('enrolment cutoffs', () => {
+  it('adds the enrolment step that follows the program\'s results', () => {
+    const p = data.P.find(p => p.c === 'nthu')!;
+    const cal = buildIcs(data, [p.k]).replace(/\r\n /g, '');
+    const ev = cal.split('BEGIN:VEVENT').find(e => e.includes('【報到截止（若錄取）】清大'))!;
+    expect(ev).toContain('DTSTART;VALUE=DATE:20270415');
+    expect(ev).toContain('TRIGGER:-P2D');
+  });
+});

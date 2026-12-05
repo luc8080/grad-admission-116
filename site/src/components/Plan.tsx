@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useNow, useSelection, useSites, useToday } from '../lib/hooks';
 import { mergeSites, readSelection, toggleKey, writeSelection, writeSite } from '../lib/store';
 import { type Move, decodeMove, encodeMove } from '../lib/move';
+import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
 import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, sharedPapers, siteText, trips, withSite, ymd } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, mergeDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
@@ -15,7 +16,7 @@ function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | n
   return { keys: q.split('-').filter(k => KEYRE.test(k) && valid.has(k)), sample: u.get('sample') === '1' };
 }
 
-export default function Plan({ data, buildDate, sampleKeys, site, hints }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints }) {
+export default function Plan({ data, buildDate, sampleKeys, site, hints, rules = {} }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints; rules?: Record<string, EnrolRule[]> }) {
   const today = useToday(buildDate);
   const now = useNow(buildDate);
   const valid = useMemo(() => new Set(data.P.map(p => p.k)), [data]);
@@ -74,9 +75,14 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const firm = cl.filter(c => !c.unknown), maybe = cl.filter(c => c.unknown);
   const tr = trips(ps, sess);
   const sh = sharedPapers(ps, sess);
+  const of = offersOf(data, ps);
   const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分鐘`);
   // "嘉義（嘉義）" reads oddly: use the full name when the short name is the city.
   const nm = (p: Program) => (p.s === p.city || p.s === p.city.replace('台', '臺') ? p.sf.replace(/^國立/, '') : p.s);
+  // "2027-03-05~2027-03-11 17:00" → "3/5–3/11 17:00"
+  const rd = (v: string) => v.replace(/\d{4}-0?(\d+)-0?(\d+)/g, '$1/$2').replace('~', '–');
+  const fd2 = (D: Date) => `${md(D)}（${WK[D.getDay()]}）`;
+  const hhmm = (D: Date) => `${D.getHours()}:${String(D.getMinutes()).padStart(2, '0')}`;
   const dd = (d: string) => { const D = new Date(d + 'T00:00:00'); return `${md(D)}（${WK[D.getDay()]}）`; };
   const bl = ps.flatMap(p => blocks(p, sess[p.id]));
   const days = [...new Set(bl.map(b => b.d))].sort();
@@ -125,7 +131,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a>{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#offers">放榜與報到</a>{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
@@ -193,6 +199,24 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
           }) : <p>清單中的系所都不考筆試。</p>}
           {sh.length > 0 && <div class="shared"><h3>共同科目</h3><p class="meta" style="margin-top:0">同校不同組、同一時段的同一科，是同一場考試，不算撞期。</p>
             <ul class="plain-ul">{sh.map(x => <li><span class="n">{dd(x.d)} {x.ta}–{x.tb}</span> {byId[x.ids[0]].s}「{x.sj}」：{x.ids.map(i => byId[i].p).join('、')}</li>)}</ul></div>}
+        </section>
+        <section class="sec" id="offers"><h2>放榜與報到</h2>
+          <p class="meta" style="margin-top:0">假設每一組都錄取：各校何時放榜、何時要報到。報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。</p>
+          {of.squeezes.map(q => { const by = new Map<string, Date>(); for (const w of q.waiting) if (!by.has(w.p.s)) by.set(w.p.s, w.fr);
+            const wd = (rules[q.c] || []).filter(r => r.item === 'withdraw' || r.item === 'multi');
+            return <div class="clash maybe">
+              <div class="ch"><span class="n">{fd2(q.byEnd)}</span><b>{q.s}要先決定</b><span class="badge b-or">先報到、後放榜</span></div>
+              <p class="meta" style="margin:4px 0 0">若錄取{q.mine.map(p => p.p).join('、')}，要在 <b class="n">{md(q.byEnd)}{q.byEnd.getHours() === 23 && q.byEnd.getMinutes() === 59 ? '' : ` ${hhmm(q.byEnd)}`}</b> 前完成{q.s}的報到（{q.by.n.replace(/（.*$/, '')}）。這時{[...by].map(([s, d]) => `${s}（${md(d)} 放榜）`).join('、')}還沒放榜。</p>
+              {wd.length > 0 ? <ul class="segs">{wd.map(r => <li>{RULE_LABEL[r.item]}：{r.value}{r.date && `（${rd(r.date)}）`}</li>)}</ul>
+                : <p class="meta" style="margin:4px 0 0">報到後能否放棄、怎麼放棄，請先看{q.s}簡章的報到規定。</p>}
+            </div>; })}
+          <div class="tscroll"><table class="dtable offers-t"><thead><tr><th>系所組</th><th>放榜</th><th>報到截止（若錄取）</th></tr></thead>
+            <tbody>{of.rows.map(r => <tr><td>{r.p.s} {r.p.p}</td><td class="n">{r.fr ? fd2(r.fr) : '未載明'}</td>
+              <td>{r.byEnd ? <><span class="n">{fd2(r.byEnd)}{!(r.byEnd.getHours() === 23 && r.byEnd.getMinutes() === 59) && ` ${hhmm(r.byEnd)}`}</span><div class="meta">{r.by!.n}</div></> : <span class="meta">簡章未載明，依錄取通知</span>}</td></tr>)}</tbody></table></div>
+          {ps.some(p => rules[p.c]?.length) && <details class="ch-table"><summary>各校報到、遞補與放棄規定</summary>
+            {[...new Set(ps.map(p => p.c))].filter(c => rules[c]?.length).map(c => <div class="rules"><h3>{ps.find(p => p.c === c)!.s}</h3>
+              <ul class="plain-ul">{rules[c].map(r => <li><b>{RULE_LABEL[r.item]}</b>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}：{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></div>)}
+            <p class="meta">整理自各校簡章，每項都附簡章原文行號供核對；實際以學校公告為準。</p></details>}
         </section>
       </div>
       <div class="a-tools">

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
+import type { EnrolRule } from './offers';
 import { type Component, type Data, type Extras, type Field, type Program, type Region, type Requirement, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
@@ -215,6 +216,17 @@ export function hintsOf(): Record<string, { docs?: boolean; rec?: string }> {
     const docs = !!x.r.docs && x.r.docs !== '無' && !/^同等學力報考者/.test(x.r.docs) && !/^在職生：/.test(x.r.docs);
     const rec = x.r.rec && x.r.rec !== '無' ? (/^[\d~～\-–]+\s*封/.exec(x.r.rec)?.[0].replace('~', '–') || '需要') : undefined;
     if (docs || rec) out[k] = { ...(docs && { docs }), ...(rec && { rec }) };
+  }
+  return out;
+}
+
+/** Enrolment, waitlist and withdrawal rules per school (data/enrollment_rules.csv), when the file exists. */
+export function enrolRulesOf(): Record<string, EnrolRule[]> {
+  if (!existsSync(DATA_DIR + 'enrollment_rules.csv')) return {};
+  const out: Record<string, EnrolRule[]> = {};
+  for (const r of read('enrollment_rules.csv')) {
+    if (!r.evidence) throw new Error(`enrollment_rules.csv: ${r.code} ${r.item} has no evidence`);
+    (out[r.code] ||= []).push({ stage: r.stage, item: r.item as EnrolRule['item'], value: tidy(r.value), date: r.date });
   }
   return out;
 }

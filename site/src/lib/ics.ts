@@ -1,5 +1,6 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
 import { type Data, type Session, msWhen, siteText } from './model';
+import { enrolmentFor } from './offers';
 
 export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M'>>, keys: string[], now = new Date()): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
@@ -44,6 +45,9 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     ev(`wr|${p.k}`, `【初試放榜】${p.s} ${p.p}`, p.wr, head, 0);
     ev(`iv|${p.k}`, `【口試】${p.s} ${p.p}`, p.iv, `${head}\n\n${p.n}`, 2);
     ev(`fr|${p.k}`, `【放榜】${p.s} ${p.p}`, p.fr, head, 0);
+    // The enrolment step that follows this program's results (one event per school step, however many groups lead to it).
+    const en = enrolmentFor(p, data.M || []);
+    if (en) ev(`en|${p.c}|${en.en || en.st}`, `【報到截止（若錄取）】${p.s} ${(en.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), en.en || en.st, `${en.n}${en.st && en.en ? `\n期間：${en.st} – ${en.en}` : ''}\n報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。`, 2);
   }
   // Each published subject as a timed event (Taiwan has no DST: local = UTC+8). A paper shared by several groups of one
   // school is one event naming them all. The first paper of each exam day carries a reminder 1 hour before.
