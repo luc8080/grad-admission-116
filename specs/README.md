@@ -10,7 +10,7 @@
 | [offers](offers.md) | done（補寫） | OFFER | `site/src/lib/offers.ts` |
 | [status](status.md) | done（補寫） | STATUS | `site/src/lib/store.ts` 的 `STATUSES`、`site/src/lib/progress.ts` 的 `cutAfter`／`fitsStatus`／`tasksOf` |
 | [ics](ics.md) | done（補寫） | ICS | `site/src/lib/ics.ts`、`site/functions/ics.ts` |
-| [waitlist-enrolment](waitlist-enrolment.md) | draft | WAIT | `site/src/lib/waitlist.ts`（新）、`progress.ts` 的 `tasksOf`、`ics.ts`、`load.ts` |
+| [waitlist-enrolment](waitlist-enrolment.md) | approved | WAIT | `site/src/lib/waitlist.ts`（新）、`progress.ts` 的 `tasksOf`、`ics.ts`、`load.ts` |
 
 狀態：`draft`（訪談中或待核准）→ `approved`（可以開始實作）→ `done`（已上線，而且 `/verify-spec` 全數通過）。
 

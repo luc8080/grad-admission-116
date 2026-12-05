@@ -1,6 +1,6 @@
 # 備取報到步驟
 
-狀態：draft｜前綴：WAIT｜對應程式：`site/src/lib/waitlist.ts`（新）、`site/src/lib/progress.ts` 的 `tasksOf`、`site/src/lib/ics.ts`、`site/src/lib/load.ts`
+狀態：approved｜前綴：WAIT｜對應程式：`site/src/lib/waitlist.ts`（新）、`site/src/lib/progress.ts` 的 `tasksOf`、`site/src/lib/ics.ts`、`site/src/lib/load.ts`
 
 ## 問題
 考生在某組標記「備取」後，待辦清單只出現「查詢遞補公告」這類查看步驟。很多學校要求備取生在期限內上網登記遞補意願（中原 3/24、師大 3/26、彰師 4/19），逾期就失去遞補資格，但網站目前完全不提。
