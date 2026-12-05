@@ -1,7 +1,7 @@
 import ShareBar from './ShareBar';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useNow, useSelection, useSites, useToday } from '../lib/hooks';
-import { mergeSites, readSelection, toggleKey, writeSelection, writeSite } from '../lib/store';
+import { mergeSites, readSelection, restore, snapshot, toggleKey, writeSelection, writeSite } from '../lib/store';
 import { type Move, decodeMove, encodeMove } from '../lib/move';
 import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
 import type { Fee } from '../lib/fees';
@@ -9,7 +9,7 @@ import { costOf } from '../lib/cost';
 import type { Region } from '../lib/model';
 import { buildIcs } from '../lib/ics';
 import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, md, overlaps, ivClashes, phaseOf, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
-import { type ReqHints, type Task, dueTime, endsAt, mergeDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
+import { type ReqHints, type Task, dueTime, endsAt, mergeDone, migrateDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
 function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | null {
@@ -45,7 +45,8 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   useEffect(() => {
     setShared(sharedKeys(valid)); setCanShare(typeof navigator.share === 'function');
     // A move link opened in a tab already on /plan only changes the fragment, so listen as well.
-    const readMove = () => { const m = decodeMove(location.hash, valid); if (m) { setMove(m); scrollTo(0, 0); } };
+    // A shared list opened in a tab already on /plan only changes the fragment too.
+    const readMove = () => { const m = decodeMove(location.hash, valid); if (m) { setMove(m); scrollTo(0, 0); } else if (location.hash.startsWith('#l=')) setShared(sharedKeys(valid)); };
     readMove(); addEventListener('hashchange', readMove);
     return () => removeEventListener('hashchange', readMove);
   }, []);
@@ -55,6 +56,14 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   // Your own list sits each exam at the 考區 you chose; a shared list shows the brochure's options.
   const ps = shared ? raw : raw.map(p => withSite(p, sites[p.k]));
   const byId = Object.fromEntries([...data.P, ...ps].map(p => [p.id, p]));
+  useEffect(() => { if (!shared && raw.length) migrateDone(raw); }, [shared, keys.join('-')]);
+  // In a shared view the list lives in the fragment: in-page links scroll instead of replacing it.
+  useEffect(() => {
+    if (!shared || !location.hash.startsWith('#l=')) return;
+    const h = (e: MouseEvent) => { const a = (e.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null; if (!a) return;
+      const el = document.getElementById(a.getAttribute('href')!.slice(1)); if (el) { e.preventDefault(); el.scrollIntoView(); } };
+    document.addEventListener('click', h); return () => document.removeEventListener('click', h);
+  }, [shared]);
 
   const copy = (at: 'share' | 'sub' | 'move', text: string, ok: string) => {
     const fail = () => setMsg({ at, text: '無法自動複製，請手動選取網址後複製。' });
@@ -66,8 +75,11 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   if (move) {
     const nz = Object.keys(move.z).length, cur = sel.keys.length;
     const finish = (take: boolean) => {
-      // Keep this screen (and the link) if the browser would not save: leaving would show an empty list.
-      if (take && ![writeSelection(move.l), mergeDone(move.d), mergeSites(move.z)].every(Boolean)) { setImportErr(true); return; }
+      // Keep this screen (and the link) if the browser would not save, and put back whatever was written before it failed.
+      if (take) {
+        const snap = snapshot(['ga116.sel', 'ga116.done', 'ga116.site']);
+        if (![writeSelection(move.l), mergeDone(move.d), mergeSites(move.z)].every(Boolean)) { restore(snap); setImportErr(true); return; }
+      }
       history.replaceState(null, '', '/plan'); setMove(null); setImportErr(false);
     };
     return <main class="wrap" id="main"><h1>匯入清單</h1>

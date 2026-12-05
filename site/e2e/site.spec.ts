@@ -425,3 +425,36 @@ test('an import that cannot be saved keeps the import screen', async ({ page, br
   await expect(other.getByRole('heading', { name: '匯入清單' })).toBeVisible();
   expect(new URL(other.url()).hash).toMatch(/^#move=/);
 });
+
+test('a shared list follows fragment changes, and in-page links keep it', async ({ page }) => {
+  await page.goto('/plan#l=ncku08375-nthu6487f');
+  await expect(page.getByRole('heading', { name: '分享的清單' })).toBeVisible();
+  await expect(page.locator('.mine li')).toHaveCount(2);
+  await page.evaluate(() => { location.hash = '#l=ncku08375'; });
+  await expect(page.locator('.mine li')).toHaveCount(1);
+  await page.locator('.jump a').first().click();
+  expect(new URL(page.url()).hash).toBe('#l=ncku08375');
+  await page.goto('/compare#l=ncku08375-nthu6487f');
+  await page.evaluate(() => { location.hash = '#l=ncku08375'; });
+  await expect(page.getByRole('button', { name: /從比較移除/ })).toHaveCount(1);
+});
+
+test('an import that fails halfway puts the old list back', async ({ page, browser }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375'])));
+  await page.reload();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.getByRole('button', { name: '複製轉移連結' }).click();
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => {
+    if (!localStorage.getItem('ga116.sel')) localStorage.setItem('ga116.sel', JSON.stringify(['nthu6487f']));
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) { if (k === 'ga116.site') throw new Error('full'); return set.call(this, k, v); };
+  });
+  const other = await ctx.newPage();
+  await other.goto(url.replace(/^https?:\/\/[^/]+/, ''));
+  await other.getByRole('button', { name: '匯入', exact: true }).click();
+  await expect(other.getByRole('alert')).toContainText('無法儲存');
+  expect(await other.evaluate(() => localStorage.getItem('ga116.sel'))).toBe('["nthu6487f"]');
+});

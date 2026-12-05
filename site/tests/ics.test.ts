@@ -115,3 +115,32 @@ describe('corrections and placeholders', () => {
     expect(cal).toContain('【筆試】市北');
   });
 });
+
+describe('round-two review', () => {
+  const evsOf = (ks: string[], d = data) => buildIcs(d, ks).replace(/\r\n /g, '').split('BEGIN:VEVENT').slice(1);
+  it('writes 佛光\'s common paper once, naming every group', () => {
+    const ks = data.P.filter(p => p.c === 'fgu').map(p => p.k);
+    const psy = evsOf(ks).filter(e => e.includes('LOCATION:') && /SUMMARY:佛光 心理學\r/.test(e));
+    expect(psy).toHaveLength(1);
+    expect(psy[0]).toContain('依簡章可同時採計');
+  });
+  it('starts an opening (准考證 09:00 起) at its time rather than before it', () => {
+    const k = data.P.find(p => p.c === 'ncku')!.k;
+    const t = evsOf([k]).find(e => e.includes('【准考證】'))!;
+    const m = data.M.find(m => m.c === 'ncku' && m.ev === 'admission_ticket')!;
+    const hhmm = /(\d\d):(\d\d)/.exec(m.st || m.en);
+    if (hhmm) expect(t).toContain(`DTSTART:${(m.st || m.en).slice(0, 10).replace(/-/g, '')}T${String(+hhmm[1] - 8).padStart(2, '0')}${hhmm[2]}00Z`);
+  });
+  it('keeps UIDs when rows are reordered', () => {
+    const ks = data.P.filter(p => p.c === 'ncue').map(p => p.k);
+    const uids = (d: typeof data) => evsOf(ks, d).map(e => `${/SUMMARY:([^\r]*)/.exec(e)![1]}=${/UID:(\S+)/.exec(e)![1]}`).sort();
+    const M = [...data.M]; const i = M.findIndex(m => m.c === 'ncue' && m.en.startsWith('2027-05-05')), j = M.findIndex(m => m.c === 'ncue' && m.en.startsWith('2027-05-07'));
+    [M[i], M[j]] = [M[j], M[i]];
+    expect(uids({ ...data, M })).toEqual(uids(data));
+  });
+  it('words 成大\'s 3-week reminder as the candidate\'s step', () => {
+    const k = data.P.find(p => p.c === 'ncku' && p.p.includes('甲組'))!.k;
+    const e = evsOf([k]).find(e => e.includes('TRIGGER:-P21D'))!;
+    expect(e).toContain('3 週後登錄推薦人截止');
+  });
+});

@@ -228,3 +228,14 @@ describe('interview clashes', () => {
     expect(ivClashes(data.P.filter(p => !span(p.iv)))).toEqual([]);
   });
 });
+
+describe('schools whose brochure lets one sitting count for several groups', () => {
+  it('does not call 佛光\'s common 心理學 paper a clash (志願序)', () => {
+    expect(clashes(data.P.filter(p => p.c === 'fgu'), sess)).toEqual([]);
+  });
+  it('treats 市北\'s rough range without a timetable as unknown', () => {
+    const cl = clashes(data.P.filter(p => p.c === 'utaipei'), sess);
+    expect(cl.length).toBeGreaterThan(0);
+    expect(cl.every(c => c.unknown && !c.diff && !c.same)).toBe(true);
+  });
+});

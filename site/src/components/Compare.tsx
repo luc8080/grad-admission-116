@@ -18,8 +18,12 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
   const [keys, setKeys] = useState<string[] | null>(null);
   const [fromUrl, setFromUrl] = useState(0);
   useEffect(() => {
-    const l = location.hash.startsWith('#l=') ? location.hash.slice(3) : new URLSearchParams(location.search).get('l');
-    if (l) { const v = [...new Set(l.split('-').filter(k => by[k]))]; setFromUrl(v.length); setKeys(v.slice(0, MAX)); }
+    const read = () => {
+      const l = location.hash.startsWith('#l=') ? location.hash.slice(3) : new URLSearchParams(location.search).get('l');
+      if (l) { const v = [...new Set(l.split('-').filter(k => by[k]))]; setFromUrl(v.length); setKeys(v.slice(0, MAX)); }
+    };
+    read(); addEventListener('hashchange', read);
+    return () => removeEventListener('hashchange', read);
   }, []);
   // Without a list in the link the page follows the visitor's list until they change the selection here.
   const cur = (keys ?? sel.keys.filter(k => by[k]).slice(0, MAX));

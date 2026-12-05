@@ -36,7 +36,10 @@ describe('all enrolment steps after results', () => {
     expect(steps('ncue', '輔導與諮商學系碩士班')).toEqual(['2027-04-19', '2027-05-07']);
     expect(steps('ncue', '復健諮商')).toEqual(['2027-04-19', '2027-05-05']);
     expect(steps('cycu', '臨床')).toEqual(['2027-03-24', '2027-03-30']);
-    expect(steps('ncku', '行為醫學')).toHaveLength(1); // 第二梯次 is another batch, not a second step
+    expect(steps('ncku', '行為醫學')).toEqual(['2027-04-08', '2027-07-28']); // 第二梯次 then 正本驗證; never 第一梯次 too
+    expect(steps('utaipei', '諮商組')).toEqual(['2027-04-07', '2027-07-08']);
+    const ccu = data.P.filter(p => p.c === 'ccu').map(p => enrolmentsFor(p, data.M).map(m => (m.en || m.st).slice(0, 10)).join());
+    expect(ccu.every(s => s === '2027-03-22,2027-04-09' || s === '2027-04-23,2027-04-29')).toBe(true);
     expect(steps('cgu', '臨床')).toEqual(['2027-04-12']);
   });
   it('puts later steps on the offers rows', () => {

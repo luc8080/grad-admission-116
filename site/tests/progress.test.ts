@@ -19,8 +19,11 @@ describe('progress tasks', () => {
     expect(t.filter(x => x.id === 'ntu|registration')).toHaveLength(0);
     expect(two.map(p => t.find(x => x.id === `${p.k}|registration`)!.sub)).toEqual(two.map(p => expect.stringContaining(p.p)));
   });
-  it('keeps the school-level id for a lone group so saved ticks stay', () => {
-    expect(tasksOf(data, [data.P.find(p => p.c === 'ntu')!]).some(x => x.id === 'ntu|registration')).toBe(true);
+  it('keeps a group\'s tick when another group of the school is added', () => {
+    const [a, b] = data.P.filter(p => p.c === 'ntu');
+    const id = tasksOf(data, [a]).find(x => x.title === '完成網路報名')!.id;
+    expect(tasksOf(data, [a, b]).some(x => x.id === id)).toBe(true);
+    expect(tasksOf(data, [b]).some(x => x.id === id)).toBe(false);
   });
   it('calls 成大\'s letter cutoff the candidate\'s own step', () => {
     const t = tasksOf(data, [data.P.find(p => p.c === 'ncku' && p.p.includes('甲組'))!]);
@@ -52,7 +55,7 @@ describe('next step', () => {
     const { loadData } = await import('../src/lib/load');
     const data = loadData();
     const ts = tasksOf(data, data.P.filter(p => p.c === 'ncku').slice(0, 1));
-    const reg = ts.find(t => t.id === 'ncku|registration')!;
+    const reg = ts.find(t => t.id.endsWith('|registration'))!;
     const at = new Date(reg.at);
     expect(dueTime(reg)).toBe(`${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`);
     const before = new Date(reg.at - 60_000), after = new Date(reg.at + 60_000);
@@ -71,8 +74,7 @@ describe('school cutoffs of the same kind', () => {
     const d = loadData();
     const ids = tasksOf(d, d.P.filter(p => p.c === 'nthu').slice(0, 1)).map(t => t.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toContain('nthu|document_upload');
-    expect(ids).toContain('nthu|document_upload|1');
+    expect(ids.filter(i => /\|document_upload(\|1)?$/.test(i))).toHaveLength(2);
   });
 });
 
@@ -94,5 +96,23 @@ describe('recommendation letters', () => {
     expect(Object.values(d.L!).filter(l => l.req === '必繳')).toHaveLength(12);
     const p = d.P.find(p => p.c === 'fju' && p.p.includes('臨床'))!;
     expect(tasksOf(d, [p]).some(t => t.id.endsWith('|rec'))).toBe(false);
+  });
+});
+
+describe('ticks saved under the old school-level id', () => {
+  const data = loadData();
+  const mem: Record<string, string> = {};
+  const g = globalThis as any;
+  g.localStorage = { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; }, removeItem: (k: string) => { delete mem[k]; } };
+  g.window = { dispatchEvent: () => true };
+  g.CustomEvent = class { constructor(public type: string) {} };
+  it('move to the lone group of that school, and stay put when there are two', async () => {
+    const { migrateDone, readDone } = await import('../src/lib/progress');
+    const [a, b] = data.P.filter(p => p.c === 'ntu');
+    mem['ga116.done'] = JSON.stringify(['ntu|registration']);
+    migrateDone([a, b]);
+    expect([...readDone()]).toEqual(['ntu|registration']);
+    migrateDone([a]);
+    expect([...readDone()]).toEqual([`${a.k}|registration`]);
   });
 });

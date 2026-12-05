@@ -32,8 +32,10 @@ export function enrolmentFor(p: Program, ms: Milestone[]): Milestone | undefined
 const BATCH = /梯次|榜示|階段放榜|一階段學系|二階段學系|類系所|研究所|心理學組|輔導與諮商學系|依各系所/;
 const FOLLOW = /驗證|入學報到|新生|通訊報到/;
 /** Rows that name the departments they are for (true: applies, false: not for this program, undefined: general rule). */
-const SCOPED: Record<string, (p: Program, m: Milestone) => boolean | undefined> = {
+const SCOPED: Record<string, (p: Program, m: Milestone, first: Milestone) => boolean | undefined> = {
   // 彰師: 4/28–5/5 現場或通訊報到 for most departments; 輔導與諮商學系 and its 婚家班 report on 5/7 instead.
+  // 中正: 第一、二次榜示 register by 3/22 then verify 4/8–4/9; 第三次榜示 register by 4/23 then verify 4/29.
+  ccu: (_p, m, first) => /現場驗證報到/.test(m.n) && !/意願登記/.test(m.n) ? (m.st.startsWith('2027-04-08') ? first.en.startsWith('2027-03-22') : m.st.startsWith('2027-04-29') ? first.en.startsWith('2027-04-23') : undefined) : undefined,
   ncue: (p, m) => m.en.startsWith('2027-05-07') ? p.p.includes('輔導與諮商學系') : m.en.startsWith('2027-05-05') ? !p.p.includes('輔導與諮商學系') : undefined,
 };
 export function enrolmentsFor(p: Program, ms: Milestone[]): Milestone[] {
@@ -41,7 +43,7 @@ export function enrolmentsFor(p: Program, ms: Milestone[]): Milestone[] {
   if (!first) return [];
   const end = day(endOf(first)!);
   const later = ms.filter(m => m !== first && m.c === p.c && m.ev === 'enrollment' && endOf(m) && day(endOf(m)!) >= end
-    && (SCOPED[p.c]?.(p, m) ?? ((FOLLOW.test(m.n) && !BATCH.test(m.n)) || (!!m.st && m.st === first.st))))
+    && (SCOPED[p.c]?.(p, m, first) ?? ((FOLLOW.test(m.n) && !BATCH.test(m.n)) || (!!m.st && m.st === first.st))))
     .sort((a, b) => +endOf(a)! - +endOf(b)!);
   return [first, ...later];
 }

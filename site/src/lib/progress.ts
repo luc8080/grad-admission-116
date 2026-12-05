@@ -51,13 +51,12 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
       const time = tm(d.en) ? `截止 ${tm(d.en)}` : '';
       const extra = d.ev === 'document_upload' || (d.ev === 'registration' && !data.D.some(x => x.c === c && x.ev === 'document_upload'))
         ? [docs && '依簡章準備應繳資料', recs.length && `推薦信：${[...new Set(recs)].join('／')}`].filter(Boolean).join('；') : '';
-      // One school, several groups in the list: registration, fees and documents are usually owed per group (政大 asks each
-      // 系所 to be registered and paid separately), so each gets its own tick. A lone group keeps the school-level id so
-      // ticks saved earlier stay; the school-level tick is never copied onto several new per-group tasks.
-      const id = nth ? `${c}|${d.ev}|${nth}` : `${c}|${d.ev}`;
-      if (mine.length === 1) push(id, d.en, d.ev, d.s, [time, mine[0].p].filter(Boolean).join('，'), extra || undefined);
-      else for (const p of mine) push(`${p.k}|${id.slice(c.length + 1)}`, d.en, d.ev, d.s, [time, p.p].filter(Boolean).join('，'),
-        [extra, `同校報 ${mine.length} 組，是否每組分別辦理以簡章為準`].filter(Boolean).join('；'));
+      // Registration, fees and documents are owed per group (政大 asks each 系所 to be registered and paid separately), so
+      // the tick belongs to the group: adding or removing another group of the school never moves it. Ticks saved under the
+      // old school-level id are moved once by migrateDone.
+      const step = nth ? `${d.ev}|${nth}` : d.ev;
+      for (const p of mine) push(`${p.k}|${step}`, d.en, d.ev, d.s, [time, p.p].filter(Boolean).join('，'),
+        [extra, mine.length > 1 && `同校報 ${mine.length} 組，是否每組分別辦理以簡章為準`].filter(Boolean).join('；') || undefined);
     }
     // Before the exam: tickets and room notices (score review and enrolment only matter to some, so they stay off the checklist).
     data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))
@@ -88,6 +87,23 @@ export function toggleDone(id: string) {
   const s = readDone();
   s.has(id) ? s.delete(id) : s.add(id);
   try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* private mode */ }
+  window.dispatchEvent(new CustomEvent(EVT));
+}
+/**
+ * Ticks saved before school deadlines became per-group (`ntu|registration`) move to the group they were made for, but only
+ * when the list holds exactly one group of that school, so one old tick is never copied onto several groups.
+ */
+export function migrateDone(ps: Program[]) {
+  const s = readDone(); let changed = false;
+  for (const id of [...s]) {
+    const m = /^([a-z]+)\|(registration|payment|document_upload)(\|\d+)?$/.exec(id);
+    if (!m) continue;
+    const mine = ps.filter(p => p.c === m[1]);
+    if (mine.length !== 1) continue;
+    s.delete(id); s.add(`${mine[0].k}|${m[2]}${m[3] || ''}`); changed = true;
+  }
+  if (!changed) return;
+  try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { return; }
   window.dispatchEvent(new CustomEvent(EVT));
 }
 /** Add ticks brought from another device (never removes ticks made here). */

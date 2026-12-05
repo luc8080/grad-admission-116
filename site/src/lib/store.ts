@@ -56,3 +56,14 @@ export function onSites(fn: () => void) {
   window.addEventListener(SEVT, fn); window.addEventListener('storage', fn);
   return () => { window.removeEventListener(SEVT, fn); window.removeEventListener('storage', fn); };
 }
+
+/** The raw stored values of some keys, to put back if a multi-key write fails halfway. */
+export function snapshot(keys: string[]): Record<string, string | null> {
+  const o: Record<string, string | null> = {};
+  for (const k of keys) { try { o[k] = localStorage.getItem(k); } catch { o[k] = null; } }
+  return o;
+}
+export function restore(snap: Record<string, string | null>) {
+  for (const [k, v] of Object.entries(snap)) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* nothing more to do */ } }
+  window.dispatchEvent(new CustomEvent(EVT)); window.dispatchEvent(new CustomEvent(SEVT)); window.dispatchEvent(new CustomEvent('ga116:done'));
+}

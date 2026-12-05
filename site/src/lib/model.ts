@@ -165,12 +165,18 @@ export function blocks(p: Program, sessions: Session[] = []): Block[] {
   const s = span(p.we);
   if (!s) return [];
   const timed = sessions.filter(t => hm(t.a) != null);
-  if (timed.length) return timed.map(t => ({ id: p.id, c: p.c, d: t.d, a: hm(t.a)!, b: hm(t.b)!, sj: t.sj, ta: t.a, tb: t.b }));
+  // A rough range from a brochure without a timetable (市北 08:30–12:00「時間表未載於簡章」) is still unknown.
+  if (timed.length) return timed.map(t => ({ id: p.id, c: p.c, d: t.d, a: hm(t.a)!, b: hm(t.b)!, sj: t.sj, ta: t.a, tb: t.b, ...(/未載|未公告/.test(t.sj) ? { u: true } : {}) }));
   const out: Block[] = [];
   for (let d = new Date(s[0]); d <= s[1]; d.setDate(d.getDate() + 1)) out.push({ id: p.id, c: p.c, d: ymd(d), a: 480, b: 1080, u: true, sj: '時段未公告' });
   return out;
 }
-export const overlaps = (x: Block, y: Block) => x.id !== y.id && x.d === y.d && x.a < y.b && y.a < x.b;
+export const overlaps = (x: Block, y: Block) => x.id !== y.id && x.d === y.d && x.a < y.b && y.a < x.b && !(samePaper(x, y) && SHARED_OK[x.c!]);
+/**
+ * Schools whose brochure says one sitting counts for several groups. 佛光: the three groups may be applied for together and
+ * are filled by 志願序 after one exam (text/fgu.txt:532–536), so its common 心理學 paper is one sitting, not a clash.
+ */
+export const SHARED_OK: Record<string, string> = { fgu: 'text/fgu.txt:532–536' };
 /**
  * Two groups of one school with the same subject at the same time. This is still a clash: brochures such as 台大's
  * (僅採計有到場入座應考系所組之科目成績) score a subject only for the group whose room the candidate sat in, so the same subject cannot count
@@ -192,7 +198,7 @@ export function clashes(ps: Program[], sess: Record<number, Session[]>): Clash[]
     const k = `${x.d}|${ids.join('|')}`;
     const c = (out[k] ||= { d: x.d, ids, unknown: false, segs: [], same: false, diff: false });
     c.unknown ||= !!(x.u || y.u);
-    if (samePaper(x, y)) c.same = true; else c.diff = true;
+    if (!x.u && !y.u) { if (samePaper(x, y)) c.same = true; else c.diff = true; }
     if (!x.u && !y.u) { const [p, q] = x.id === ids[0] ? [x, y] : [y, x]; c.segs.push(`${p.ta}–${p.tb} ${p.sj} × ${q.ta}–${q.tb} ${q.sj}`); }
   }
   return Object.values(out).sort((a, b) => a.d.localeCompare(b.d));
