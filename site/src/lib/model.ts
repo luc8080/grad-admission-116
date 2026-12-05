@@ -57,6 +57,8 @@ export interface CStep { k: string; c: string; kind: 'action' | 'check'; step: s
  * page, kept out of everyone's checklist and calendar.
  */
 export const isConditional = (x: Pick<CStep, 'who'>) => /低收|中低|特殊境遇|應考服務|同等學力|境外|優待|減免|甄試未獲錄取|需調整/.test(x.who);
+/** A score-review window that applies to one program: 初試 (before the interview) or 最終 (after final results). */
+export interface Review { k: string; stage: '初試' | '最終'; st: string; en: string; how: string; fee: string }
 export interface Data {
   P: Program[];
   D: Deadline[];
@@ -69,6 +71,8 @@ export interface Data {
   L?: Record<string, Letter>;
   /** Candidate steps per program (only programs with any). */
   C?: CStep[];
+  /** Score-review windows per program (data/score_review.csv, verified against each brochure). */
+  R?: Review[];
 }
 
 export const WK = '日一二三四五六';

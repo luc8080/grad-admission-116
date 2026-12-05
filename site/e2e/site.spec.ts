@@ -485,3 +485,36 @@ test('the list says when a registration window has not opened yet', async ({ pag
   await page.goto('/');
   await expect(page.locator('.stat-sub')).toContainText('尚未開放');
 });
+
+test('marking a result adds enrolment, folds what no longer applies, and is kept in this browser', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['nthu6487f'])));
+  await page.reload();
+  const pick = page.getByLabel(/的結果$/);
+  await pick.selectOption({ label: '正取' });
+  expect(await page.evaluate(() => localStorage.getItem('ga116.status'))).toContain('admit');
+  const more = page.getByRole('button', { name: /顯示其餘/ });
+  if (await more.isVisible()) await more.click();
+  await expect(page.locator('#progress')).toContainText('完成錄取報到');
+  await pick.selectOption({ label: '初試未通過' });
+  if (await more.isVisible()) await more.click();
+  await expect(page.locator('#progress')).not.toContainText('完成錄取報到');
+  await expect(page.locator('#progress .task').filter({ hasText: /口試$|^.*\s口試/ })).toHaveCount(0);
+  await expect(page.locator('#offers tr.gone')).toHaveCount(1);
+});
+
+test('the exam card keeps the room typed in and prints it', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['nthu6487f'])));
+  await page.reload();
+  const room = page.locator('#card input').first();
+  await room.fill('綜合三館 302');
+  await room.blur();
+  await page.reload();
+  await expect(page.locator('#card input').first()).toHaveValue('綜合三館 302');
+  await expect(page.locator('.pcard')).toContainText('綜合三館 302');
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => document.body.classList.add('print-card'));
+  await expect(page.locator('.pcard')).toBeVisible();
+  await expect(page.locator('.psheet')).toBeHidden();
+});

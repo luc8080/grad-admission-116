@@ -1,5 +1,6 @@
 // After results: which enrolment cutoff applies to each program in the list, and where one school wants an answer
 // before another has announced. All from brochure dates; the visitor is assumed to be admitted everywhere.
+import type { Status } from './store';
 import { type Data, type Milestone, type Program, deadlineEnd, span } from './model';
 
 /** One line of a school's enrolment rules (data/enrollment_rules.csv, each with brochure line evidence). */
@@ -48,13 +49,24 @@ export function enrolmentsFor(p: Program, ms: Milestone[]): Milestone[] {
   return [first, ...later];
 }
 
-export function offersOf(data: Pick<Data, 'M'>, ps: Program[]): { rows: OfferRow[]; squeezes: Squeeze[] } {
+/** Out of the running: nothing to decide for this group any more. */
+const gone = (s?: Status) => s === 'out1' || s === 'out' || s === 'declined';
+/** 備取 does not face the 正取 cutoff the squeeze is about (its own steps are in the school's rules). */
+const asked = (s?: Status) => !gone(s) && s !== 'wait';
+/** Results not known yet (as marked by the visitor), so this group can still be "waiting" when another school wants an answer. */
+const pending = (s?: Status) => !s || s === 'pass1';
+
+/**
+ * With results marked, a squeeze only counts groups still in play: the school asking for an answer must be one the visitor
+ * has not ruled out, and the ones it would be decided before must still be unannounced.
+ */
+export function offersOf(data: Pick<Data, 'M'>, ps: Program[], status: Record<string, Status> = {}): { rows: OfferRow[]; squeezes: Squeeze[] } {
   const rows: OfferRow[] = ps.map(p => { const [by, ...later] = enrolmentsFor(p, data.M); return { p, fr: span(p.fr)?.[0] ?? null, by, byEnd: by ? endOf(by)! : undefined, later }; })
     .sort((a, b) => (a.byEnd ? +a.byEnd : 9e15) - (b.byEnd ? +b.byEnd : 9e15) || (a.fr ? +a.fr : 9e15) - (b.fr ? +b.fr : 9e15));
   const out: Record<string, Squeeze> = {};
   for (const r of rows) {
-    if (!r.by || !r.byEnd) continue;
-    const waiting = rows.filter(o => o.p.c !== r.p.c && o.fr && day(o.fr) > day(r.byEnd!)).map(o => ({ p: o.p, fr: o.fr! }));
+    if (!r.by || !r.byEnd || !asked(status[r.p.k])) continue;
+    const waiting = rows.filter(o => o.p.c !== r.p.c && o.fr && day(o.fr) > day(r.byEnd!) && pending(status[o.p.k])).map(o => ({ p: o.p, fr: o.fr! }));
     if (!waiting.length) continue;
     const k = `${r.p.c}|${+r.byEnd}`;
     const sq = (out[k] ||= { c: r.p.c, s: r.p.s, byEnd: r.byEnd, by: r.by, mine: [], waiting: [] });

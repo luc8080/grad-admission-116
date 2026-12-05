@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { useNow, useSelection, useToday } from '../lib/hooks';
+import { useNow, useSelection, useStatus, useToday } from '../lib/hooks';
 import {
   type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, md, phaseOf,
   type Upcoming, sessionsOf, span, tm, upcomingEvents, wk, ymd,
@@ -52,7 +52,8 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const dlg: { e: Date; c: string; s: string; items: Upcoming[] }[] = [];
   for (const d of onMine ? myUp : allUp) { const g = dlg.find(g => ymd(g.e) === ymd(d.day) && g.c === d.c); if (g) g.items.push(d); else dlg.push({ e: d.day, c: d.c, s: d.s, items: [d] }); }
   const dl = dlg.slice(0, 6);
-  const tasks = tasksOf(data, mine);
+  const status = useStatus();
+  const tasks = tasksOf(data, mine, {}, status);
   const nDone = tasks.filter(t => done.has(t.id)).length;
   const nextTask = nextOf(tasks, now, t => done.has(t.id));
   const nextExam = mine.map(p => ({ p, s: span(p.we) })).filter(x => x.s && daysBetween(today, x.s[0]) >= 0).sort((a, b) => +a.s![0] - +b.s![0])[0];

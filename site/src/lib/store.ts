@@ -65,5 +65,46 @@ export function snapshot(keys: string[]): Record<string, string | null> {
 }
 export function restore(snap: Record<string, string | null>) {
   for (const [k, v] of Object.entries(snap)) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* nothing more to do */ } }
-  window.dispatchEvent(new CustomEvent(EVT)); window.dispatchEvent(new CustomEvent(SEVT)); window.dispatchEvent(new CustomEvent('ga116:done'));
+  window.dispatchEvent(new CustomEvent(EVT)); window.dispatchEvent(new CustomEvent(SEVT)); window.dispatchEvent(new CustomEvent('ga116:done')); window.dispatchEvent(new CustomEvent('ga116:status'));
 }
+
+// Small per-program maps kept in this browser only: results status (ga116.status) and exam-card notes (ga116.card).
+function readMap<T>(key: string, ok: (v: unknown) => v is T): Record<string, T> {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '{}');
+    return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) => /^[a-z]+[0-9a-f]{5}$/.test(k) && ok(x))) as Record<string, T> : {};
+  } catch { return {}; }
+}
+function writeMap<T>(key: string, evt: string, m: Record<string, T>): boolean {
+  let ok = true;
+  try { localStorage.setItem(key, JSON.stringify(m)); } catch { ok = false; }
+  window.dispatchEvent(new CustomEvent(evt));
+  return ok;
+}
+function onMap(evt: string, fn: () => void) {
+  window.addEventListener(evt, fn); window.addEventListener('storage', fn);
+  return () => { window.removeEventListener(evt, fn); window.removeEventListener('storage', fn); };
+}
+
+/** What happened to each group after results, as the visitor marks it. */
+export const STATUSES = ['pass1', 'out1', 'admit', 'wait', 'out', 'enrolled', 'declined'] as const;
+export type Status = typeof STATUSES[number];
+export const STATUS_LABEL: Record<Status, string> = { pass1: '初試通過', out1: '初試未通過', admit: '正取', wait: '備取', out: '未錄取', enrolled: '已報到', declined: '已放棄' };
+const isStatus = (v: unknown): v is Status => typeof v === 'string' && (STATUSES as readonly string[]).includes(v);
+export const readStatus = () => readMap('ga116.status', isStatus);
+export function writeStatus(k: string, s: Status | '') { const m = readStatus(); if (s) m[k] = s; else delete m[k]; return writeMap('ga116.status', 'ga116:status', m); }
+/** Results brought from another device: for the groups in that list, the link's marks replace these (a cleared mark clears). */
+export function mergeStatus(z: Record<string, Status>, keys: string[] = Object.keys(z)) {
+  const m = readStatus(); for (const k of keys) delete m[k];
+  return writeMap('ga116.status', 'ga116:status', { ...m, ...z });
+}
+export const onStatus = (fn: () => void) => onMap('ga116:status', fn);
+export { isStatus };
+
+/** The visitor's own exam-day notes per group: 試場 and 准考證號, typed in from the admission ticket. Never leaves the browser. */
+export interface Card { room?: string; no?: string }
+const isCard = (v: unknown): v is Card => !!v && typeof v === 'object' && Object.values(v as object).every(x => typeof x === 'string' && x.length <= 60);
+export const readCards = () => readMap('ga116.card', isCard);
+export function writeCard(k: string, c: Card) { const m = readCards(); const v = { room: c.room?.trim() || undefined, no: c.no?.trim() || undefined };
+  if (v.room || v.no) m[k] = JSON.parse(JSON.stringify(v)); else delete m[k]; return writeMap('ga116.card', 'ga116:card', m); }
+export const onCards = (fn: () => void) => onMap('ga116:card', fn);

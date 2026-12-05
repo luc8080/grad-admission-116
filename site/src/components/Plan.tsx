@@ -1,11 +1,12 @@
 import ShareBar from './ShareBar';
 import SeasonChart from './SeasonChart';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { useNow, useSelection, useSites, useToday } from '../lib/hooks';
-import { mergeSites, readSelection, restore, snapshot, toggleKey, writeSelection, writeSite } from '../lib/store';
+import { useCards, useNow, useSelection, useSites, useStatus, useToday } from '../lib/hooks';
+import { type Card, type Status, STATUS_LABEL, mergeSites, mergeStatus, readSelection, restore, snapshot, toggleKey, writeCard, writeSelection, writeSite, writeStatus } from '../lib/store';
 import { type Move, decodeMove, encodeMove } from '../lib/move';
 import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
 import type { Fee } from '../lib/fees';
+import type { ActionKind, ActionLink } from '../lib/load';
 import { costOf } from '../lib/cost';
 import type { Region } from '../lib/model';
 import { buildIcs } from '../lib/ics';
@@ -23,7 +24,7 @@ function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | n
   return { keys: q.split('-').filter(k => KEYRE.test(k) && valid.has(k)), sample: u.get('sample') === '1' };
 }
 
-export default function Plan({ data, buildDate, sampleKeys, site, hints, rules = {}, fees = {} }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints; rules?: Record<string, EnrolRule[]>; fees?: Record<string, Fee> }) {
+export default function Plan({ data, buildDate, sampleKeys, site, hints, rules = {}, fees = {}, links = {} }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints; rules?: Record<string, EnrolRule[]>; fees?: Record<string, Fee>; links?: Record<string, Partial<Record<ActionKind, ActionLink>>> }) {
   const today = useToday(buildDate);
   const now = useNow(buildDate);
   const valid = useMemo(() => new Set(data.P.map(p => p.k)), [data]);
@@ -39,6 +40,8 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const [importErr, setImportErr] = useState(false);
   const done = useDone();
   const sites = useSites();
+  const status0 = useStatus();
+  const cards = useCards();
   // 報考花費: where the visitor starts from and their own fares (stored in this browser only; nothing is estimated for them).
   const [cost, setCostState] = useState<{ home: string; near: string; far: string; night: string }>({ home: '', near: '', far: '', night: '' });
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem('ga116.cost') || 'null'); if (v && typeof v === 'object') setCostState(c => ({ ...c, ...v })); } catch { /* ignore */ } }, []);
@@ -56,7 +59,11 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const raw: Program[] = keys.map(k => data.P.find(p => p.k === k)!).filter(Boolean);
   // Your own list sits each exam at the 考區 you chose; a shared list shows the brochure's options.
   const ps = shared ? raw : raw.map(p => withSite(p, sites[p.k]));
+  // Results the visitor has marked: their own list only; a shared list never carries them.
+  const status: Record<string, Status> = shared ? {} : status0;
+  const out = (p: Program) => ['out1', 'out', 'declined'].includes(status[p.k]);
   const byId = Object.fromEntries([...data.P, ...ps].map(p => [p.id, p]));
+  const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
   useEffect(() => { if (!shared && raw.length) migrateDone(raw); }, [shared, keys.join('-')]);
   // In a shared view the list lives in the fragment: in-page links scroll instead of replacing it.
   useEffect(() => {
@@ -78,15 +85,15 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     const finish = (take: boolean) => {
       // Keep this screen (and the link) if the browser would not save, and put back whatever was written before it failed.
       if (take) {
-        const snap = snapshot(['ga116.sel', 'ga116.done', 'ga116.site']);
-        if (![writeSelection(move.l), mergeDone(move.d), mergeSites(move.z)].every(Boolean)) { restore(snap); setImportErr(true); return; }
+        const snap = snapshot(['ga116.sel', 'ga116.done', 'ga116.site', 'ga116.status']);
+        if (![writeSelection(move.l), mergeDone(move.d), mergeSites(move.z), move.s ? mergeStatus(move.s, move.l) : true].every(Boolean)) { restore(snap); setImportErr(true); return; }
       }
       history.replaceState(null, '', '/plan'); setMove(null); setImportErr(false);
     };
     return <main class="wrap" id="main"><h1>匯入清單</h1>
       <div class="tile banner">
-        <b>這個連結帶有 {move.l.length} 組系所{move.d.length > 0 && `、${move.d.length} 項已完成的步驟`}{nz > 0 && `、${nz} 個考區選擇`}</b>
-        <p class="meta" style="margin:4px 0 0">{cur ? `匯入會取代這個瀏覽器目前的清單（${cur} 組）；已勾選的進度會合併，不會被清掉。` : '匯入後，清單、進度與考區會存在這個瀏覽器。'}</p>
+        <b>這個連結帶有 {move.l.length} 組系所{move.d.length > 0 && `、${move.d.length} 項已完成的步驟`}{nz > 0 && `、${nz} 個考區選擇`}{move.s && Object.keys(move.s).length > 0 && `、${Object.keys(move.s).length} 組放榜結果`}</b>
+        <p class="meta" style="margin:4px 0 0">{cur ? `匯入會取代這個瀏覽器目前的清單（${cur} 組）；已勾選的進度會合併，不會被清掉。` : '匯入後，清單、進度、考區與放榜結果會存在這個瀏覽器。'}</p>
         <ul class="plain-ul" style="margin:10px 0 0">{move.l.map(k => data.P.find(p => p.k === k)!).map(p => <li>{p.s} {p.p}</li>)}</ul>
         <div class="tools"><button class="btn pri" onClick={() => finish(true)}>匯入</button><button class="btn" onClick={() => finish(false)}>不要匯入</button></div>
         {importErr && <p class="meta" role="alert" style="margin:10px 0 0"><b>這個瀏覽器無法儲存資料</b>（可能是無痕模式或封鎖了網站資料），匯入沒有完成。請換一般視窗開啟這個連結，或在瀏覽器設定允許本站儲存資料後再試一次。</p>}
@@ -101,10 +108,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const cl = clashes(ps, sess);
   const firm = cl.filter(c => !c.unknown), maybe = cl.filter(c => c.unknown);
   const tr = trips(ps, sess);
-  const ivc = ivClashes(ps);
+  const ivc = ivClashes(ps.filter(p => !out(p)));
   const ranged = (p: Program) => { const s = span(p.iv); return !!s && +s[0] !== +s[1]; };
   const ivOn = new Set(ivc.filter(c => c.kind !== 'range').flatMap(c => c.ids.map(id => `${byId[id].k}|${c.d}`)));
-  const of = offersOf(data, ps);
+  const of = offersOf(data, ps, status);
   const regionOf: Record<string, Region> = {};
   for (const p of data.P) { regionOf[p.city] = p.rg; for (const w of p.ws || []) regionOf[w.city] = w.rg; }
   const cities = Object.keys(regionOf).sort((a, b) => 'ˇ北中南東'.indexOf(regionOf[a]) - 'ˇ北中南東'.indexOf(regionOf[b]) || a.localeCompare(b, 'zh-Hant'));
@@ -129,7 +136,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const pos = (m: number) => Math.max(0, Math.min(100, (m - 480) / 720 * 100));
   const axis = <div class="axis">{[8, 10, 12, 14, 16, 18, 20].map(h => <span style={{ left: `${pos(h * 60)}%` }}>{h}</span>)}</div>;
 
-  const tasks = tasksOf(data, ps, hints);
+  const tasks = tasksOf(data, ps, hints, status);
+  // 初試 options only for groups announced in two stages.
+  const statusOpts = (p: Program): Status[] => { const w = span(p.wr), f = span(p.fr);
+    return [...(w && f && +w[0] !== +f[0] ? ['pass1', 'out1'] as Status[] : []), 'admit', 'wait', 'out', 'enrolled', 'declined']; };
   const own = !shared;
   const isDone = (t: Task) => own && done.has(t.id);
   const nDone = tasks.filter(isDone).length;
@@ -146,14 +156,22 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     if (t.kind !== 'deadline') return n <= 14 ? <span class="badge b-mut">{n === 0 ? '今天' : `${n} 天後`}</span> : null;
     return n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : null;
   };
+  // The official system where this step is done, when the brochure names one (checked https *.edu.tw links only).
+  // Review and enrolment are left out: whether a school's system does the step itself (not by post or in person) differs by
+  // school and by step, and a wrong link misleads more than none. Their verified links stay in data/action_links.csv.
+  const ACT: Record<string, ActionKind> = { registration: 'registration', payment: 'registration', document_upload: 'registration', admission_ticket: 'ticket', exam_room_notice: 'ticket', wr: 'results', fr: 'results' };
+  const linkOf = (t: Task) => { const [k, step] = t.id.split('|'); const c = byKey[k]?.c ?? k; const a = ACT[step];
+    return a ? links[c]?.[a] ?? (a === 'ticket' ? links[c]?.registration : undefined) : undefined; };
+  const go = (t: Task) => { const u = linkOf(t); const w = u?.query ? '線上查詢' : '前往系統';
+    return u && !isDone(t) && endsAt(t) >= +now ? <a class="badge b-mut go" href={u.url} target="_blank" rel="noopener" aria-label={`${t.who}${t.title}：${w}（學校網站，另開視窗）`}>{w}</a> : null; };
   const taskRow = (t: Task) => {
     const one = +t.d[0] === +t.d[1], dn = isDone(t);
     const date = <span class="d n">{one ? md(t.d[0]) : `${md(t.d[0])}–${md(t.d[1])}`}<small>{one ? `週${WK[t.d[0].getDay()]}` : ''}</small></span>;
     const body = <span class="t">{t.who} {t.title}<small>{t.sub}</small>{t.hint && <small class="hint">{t.hint}</small>}</span>;
     // The badge stays outside the <label>: a link inside it would be a second focus stop read as part of the checkbox name.
     return own
-      ? <div class={`task${dn ? ' done' : ''}`}><label class="task-l"><input type="checkbox" checked={dn} onChange={() => { setJustDone(dn ? '' : `${t.who} ${t.title}`); toggleDone(t.id); }} />{date}{body}</label>{due(t)}</div>
-      : <div class="task ro">{date}{body}{due(t)}</div>;
+      ? <div class={`task${dn ? ' done' : ''}`}><label class="task-l"><input type="checkbox" checked={dn} onChange={() => { setJustDone(dn ? '' : `${t.who} ${t.title}`); toggleDone(t.id); }} />{date}{body}</label><span class="task-b">{due(t)}{go(t)}</span></div>
+      : <div class="task ro">{date}{body}<span class="task-b">{due(t)}{go(t)}</span></div>;
   };
   const ks = keys.join('-');
   const shareUrl = `${site}/plan#l=${ks}`;
@@ -167,14 +185,21 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const picked = raw.filter(p => p.ws?.length > 1);
   const subUrl = `${site}/ics?l=${ks}`;
   const wc = subUrl.replace(/^https?:/, 'webcal:');
-  const moveUrl = `${site}/plan#${encodeMove(keys, done, sites, tasks.map(t => t.id))}`;
+  // Every tick of these groups and their schools travels, including steps a marked result now hides or that only a
+  // different mark would show, so changing the mark on the other device brings them back.
+  const codes = [...new Set(ps.map(p => p.c))];
+  const moveUrl = `${site}/plan#${encodeMove(keys, done, sites, [...done].filter(id => { const h = id.split('|')[0]; return keys.includes(h) || codes.includes(h); }), status)}`;
 
   // Sections in the order the season makes them matter: during registration the checklist and clashes first,
   // after the written exams interviews and enrolment move up.
   const phase = phaseOf(data, now).phase;
-  const order = phase === 'result' ? ['season', 'offers', 'ivclash', 'progress', 'clash', 'travel', 'exams', 'cost']
-    : phase === 'exam' ? ['season', 'clash', 'travel', 'progress', 'exams', 'ivclash', 'offers', 'cost']
-    : ['season', 'clash', 'travel', 'progress', 'exams', 'cost', 'ivclash', 'offers'];
+  const order = phase === 'result' ? ['season', 'offers', 'review', 'ivclash', 'progress', 'clash', 'travel', 'exams', 'cost']
+    : phase === 'exam' ? ['season', 'clash', 'travel', 'progress', 'exams', 'ivclash', 'offers', 'review', 'cost']
+    : ['season', 'clash', 'travel', 'progress', 'exams', 'cost', 'ivclash', 'offers', 'review'];
+  const rv = ps.flatMap(p => (data.R || []).filter(r => r.k === p.k).map(r => ({ p, r })));
+  // The window the visitor's marked result points to: 初試未通過 → 初試 review, 未錄取／備取 → 最終 review.
+  const rvMine = (p: Program, stage: string) => (status[p.k] === 'out1' && stage === '初試') || ((status[p.k] === 'out' || status[p.k] === 'wait') && stage === '最終');
+  const rvWhen = (st: string, en: string) => st ? `${rd(st)}–${rd(en)}`.replace(/^(\d+\/\d+)( [\d:]+)?–\1 /, '$1$2–') : `${rd(en)} 前`;
   const S: Record<string, preact.JSX.Element | false | null> = {
     season: (ps.length > 1 && <section class="sec" id="season"><h2>整季總覽</h2>
           <p class="meta" style="margin-top:0">清單裡每一組的報名、考試、放榜與報到排在同一條時間軸上。滑鼠移到標記上可看日期；完整日期見下方各段。</p>
@@ -242,6 +267,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
                   <ol class="subj">{bs.map((b, i) => <li>{b.u ? '各科時段尚未公告' : <><span class="short n">{i + 1}</span><span class="n">{b.ta}–{b.tb}</span> {b.sj}</>}</li>)}</ol></div>; })}
             </div></div>;
           }) : <p>清單中的系所都不考筆試。</p>}
+          {own && days.length > 0 && <div class="ecard" id="card"><h3>應試卡</h3>
+            <p class="meta" style="margin-top:0">准考證和試場公告出來後，把試場與准考證號記在這裡，可以列印成一張應試卡帶在身上。只存在這個瀏覽器，不會放進分享或轉移連結。</p>
+            {ps.filter(p => bl.some(b => b.id === p.id)).map(p => <fieldset class="ec-row"><legend>{p.s} {p.p}</legend>
+              <label>試場<input maxLength={60} placeholder="例：綜合大樓 302" value={cards[p.k]?.room || ''} onChange={e => writeCard(p.k, { ...cards[p.k], room: (e.target as HTMLInputElement).value })} /></label>
+              <label>准考證號<input maxLength={30} inputMode="text" value={cards[p.k]?.no || ''} onChange={e => writeCard(p.k, { ...cards[p.k], no: (e.target as HTMLInputElement).value })} /></label></fieldset>)}
+            <div class="tools"><button class="btn" onClick={() => { document.body.classList.add('print-card'); addEventListener('afterprint', () => document.body.classList.remove('print-card'), { once: true }); setTimeout(() => print(), 50); }}>列印應試卡</button></div></div>}
         </section>),
     cost: (<section class="sec" id="cost"><h2>報考花費</h2>
           <p class="meta" style="margin-top:0">報名費依各校簡章；交通與住宿只算趟數和晚數，金額由你自己填，本站不估價。</p>
@@ -264,8 +295,15 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
           </>}
           <p class="meta">考前一晚住宿是估計：跨區（北、中、南、東）應考算一晚，區內當天往返。多數學校另有低收入戶、中低收入戶減免，詳見各校簡章。</p>
         </section>),
+    review: (rv.length > 0 && <section class="sec" id="review"><h2>成績複查</h2>
+          <p class="meta" style="margin-top:0">對成績有疑問，可在期限內向學校申請複查。分「初試」（口試名單公告後）與「最終」（放榜後）；有些學校只開一次。期限多半很短，郵寄以郵戳為憑的要提早寄。</p>
+          <div class="tscroll"><table class="dtable offers-t"><thead><tr><th>系所組</th><th class="nw">階段</th><th>申請期間</th><th>方式</th></tr></thead>
+            <tbody>{rv.map(({ p, r }) => <tr class={rvMine(p, r.stage) ? 'hit' : out(p) && !rvMine(p, r.stage) ? 'gone' : ''}><td>{p.s} {p.p}{rvMine(p, r.stage) && <div class="meta">依你標記的結果，這個期限適用</div>}</td><td class="nw">{r.stage}</td><td class="n">{rvWhen(r.st, r.en)}</td><td>{r.how}{r.fee && <div class="meta">{r.fee}</div>}</td></tr>)}</tbody></table></div>
+          <p class="meta">整理自各校簡章，每列的簡章原文行號見<a href="https://github.com/luc8080/grad-admission-116/blob/main/data/score_review.csv">公開資料表</a>。在「放榜與報到」標記未通過、未錄取或備取，對應的複查期限會加進備考進度。沒有列出初試複查的組，是簡章沒有另訂或沒有寫明初試能否複查，需要時請洽學校招生單位。多數學校複查以一次為限。</p>
+        </section>),
     offers: (<section class="sec" id="offers"><h2>放榜與報到</h2>
-          <p class="meta" style="margin-top:0">假設每一組都錄取：各校何時放榜、何時要報到。報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。</p>
+          <p class="meta" style="margin-top:0">{own ? '還沒標記結果的組，先假設錄取：' : '假設每一組都錄取：'}各校何時放榜、何時要報到。報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。</p>
+          {own && <p class="meta">放榜後在「我的結果」標記每一組。標記正取或備取，報到步驟會加進備考進度；標記未通過或未錄取，之後用不到的步驟會收起，並列出成績複查期限。結果只存在這個瀏覽器。</p>}
           {of.squeezes.map(q => { const by = new Map<string, Date>(); for (const w of q.waiting) if (!by.has(w.p.s)) by.set(w.p.s, w.fr);
             const wd = (rules[q.c] || []).filter(r => r.item === 'withdraw' || r.item === 'multi');
             return <div class="clash maybe">
@@ -274,10 +312,13 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
               {wd.length > 0 ? <ul class="segs">{wd.map(r => <li>{RULE_LABEL[r.item]}：{r.value}{r.date && `（${rd(r.date)}）`}</li>)}</ul>
                 : <p class="meta" style="margin:4px 0 0">報到後能否放棄、怎麼放棄，請先看{q.s}簡章的報到規定。</p>}
             </div>; })}
-          <div class="tscroll"><table class="dtable offers-t"><thead><tr><th>系所組</th><th>放榜</th><th>報到截止（若錄取）</th></tr></thead>
-            <tbody>{of.rows.map(r => <tr><td>{r.p.s} {r.p.p}</td><td class="n">{r.fr ? fd2(r.fr) : '未載明'}</td>
+          <div class="tscroll"><table class="dtable offers-t"><thead><tr><th>系所組</th><th>放榜</th><th>報到截止（若錄取）</th>{own && <th>我的結果</th>}</tr></thead>
+            <tbody>{of.rows.map(r => <tr class={out(r.p) ? 'gone' : ''}><td>{r.p.s} {r.p.p}</td><td class="n">{r.fr ? fd2(r.fr) : '未載明'}</td>
               <td>{r.byEnd ? <><span class="n">{fd2(r.byEnd)}{!(r.byEnd.getHours() === 23 && r.byEnd.getMinutes() === 59) && ` ${hhmm(r.byEnd)}`}</span><div class="meta">{r.by!.n}</div>
-                {r.later.map(m => { const e = deadlineEnd(m.en || m.st)!; return <div class="meta">之後還要：<span class="n">{fd2(e)}{!(e.getHours() === 23 && e.getMinutes() === 59) && ` ${hhmm(e)}`}</span> {m.n}</div>; })}</> : <span class="meta">簡章未載明，依錄取通知</span>}</td></tr>)}</tbody></table></div>
+                {r.later.map(m => { const e = deadlineEnd(m.en || m.st)!; return <div class="meta">之後還要：<span class="n">{fd2(e)}{!(e.getHours() === 23 && e.getMinutes() === 59) && ` ${hhmm(e)}`}</span> {m.n}</div>; })}</> : <span class="meta">簡章未載明，依錄取通知</span>}
+                {status[r.p.k] === 'wait' && <div class="meta">你標記為備取：上面是正取生的期限。備取的報到、意願登記與遞補方式見下方各校規定，並留意學校通知。</div>}</td>
+              {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => writeStatus(r.p.k, (e.target as HTMLSelectElement).value as Status | '')}>
+                <option value="">還沒放榜</option>{statusOpts(r.p).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select></td>}</tr>)}</tbody></table></div>
           {ps.some(p => rules[p.c]?.length) && <details class="ch-table"><summary>各校報到、遞補與放棄規定</summary>
             {[...new Set(ps.map(p => p.c))].filter(c => rules[c]?.length).map(c => <div class="rules"><h3>{ps.find(p => p.c === c)!.s}</h3>
               <ul class="plain-ul">{rules[c].map(r => <li><b>{RULE_LABEL[r.item]}</b>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}：{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></div>)}
@@ -293,7 +334,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{order.filter(k => S[k]).map(k => <a href={`#${k}`}>{({ season: '整季總覽', clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到' } as Record<string, string>)[k]}</a>)}{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{order.filter(k => S[k]).map(k => <a href={`#${k}`}>{({ season: '整季總覽', clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到', review: '成績複查' } as Record<string, string>)[k]}</a>)}{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
@@ -350,8 +391,24 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
           <p class="meta" style="margin-bottom:0">不需要自動同步時，可<button type="button" class="linkbtn" onClick={download}>下載一次性的 .ics 檔</button>：在這台裝置產生，不經過網路；之後的更正不會更新。</p></section>
       </div>
     </div>
+    {own && <ExamCard ps={ps} bl={bl} days={days} cards={cards} />}
     <PrintSheet tasks={tasks} ps={ps} sess={sess} title={shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'} printed={`${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`} />
   </main>;
+}
+
+/** The printed 應試卡: each exam day, where to be and what is sat, with the room and ticket number the visitor typed in. */
+function ExamCard({ ps, bl, days, cards }: { ps: Program[]; bl: ReturnType<typeof blocks>; days: string[]; cards: Record<string, Card> }) {
+  const byId = Object.fromEntries(ps.map(p => [p.id, p]));
+  return <section class="pcard" aria-hidden="true">
+    <div class="ps-h"><b>應試卡</b><span>116 學年度碩士班筆試</span></div>
+    {days.map(d => { const D0 = new Date(d + 'T00:00:00'); const ids = [...new Set(bl.filter(b => b.d === d).map(b => b.id))];
+      return <div class="pc-day"><h3>{md(D0)}（{WK[D0.getDay()]}）</h3>
+        {ids.map(id => { const p = byId[id], c = cards[p.k] || {}, bs = bl.filter(b => b.d === d && b.id === id);
+          return <div class="pc-p"><div><b>{p.s}</b> {p.p}</div>
+            <div class="pc-w">考區：{siteText(p)}　試場：{c.room || '＿＿＿＿＿＿'}　准考證號：{c.no || '＿＿＿＿＿＿'}</div>
+            <ul>{bs.map(b => <li>{b.u ? '各科時段尚未公告' : `${b.ta}–${b.tb}　${b.sj}`}</li>)}</ul></div>; })}</div>; })}
+    <p class="ps-foot">帶准考證與身分證件。入場、遲到與可攜帶物品的規定以各校簡章與准考證為準。試場以學校公告為準。</p>
+  </section>;
 }
 
 /**

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { EnrolRule } from './offers';
 import { type Fee, parseFee } from './fees';
-import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type Program, type Region, type Requirement, pd, tidy } from './model';
+import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type Program, type Region, type Requirement, type Review, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -225,7 +225,18 @@ export function loadData(): Data {
     if (!ps.length) throw new Error(`${at}: program not in psych_programs.csv`);
     for (const p of ps) C.push({ k: p.k, c: p.c, kind: r.kind, step: r.step, st: r.start, en: r.end, who: r.who || '全部考生' });
   });
-  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C };
+  // Score review windows per program (stage 初試 or 最終); 全部 expands to every listed program of that school.
+  const R: Review[] = [];
+  if (existsSync(DATA_DIR + 'score_review.csv')) read('score_review.csv').forEach((r, i) => {
+    const at = `score_review.csv row ${i + 2}`;
+    if (!r.evidence) throw new Error(`${at}: no evidence`);
+    if (r.stage !== '初試' && r.stage !== '最終') throw new Error(`${at}: stage must be 初試/最終`);
+    if (!DT.test(r.start) || !DT.test(r.end) || !r.end) throw new Error(`${at}: bad dates`);
+    const ps = r.program === '全部' ? P.filter(p => p.c === r.code) : P.filter(p => p.c === r.code && p.pr === r.program);
+    if (!ps.length) throw new Error(`${at}: program not in psych_programs.csv`);
+    for (const p of ps) R.push({ k: p.k, stage: r.stage, st: r.start, en: r.end, how: tidy((r.how || '').replace(/\s*\+\s*/g, '、')), fee: tidy(r.fee || '') });
+  });
+  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C, R };
   return cache;
 }
 
@@ -249,6 +260,24 @@ export function enrolRulesOf(): Record<string, EnrolRule[]> {
   for (const r of read('enrollment_rules.csv')) {
     if (!r.evidence) throw new Error(`enrollment_rules.csv: ${r.code} ${r.item} has no evidence`);
     (out[r.code] ||= []).push({ stage: r.stage, item: r.item as EnrolRule['item'], value: tidy(r.value), date: r.date });
+  }
+  return out;
+}
+
+/** Official systems where a candidate does each step (data/action_links.csv), per school; only https links checked ok. */
+export type ActionKind = 'registration' | 'ticket' | 'score' | 'enrol' | 'results';
+export interface ActionLink { url: string; query?: boolean }
+/** Portal pages (from which you must navigate further) are left out: the brochure landing link already covers them. */
+export function actionLinksOf(): Record<string, Partial<Record<ActionKind, ActionLink>>> {
+  if (!existsSync(DATA_DIR + 'action_links.csv')) return {};
+  const out: Record<string, Partial<Record<ActionKind, ActionLink>>> = {};
+  for (const r of read('action_links.csv')) {
+    if (!r.evidence) throw new Error(`action_links.csv: ${r.code} ${r.action} has no evidence`);
+    if (r.status !== 'ok') continue;
+    if (!/^https:\/\/[^/]+\.(edu|gov)\.tw(\/|$|:)/.test(r.url)) throw new Error(`action_links.csv: ${r.code} ${r.action} is not an official https link`);
+    if (!['registration', 'ticket', 'score', 'enrol', 'results'].includes(r.action)) throw new Error(`action_links.csv: unknown action ${r.action}`);
+    if (r.kind !== 'system' && r.kind !== 'query') continue;
+    (out[r.code] ||= {})[r.action as ActionKind] ||= { url: r.url, ...(r.kind === 'query' && { query: true }) };
   }
   return out;
 }

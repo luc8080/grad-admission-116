@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { onSelection, onSites, readSelection, readSites, type Selection } from './store';
+import { type Card, type Status, onCards, onSelection, onSites, onStatus, readCards, readSelection, readSites, readStatus, type Selection } from './store';
 import { startOfDay, taipeiNow } from './model';
 
 /** Today's date in Taiwan: the build date during prerender, then kept current (a page left open past midnight moves on). */
@@ -31,5 +31,18 @@ export function useNow(buildDate: string) {
 export function useSites(): Record<string, string> {
   const [s, setS] = useState<Record<string, string>>({});
   useEffect(() => { const r = () => setS(readSites()); r(); return onSites(r); }, []);
+  return s;
+}
+
+/** Results status per program key; empty during prerender. */
+export function useStatus(): Record<string, Status> {
+  const [s, setS] = useState<Record<string, Status>>({});
+  useEffect(() => { const r = () => setS(readStatus()); r(); return onStatus(r); }, []);
+  return s;
+}
+/** Exam-card notes per program key; empty during prerender. */
+export function useCards(): Record<string, Card> {
+  const [s, setS] = useState<Record<string, Card>>({});
+  useEffect(() => { const r = () => setS(readCards()); r(); return onCards(r); }, []);
   return s;
 }

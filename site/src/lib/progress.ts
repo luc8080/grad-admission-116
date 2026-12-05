@@ -1,6 +1,8 @@
 // Preparation progress: dated steps derived from the data, ticked off by the visitor (stored only in this browser).
 import { useEffect, useState } from 'preact/hooks';
-import { type Data, type Program, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, tm } from './model';
+import { enrolmentsFor } from './offers';
+import type { Status } from './store';
+import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, tm } from './model';
 export { letterHint };
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
@@ -29,16 +31,37 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
   iv: { title: '口試', kind: 'exam' },
   fr: { title: '查看放榜結果', kind: 'result' },
   rec: { title: '推薦信截止', kind: 'deadline' },
+  enrol: { title: '完成錄取報到', kind: 'deadline' },
+  review: { title: '申請成績複查（若要複查）', kind: 'deadline' },
   action: { title: '', kind: 'deadline' },
   check: { title: '', kind: 'result' },
 };
 
-export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[] {
+/**
+ * Steps that stop mattering once a group's result is known: after 初試未通過 nothing past the first-stage results,
+ * after 未錄取 or 已放棄 nothing past the final results. Returns the date after which this group's steps are dropped.
+ */
+export function cutAfter(p: Program, st?: Status): Date | null {
+  if (st === 'out1') return span(p.wr)?.[1] ?? null;
+  if (st === 'out' || st === 'declined') return span(p.fr)?.[1] ?? null;
+  return null;
+}
+
+/** Whether a step for some candidates (入圍複試者, 備取生…) still applies to a group with this marked result. */
+export function fitsStatus(who: string, st?: Status): boolean {
+  if (st === 'out1') return !/複試|面試|口試|初試通過|通過初試|初試合格|達標|通過筆試|審查通過|備取|錄取/.test(who);
+  if (st === 'out' || st === 'declined') return !/備取|錄取/.test(who);
+  if (st === 'admit' || st === 'enrolled') return !/^(本校.*)?備取生$|之備取生$/.test(who);
+  if (st === 'wait') return !/正取/.test(who);
+  return true;
+}
+
+export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status: Record<string, Status> = {}): Task[] {
   const out: Task[] = [];
   const push = (id: string, v: string, step: string, who: string, sub: string, hint?: string, title = STEP[step].title) => {
     const s = span(v); if (!s) return;
     const kind = STEP[step].kind;
-    const at = kind === 'deadline' ? +(deadlineEnd(v) ?? s[1]) : +s[0];
+    const at = kind === 'deadline' ? +(deadlineEnd(v.split('~').pop()!) ?? s[1]) : +s[0];
     out.push({ id, d: s, title, who, sub, hint, kind, at });
   };
   for (const c of [...new Set(ps.map(p => p.c))]) {
@@ -62,8 +85,9 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
         isAccountStep(d) ? '取得繳費帳號' : undefined);
     }
     // Before the exam: tickets and room notices (score review and enrolment only matter to some, so they stay off the checklist).
+    // Tickets keep their whole printing window (師大 12/24–3/7), so the step and its link stay up while printing is open.
     data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))
-      .forEach((m, i) => push(`${c}|${m.ev}|${i}`, msWhen(m), m.ev, m.s, m.n));
+      .forEach((m, i) => push(`${c}|${m.ev}|${i}`, m.ev === 'admission_ticket' && m.st && m.en ? `${m.st}~${m.en}` : msWhen(m), m.ev, m.s, m.n));
   }
   for (const p of ps) {
     const l = data.L?.[p.k];
@@ -71,7 +95,7 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
     for (const step of ['we', 'wr', 'iv', 'fr'] as const) push(`${p.k}|${step}`, p[step], step, p.s, p.p);
     // Steps the brochure asks of the candidate between the big dates (複試費, 資格審查結果, 面試時間公告…).
     // A step repeated on several dates (高師: six 備取遞補 announcements) is one tick at its first date, listing the rest.
-    const cs = data.C?.filter(x => x.k === p.k && !isConditional(x)) || [];
+    const cs = data.C?.filter(x => x.k === p.k && !isConditional(x) && fitsStatus(x.who, status[p.k])) || [];
     for (const step of [...new Set(cs.map(x => x.step))]) {
       const xs = cs.filter(x => x.step === step), x = xs[0];
       const v = x.kind === 'action' ? (x.en || x.st) : (x.st || x.en);
@@ -80,7 +104,27 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
         [x.who !== '全部考生' && `適用：${x.who}`, more].filter(Boolean).join('；') || undefined, step);
     }
   }
-  return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
+  for (const p of ps) {
+    const st = status[p.k];
+    // Admitted (or waiting for a place): the enrolment steps that apply to this group's results date.
+    // 備取 has its own steps (遞補 announcements, 意願書…) in the candidate steps and the school's rules, not the 正取 cutoff.
+    if (st === 'admit' || st === 'enrolled') {
+      enrolmentsFor(p, data.M).forEach((m, i) => push(i ? `${p.k}|enrol|${i}` : `${p.k}|enrol`, m.en ? `${m.st && m.st !== m.en ? `${m.st}~` : ''}${m.en}` : m.st, 'enrol', p.s,
+        [tm(m.en || m.st) && `截止 ${tm(m.en || m.st)}`, p.p].filter(Boolean).join('，'),
+        m.n, i ? '完成後續報到步驟' : undefined));
+    }
+    // Score review, in case they want to check: the window for the stage they did not get through (or are waiting on), and any
+    // window that closes before that stage is announced (屏大 sends scores 2/22, review by 2/23, results 2/26), since nobody
+    // can mark a result in time for it. Not once the visitor has marked that stage passed.
+    const before = (r: Review) => { const ann = span(r.stage === '初試' ? p.wr : p.fr)?.[0]; const e = deadlineEnd(r.en); return !!ann && !!e && e < ann; };
+    const passed = (stage: string) => st === 'admit' || st === 'enrolled' || st === 'declined' || (stage === '初試' && st === 'pass1');
+    const want = (r: Review) => !passed(r.stage) && ((r.stage === '初試' && st === 'out1') || (r.stage === '最終' && (st === 'out' || st === 'wait')) || (before(r) && !(r.stage === '最終' && st === 'out1')));
+    for (const stage of ['初試', '最終'] as const) data.R?.filter(r => r.k === p.k && r.stage === stage && want(r)).forEach((r, i) => push(`${p.k}|review|${stage}${i ? `|${i}` : ''}`,
+      r.st && r.en ? `${r.st}~${r.en}` : r.en || r.st, 'review', p.s, [tm(r.en) && `截止 ${tm(r.en)}`, p.p].filter(Boolean).join('，'), [r.how, r.fee].filter(Boolean).join('；') || undefined));
+  }
+  const cut = Object.fromEntries(ps.map(p => [p.k, cutAfter(p, status[p.k])]).filter(([, d]) => d)) as Record<string, Date>;
+  const kept = out.filter(t => { const c = cut[t.id.split('|')[0]]; return !c || t.d[0] <= c || /\|review\b/.test(t.id); });
+  return kept.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
 }
 
 /** Last moment a task still applies: the actual cutoff for deadlines, otherwise the end of its last day. */

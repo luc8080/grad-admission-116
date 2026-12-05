@@ -1,0 +1,79 @@
+code,action,url,kind,status,checked,evidence,note
+ccu,registration,https://exams.ccu.edu.tw/,portal,ok,2026-12-05,text/ccu.txt:144-148,招生資訊網 portal; path 碩士班招生 → 碩士班考試 → 碩士班繳費 (步驟1 繳費帳號) / 碩士班報名及審查上傳 (步驟2 報名資料登錄); ticket printing is on the same portal (text/ccu.txt:5172)
+ccu,score,https://exams.ccu.edu.tw/,portal,ok,2026-12-05,text/ccu.txt:5494-5496,same portal; 碩士班放榜資訊 → 碩士班成績查詢; 複查 via 碩士班成績複查 (text/ccu.txt:5511-5513)
+ccu,enrol,https://exams.ccu.edu.tw/,portal,ok,2026-12-05,text/ccu.txt:5555-5557,same portal; 碩士班放榜資訊 → 碩士班錄取生報到意願登記; 可報到/待遞補名單 at text/ccu.txt:5573-5574; on-site 驗證報到 still required
+ccu,results,https://exams.ccu.edu.tw/,portal,ok,2026-12-05,text/ccu.txt:5490-5492,same portal; 碩士班放榜資訊 → 第一/二/三次榜示榜單
+cgu,registration,https://www.cgu.edu.tw/recruit,portal,ok,2026-12-05,text/cgu.txt:131,招生資訊網; click 網路報名系統 (system URL itself not given); ticket printed in the same 報名系統 (text/cgu.txt:476-478)
+cgu,score,https://www.cgu.edu.tw/recruit,portal,ok,2026-12-05,text/cgu.txt:553-557,brochure says 考生可自行進入網路報名系統查詢成績; URL is the 招生資訊網 entry to that system; 複查 by email form
+cgu,results,https://www.cgu.edu.tw/recruit,portal,ok,2026-12-05,text/cgu.txt:553,「錄取榜單」於本校招生資訊網頁公告
+cycu,registration,https://icare.cycu.edu.tw,system,ok,2026-12-05,text/cycu.txt:9,問鼎中原網 【網路報名】; 應考資訊 printed via 【資訊查詢】 on same site (text/cycu.txt:51)
+cycu,score,https://icare.cycu.edu.tw,system,ok,2026-12-05,text/cycu.txt:77-79,same site; 【資訊查詢】成績查詢 and 【成績複查】
+cycu,enrol,https://icare.cycu.edu.tw,system,ok,2026-12-05,text/cycu.txt:81-92,same site; 【就讀意願】 登錄 then 【線上報到】
+cycu,results,https://icare.cycu.edu.tw,system,ok,2026-12-05,text/cycu.txt:74,same site; 【榜單查詢】
+fgu,registration,https://selcourse2.fgu.edu.tw/web_exam/std_login.aspx,system,ok,2026-12-05,text/fgu.txt:60-62,招生考試報名系統; redirects to std_login_sms.aspx on same host (brochure URL kept)
+fju,registration,https://exam.fju.edu.tw/,system,ok,2026-12-05,text/fju.txt:365-367,"招生資訊平台; line 365 prints the URL with a full-width colon (https：//), reconstructed; clean copy at text/fju.txt:74; 應考號碼 lookup on same platform (text/fju.txt:411-412)"
+fju,score,https://exam.fju.edu.tw/,system,ok,2026-12-05,text/fju.txt:818-819,成績單 online download/query only; 複查 is by downloaded paper form
+fju,enrol,https://exam.fju.edu.tw/,system,ok,2026-12-05,text/fju.txt:847,"線上報到 by logging in to 招生資訊平台 (also text/fju.txt:857, 879, 889 for 備取)"
+fju,results,https://exam.fju.edu.tw/,portal,ok,2026-12-05,text/fju.txt:812-816,放榜 on 招生資訊平台
+nccu,score,https://examscore.nccu.edu.tw/Login,system,ok,2026-12-05,text/nccu.txt:922-925,"成績複查系統 (online 複查 application and result lookup); registration/enrol/results only given as www.nccu.edu.tw homepage → 招生專區, not listed"
+ncku,registration,https://campus4.ncku.edu.tw/door/,system,ok,2026-12-05,text/ncku.txt:291-292,"報名網址; choose 碩士班(含在職專班); 准考證 printed on the same 報名網頁 (text/ncku.txt:34, 378)"
+ncku,enrol,https://campus4.ncku.edu.tw/door/,system,ok,2026-12-05,text/ncku.txt:519,"就讀意願登記 is done on the 報名網頁 (URL at text/ncku.txt:14, 291); 線上/實體報到 per department and 新生基本資料系統 (no URL given)"
+ncnu,registration,https://exam.ncnu.edu.tw/,portal,ok,2026-12-05,text/ncnu.txt:436-437,招生網頁 → 碩士班入學考試 → 1.網路報名並取得繳款帳號; 准考證 download on same site (text/ncnu.txt:514-515)
+ncnu,enrol,https://exam.ncnu.edu.tw/,portal,ok,2026-12-05,text/ncnu.txt:753,線上報到網址 (正取生; 備取生 also 線上報到 after notice)
+ncu,registration,https://cis.ncu.edu.tw/ExamRegister/,system,ok,2026-12-05,text/ncu.txt:13,"報名系統; 准考證 printed in same system (text/ncu.txt:42, 971)"
+ncu,score,https://cis.ncu.edu.tw/ExamRegister/,system,ok,2026-12-05,text/ncu.txt:53-57,報名系統 shows 初試/複試 scores and takes 複查 applications (also text/ncu.txt:67-69); URL at text/ncu.txt:16
+ncu,enrol,https://cis.ncu.edu.tw/ExamRegister/,query,ok,2026-12-05,text/ncu.txt:76-77,only 錄取生報到情形查詢 is in 報名系統; 正取生報到 itself is per department/錄取通知書
+ncu,results,https://cis.ncu.edu.tw/ExamRegister/,system,ok,2026-12-05,text/ncu.txt:1092-1094,"公告方式: 報名系統 and 招生資訊網 https://admission.ncu.edu.tw/ (both listed); 准考證號 only, no names"
+ncue,registration,https://aps.ncue.edu.tw/exampg_m/,system,ok,2026-12-05,text/ncue.txt:214-215,網路報名系統; 准考證 via 資料查詢 → 准考證列印 in same system (text/ncue.txt:571)
+ncue,score,https://aps.ncue.edu.tw/exampg_m/,system,ok,2026-12-05,text/ncue.txt:674,碩士班網路報名系統 → 資料查詢 → 成績查詢; 複查 is by post
+ncue,enrol,https://aps.ncue.edu.tw/exampg_m/,system,ok,2026-12-05,text/ncue.txt:696-698,網路報到: 正取生 就讀意願 / 備取生 遞補意願 in 網路報名系統; 現場報到 follows
+ncyu,registration,https://admissions.ncyu.edu.tw,system,ok,2026-12-05,text/ncyu.txt:286-288,報名網址; 准考證 printed from 報名網站 「准考證列印」 (text/ncyu.txt:235)
+ncyu,enrol,https://admissions.ncyu.edu.tw,query,ok,2026-12-05,text/ncyu.txt:423,brochure: 最新報到及遞補情形 請至本校網路報名招生系統查詢 (status lookup only; 報到 itself by post or in person)
+ndhu,registration,https://exam.ndhu.edu.tw,portal,ok,2026-12-05,text/ndhu.txt:255-257,報名網址 = 招生資訊網; 索取繳費帳號 in 招生報名系統 reached from there (also text/ndhu.txt:4023)
+nhu,registration,https://exam.nhu.edu.tw/,portal,ok,2026-12-05,text/nhu.txt:739-740,附錄一 網路報名流程: 點選 exam.nhu.edu.tw → 116學年度碩士班網路報名
+nhu,results,https://academic3.nhu.edu.tw,portal,ok,2026-12-05,text/nhu.txt:641,錄取名單 公告在本校教務處網站 (Academic Affairs site; not a dedicated 榜單 page)
+nknu,registration,https://sso.nknu.edu.tw/Recruit/index.aspx,system,ok,2026-12-05,text/nknu.txt:298-299,click 日間碩博士班 → 日間學制碩士班; separate upload URL https://sso.nknu.edu.tw/Recruit/front.aspx?RegisterAction=A (text/nknu.txt:409); 准考證 from 報名系統 (text/nknu.txt:43)
+nknu,enrol,https://sso.nknu.edu.tw/AcademicAffairs/Freshman/default.aspx,system,ok,2026-12-05,text/nknu.txt:595-596,"新生報到平台 (上網登錄 step); URL broken across lines 595-596 in the PDF text, reconstructed; documents also mailed"
+nptu,registration,https://webap.nptu.edu.tw/oess/,system,ok,2026-12-05,text/nptu.txt:53,網路招生報名系統; redirects to /oess/O01/O0101SPage.aspx on same host; 准考證明書 in same system (text/nptu.txt:1456-1457)
+nptu,score,https://webap.nptu.edu.tw/oess/,system,ok,2026-12-05,text/nptu.txt:1518-1520,"成績複查 online application/payment/result in 招生報名系統 (URL at text/nptu.txt:53); results only on homepage www.nptu.edu.tw, not listed"
+ntcu,registration,https://mdpt.ntcu.edu.tw/recruit/signup/,system,ok,2026-12-05,text/ntcu.txt:353-354,→ 116學年度研究所招生考試; 准考證 printed from same system (text/ntcu.txt:1966)
+ntcu,score,https://mdpt.ntcu.edu.tw/recruit/signup/,system,ok,2026-12-05,text/ntcu.txt:2149-2150,成績單 download in 招生報名系統; 複查查覆表 also there (text/ntcu.txt:2202-2203)
+ntcu,enrol,https://ecsa.ntcu.edu.tw/,system,ok,2026-12-05,text/ntcu.txt:2211-2212,校園資訊系統: 正取生新生資料確認 (online step); 現場報到 in person; 遞補名單 only on homepage www.ntcu.edu.tw
+nthu,registration,https://adms.site.nthu.edu.tw/,portal,ok,2026-12-05,text/nthu.txt:460-463,"招生策略中心 site → 報名報到系統 → 碩士班考試入學 (system URL itself not given); 准考證明 printed there (text/nthu.txt:24, 287)"
+nthu,score,https://adms.site.nthu.edu.tw/,portal,ok,2026-12-05,text/nthu.txt:27-32,"開放查詢成績/複查申請; 考生亦可至報名系統查詢成績 (system reached via 報名報到系統 link, text/nthu.txt:261)"
+nthu,enrol,https://adms.site.nthu.edu.tw/,portal,ok,2026-12-05,text/nthu.txt:261-265,system is named 報名報到系統 / 網路報名及報到系統; 報到 date and method per 錄取通知 (text/nthu.txt:857-865)
+nthu,results,https://adms.site.nthu.edu.tw/,portal,ok,2026-12-05,text/nthu.txt:803-805,brochure prints http://adms.site.nthu.edu.tw/ ; https form tested and OK
+ntnu,registration,https://enroll.itc.ntnu.edu.tw/Enroll/MsEntry,system,ok,2026-12-05,text/ntnu.txt:302-304,碩士班招生專區 → 【點我報名】; 准考證 printed from same site (text/ntnu.txt:636-638)
+ntnu,score,https://enroll.itc.ntnu.edu.tw/Enroll/MsEntry,system,ok,2026-12-05,text/ntnu.txt:704-707,"成績單 query/print; 線上成績複查 also there (text/ntnu.txt:717-720, printed with a double slash //Enroll, normalised)"
+ntnu,enrol,https://ap.itc.ntnu.edu.tw/freshman/,system,ok,2026-12-05,text/ntnu.txt:730-733,"報到網址 = 日間學制新生報到系統; redirects to courseap2.itc.ntnu.edu.tw/freshman/ (brochure URL kept); 備取生報到意願書 uses short link https://pse.is/9pek62 (text/ntnu.txt:753), not an edu.tw URL, not listed"
+ntnu,results,https://enroll.itc.ntnu.edu.tw/Enroll/MsEntry,portal,ok,2026-12-05,text/ntnu.txt:692-695,錄取名單 on 碩士班招生專區 or 教務處首頁
+ntu,registration,https://exam.aca.ntu.edu.tw/grab/,system,ok,2026-12-05,text/ntu.txt:241-242,報名登入網址 (also 繳款帳號/通行碼 at text/ntu.txt:222); 准考證 printed from same URL (text/ntu.txt:304-305); 報到系統 named but no URL
+ntue,registration,https://recruit.ntue.edu.tw/EXAM,system,ok,2026-12-05,text/ntue.txt:130,redirects to /EXAM/ (same); 准考證號 via 報名系統 (text/ntue.txt:357)
+ntue,enrol,https://recruit.ntue.edu.tw/EXAM,system,ok,2026-12-05,text/ntue.txt:452-454,"入學報到網址 (網路報到 + 入學報到 both online, text/ntue.txt:423-454)"
+ntue,results,https://recruit.ntue.edu.tw/EXAM,portal,ok,2026-12-05,text/ntue.txt:386,錄取名單公告於本校招生網頁
+ntunhs,registration,https://system8.ntunhs.edu.tw/est/,system,ok,2026-12-05,text/ntunhs.txt:274,考生報名系統
+ntunhs,ticket,https://system8.ntunhs.edu.tw/estq/,system,ok,2026-12-05,text/ntunhs.txt:451-453,考生查詢系統 (separate from 報名系統): 准考證 download; also 准考證號 lookup (text/ntunhs.txt:366-369)
+ntunhs,score,https://system8.ntunhs.edu.tw/estq/,system,ok,2026-12-05,text/ntunhs.txt:411-414,考生查詢系統: 初試/面試成績 and 錄取情形 (text/ntunhs.txt:480-482)
+ntunhs,enrol,https://system8.ntunhs.edu.tw/REG,system,ok,2026-12-05,text/ntunhs.txt:519-521,線上報到 報到網址; redirects to /REG/
+nutn,registration,https://admissions.nutn.edu.tw/graduate,system,ok,2026-12-05,text/nutn.txt:289,招生系統; 准考證 printed there (text/nutn.txt:108); redirects to /graduate/
+nutn,score,https://admissions.nutn.edu.tw/graduate,system,ok,2026-12-05,text/nutn.txt:116-117,成績通知單 query/download in 招生系統 (URL at text/nutn.txt:289)
+nutn,enrol,https://admissions.nutn.edu.tw/graduate,system,ok,2026-12-05,text/nutn.txt:1643-1644,報到意願登記 in 招生系統
+nutn,results,https://admissions.nutn.edu.tw/Admissions/,portal,ok,2026-12-05,text/nutn.txt:116,錄取名單 公告於本校首頁、招生資訊網及招生系統; 招生資訊網 URL from text/nutn.txt:10
+nycu,registration,https://apply.nycu.edu.tw/,system,ok,2026-12-05,text/nycu.txt:442,申請報名及報到系統 (text/nycu.txt:25); 准考證 printed there (text/nycu.txt:721)
+nycu,score,https://apply.nycu.edu.tw/,system,ok,2026-12-05,text/nycu.txt:69,成績單 download in 報名系統; menu 報名－成績／報到 (text/nycu.txt:1195-1196)
+nycu,enrol,https://apply.nycu.edu.tw/,system,ok,2026-12-05,text/nycu.txt:1195-1196,報到系統路徑: Continue with Google → 報名－成績／報到; 報到/遞補 status at text/nycu.txt:1060
+nycu,results,https://exam.nycu.edu.tw/,portal,ok,2026-12-05,text/nycu.txt:1042-1047,榜單 公告 (both 梯次)
+tku,registration,https://adms.tku.edu.tw,portal,ok,2026-12-05,text/tku.txt:244-245,招生資訊網 → 入學管道 → 研究所 → 碩士班/博士班 → 網路報名; 應試號碼 only via 最新消息 there (text/tku.txt:449)
+tku,score,https://adms.tku.edu.tw,portal,ok,2026-12-05,text/tku.txt:1435,成績複查 in 報名系統 (entry URL from text/tku.txt:244)
+tku,enrol,https://register.in.tku.edu.tw/e16ge1,system,ok,2026-12-05,text/tku.txt:1394-1395,線上報到系統 for 碩士班考試入學 (非聯招組); 電機/統計/健管/智護 聯招組 use https://register.in.tku.edu.tw/e16ge2 (text/tku.txt:1395-1396); system likely opens only in the 報到 window
+tku,results,https://adms.tku.edu.tw/,portal,ok,2026-12-05,text/tku.txt:1383-1384,點選【榜單資訊】; 遞補名單 also there (text/tku.txt:1399-1400)
+utaipei,registration,https://exam.utaipei.edu.tw/enroll/index.jsp?enrollid=04,system,ok,2026-12-05,text/utaipei.txt:14,招生系統 碩士班 (博士班 is enrollid=05); 准考證 printed there (text/utaipei.txt:151)
+utaipei,score,https://exam.utaipei.edu.tw/enroll/index.jsp?enrollid=04,system,ok,2026-12-05,text/utaipei.txt:1239-1242,成績單 download; 成績複查線上申請與查詢 in same 招生系統 (text/utaipei.txt:191)
+utaipei,results,https://admission.utaipei.edu.tw/,portal,ok,2026-12-05,text/utaipei.txt:1238,公告網址: 本校招生組網頁 (錄取名單); 網路報到專區 named under 教務處註冊組/新生報到園地 but no URL
+cycu,ticket,https://icare.cycu.edu.tw,system,ok,2026-12-05,text/cycu.txt:50-52,問鼎中原網【資訊查詢】列印應考資訊 (no paper ticket)
+fju,ticket,https://exam.fju.edu.tw/,system,ok,2026-12-05,text/fju.txt:411-412,應考號碼 lookup only (from 116/2/1) on 招生資訊平台; no printed ticket mentioned
+nptu,ticket,https://webap.nptu.edu.tw/oess/,system,ok,2026-12-05,text/nptu.txt:1456-1458,准考證明書 查閱/列印 in 招生報名系統
+ntcu,ticket,https://mdpt.ntcu.edu.tw/recruit/signup/,system,ok,2026-12-05,text/ntcu.txt:1965-1967,准考證 自行列印 from 116/2/12 in 招生報名系統
+ntnu,ticket,https://enroll.itc.ntnu.edu.tw/Enroll/MsEntry,system,ok,2026-12-05,text/ntnu.txt:636-638,准考證 A4 print after login on 碩士班招生專區
+ntu,ticket,https://exam.aca.ntu.edu.tw/grab/,system,ok,2026-12-05,text/ntu.txt:304-305,開放列印准考證 from 116/1/13
+ntunhs,results,https://system8.ntunhs.edu.tw/estq/,query,ok,2026-12-05,text/ntunhs.txt:480-483,考生查詢系統 shows 個人成績及錄取情形 (public list on homepage→招生資訊)
