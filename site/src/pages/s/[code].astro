@@ -5,6 +5,7 @@ import { linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
+import EnrolRules from '../../components/EnrolRules.astro';
 import ShareBar from '../../components/ShareBar.tsx';
 import { EVN, MSN, msWhen, type School, fd, fspan, pd, startOfDay, tm } from '../../lib/model';
 
@@ -51,6 +52,7 @@ const regEnd = reg && pd(reg.en);
             <Route stations={stationsOf(p, data)} today={today} compact />
           </a>
         ))}</div>
+        <EnrolRules code={s.code} school={s.s} style="margin-top:28px" />
       </div>
       <aside class="tile s-dates" id="dates"><h2>全校重要日期</h2>
         <OfficialLink link={linksOf()[s.code]} school={s.s} />

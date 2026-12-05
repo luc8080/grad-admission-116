@@ -6,6 +6,8 @@ import { extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
+import EnrolRules from '../../components/EnrolRules.astro';
+import { enrolmentFor } from '../../lib/offers';
 import ShareBar from '../../components/ShareBar.tsx';
 import { statsOf } from '../../lib/stats';
 import { papersOf } from '../../lib/papers';
@@ -42,6 +44,7 @@ const steps = [
   { when: val(p.wr) + wday(p.wr), what: '初試放榜／口試名單', more: '' },
   { when: val(p.iv) + wday(p.iv), what: '口試', more: '' },
   { when: val(p.fr) + wday(p.fr), what: '放榜', more: '' },
+  ...(() => { const e = enrolmentFor(p, data.M); return e ? [{ when: fspan(`${e.st} ${e.en}`), what: '報到（若錄取）', more: [tm(e.en || e.st) && `截止 ${tm(e.en || e.st)}`, e.n].filter(Boolean).join('，') }] : []; })(),
 ].filter(Boolean) as { when: string; what: string; more: string; sessions?: boolean }[];
 const x = extrasOf()?.[p.k];
 const letter = data.L?.[p.k];
@@ -82,7 +85,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
     </div>
   </section>
   <main class="wrap" id="main">
-    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名</a>{pp && <a href="#papers">考古題</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#note">備註</a></div>
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名</a>{pp && <a href="#papers">考古題</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#enrol">報到與遞補</a><a href="#note">備註</a></div>
     <div class="psum">
       <a href="#timeline"><small>報名截止</small><b>{regEnd ? <><span class="n">{fd(regEnd)}</span>{tm(reg!.en) && <span class="n">{tm(reg!.en)}</span>}</> : '未載明'}</b><span>{span(p.we) ? <>筆試 <span class="n">{val(p.we)}</span></> : '免筆試'}</span></a>
       {scored.length > 0 && <a href="#score"><small>成績計算</small><b>{scored.map(c => `${c.cp} ${c.w}`).join('，')}</b><span>{(scored.find(c => c.cp === '筆試')?.sj || []).map(j => j.t).slice(0, 4).join('、') || '依簡章'}</span></a>}
@@ -136,6 +139,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           </div>
           {el && <p class="meta" style="margin-top:8px">跨考或在職報考？<a href="/guide">看各校比較</a>。</p>}
         </>}
+        <EnrolRules code={p.c} school={p.s} style="margin-top:28px" />
         <h2 id="note" style="margin-top:28px">考試方式與備註</h2>
         <p class="note">{p.n}</p>
       </div>

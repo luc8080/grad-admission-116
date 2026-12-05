@@ -355,5 +355,25 @@ test('my list flags interviews the same day in two cities', async ({ page }) => 
   await expect(sec.locator('.clash')).toHaveCount(1);
   await expect(sec).toContainText('同日兩地');
   await expect(sec).toContainText('新竹和台北');
+  const more = page.getByRole('button', { name: /顯示其餘/ });
+  if (await more.count()) await more.click();
   await expect(page.locator('#progress a.badge', { hasText: '口試撞期' })).toHaveCount(2);
+});
+
+test('my list shows the next 8 steps first and the rest on request', async ({ page }) => {
+  await page.goto('/plan');
+  const ks = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.filter((p: any) => ['ntu', 'nthu', 'nccu', 'fju'].includes(p.c)).slice(0, 6).map((p: any) => p.k));
+  await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify(k)), ks);
+  await page.reload();
+  await expect(page.locator('#progress .task')).toHaveCount(8);
+  await page.getByRole('button', { name: /顯示其餘/ }).click();
+  expect(await page.locator('#progress .task').count()).toBeGreaterThan(8);
+});
+
+test('school and program pages show enrolment, waitlist and withdrawal rules', async ({ page }) => {
+  await page.goto('/s/cgu');
+  await expect(page.locator('#enrol')).toContainText('報到方式');
+  await page.goto('/p/' + await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.find((p: any) => p.c === 'nthu').k));
+  await expect(page.locator('#enrol')).toContainText('備取遞補');
+  await expect(page.locator('.tl')).toContainText('報到（若錄取）');
 });

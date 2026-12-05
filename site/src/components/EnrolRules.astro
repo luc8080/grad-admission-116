@@ -1,0 +1,18 @@
+---
+// A school's rules after results: how to confirm, what happens if you don't, waitlist, withdrawing, multiple offers.
+import { enrolRulesOf } from '../lib/load';
+import { RULE_LABEL, type EnrolRule } from '../lib/offers';
+interface Props { code: string; school: string; id?: string; style?: string }
+const { code, school, id = 'enrol', style } = Astro.props;
+const rules = enrolRulesOf()[code] || [];
+const order: EnrolRule['item'][] = ['confirm', 'no_confirm', 'waitlist', 'withdraw', 'multi', 'documents'];
+const rd = (v: string) => v.replace(/\d{4}-0?(\d+)-0?(\d+)/g, '$1/$2').replace('~', '–');
+---
+{rules.length > 0 && <section id={id} style={style}>
+  <h2>錄取後：報到、遞補與放棄</h2>
+  <dl class="rules-dl">{order.filter(it => rules.some(r => r.item === it)).map(it => <>
+    <dt>{RULE_LABEL[it]}</dt>
+    <dd><ul class="plain-ul">{rules.filter(r => r.item === it).map(r => <li>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></dd>
+  </>)}</dl>
+  <p class="meta">整理自{school} 116 學年度碩士班考試入學簡章，每項都附簡章原文行號並經獨立核對（2026-12-05）；實際以學校公告與錄取通知為準。同時報考多校時，可在<a href="/plan#offers">我的清單</a>看哪間要先決定。</p>
+</section>}

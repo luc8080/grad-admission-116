@@ -31,7 +31,7 @@ data/      結構化資料（網站與 Excel 都從這裡產生）
              outcome_links_*.csv：各校公開的畢業生流向頁面
            *_audit_*.md、corrections_check_*.md：核對紀錄（Codex 逐欄核對、各校更正公告檢查）
 site/      網站（Astro + Preact，部署到 Cloudflare Pages）
-scripts/   資料處理腳本（extract_text.sh、build_excel.py、build_ics.py）；watch.mjs 每週檢查新簡章、更正公告與失效連結
+scripts/   資料處理腳本（extract_text.sh、build_excel.py、build_ics.py）；watch.mjs 檢查新簡章、更正公告與失效連結（每週排程尚未啟用，目前手動執行）
 calendar/  預先產生的行事曆 .ics（全部、諮商、臨床）
 grad-admission-116.xlsx  彙整 Excel
 ```

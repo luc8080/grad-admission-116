@@ -693,3 +693,5 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .offers-t th,.offers-t td{text-align:left;vertical-align:top}
 .rec-alert{margin:0 0 14px}
 .cost-t td:first-child{max-width:24em}.cost-t th,.cost-t td{text-align:left;vertical-align:top}.cost-t td.n,.cost-t th.n{text-align:right}.cost-in{display:flex;flex-wrap:wrap;gap:10px 16px;margin:14px 0}.cost-in label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}.cost-in input,.cost-in select{font:inherit;font-size:15px;padding:6px 8px;width:9em}.cost-trips h3{font-size:16px;margin:12px 0 4px}.cost-sum{margin:14px 0 6px;font-size:17px}
+.rules-dl{display:grid;grid-template-columns:7em 1fr;gap:8px 16px;margin:8px 0}.rules-dl dt{font-weight:700}.rules-dl dd{margin:0}@media (max-width:640px){.rules-dl{grid-template-columns:1fr}.rules-dl dt{margin-top:6px}}
+.checks{list-style:none;padding:0;margin:0}.checks li{padding:8px 0;border-top:1px solid var(--line)}.checks li:first-child{border-top:0}.checks b{display:block}.checks .meta{font-size:14px}
