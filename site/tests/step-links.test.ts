@@ -48,6 +48,14 @@ describe('review and enrolment system links (brochures)', () => {
     expect(link('nycu', '教育研究所', 'enrol')).toBeUndefined();
     expect(link('nycu', '神經科學研究所碩士班乙組', 'enrol')).toBeTruthy();
   });
+  it('LINK-08 臺南 報到意願登記 is done in its 招生系統 and links there; the later 報到註冊 gets no link (text/nutn.txt:1642–1656, 1698–1702)', () => {
+    const p = pick('nutn', '諮商與輔導');
+    expect(link('nutn', '諮商與輔導', 'enrol')?.url).toBe('https://admissions.nutn.edu.tw/graduate');
+    const ts = tasksOf(data, [p], {}, { [p.k]: 'admit' });
+    const first = ts.find(t => t.id === `${p.k}|enrol`)!;
+    expect(first.title + first.hint).toContain('意願登記');
+    expect(first.hint).not.toContain('線上完成後仍要');
+  });
   it('LINK-07 every row has a known mode and online+ rows say what else is owed', () => {
     for (const m of data.SM || []) {
       expect(['online', 'online+', 'offline']).toContain(m.mode);

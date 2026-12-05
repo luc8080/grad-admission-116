@@ -40,6 +40,7 @@ utaipei,全部,enrol,online+,116年7月8日9:30–11:30本人或委託親友到�
 ntcu,全部,review,online,,text/ntcu.txt:2171–2184,招生報名系統線上申請（上傳成績單）後取得轉帳帳號，以ATM或網路銀行轉帳繳費；兩者皆完成始完成申請
 ntcu,全部,enrol,online+,116年5月8日9時至12時本人親自或委託他人現場報到，繳驗證件正本,"text/ntcu.txt:2210–2216, text/ntcu.txt:2226–2236",先於校園資訊系統辦理「正取生新生資料確認」（4/16 10時–4/23 24時）
 nutn,全部,review,offline,,text/nutn.txt:1705–1711,附表九申請表、網路下載之成績通知單、郵政匯票、回函信封以掛號郵寄招生委員會（郵戳為憑）
+nutn,全部,enrol,online,,"text/nutn.txt:1641–1660, text/nutn.txt:186–188","報到意願登記採網路登記方式，於招生系統完成（二階段學系含諮輔所3/24～3/29 23:59）；之後7月下旬寄新生資料辦報到註冊為另一步，方式未載"
 nptu,全部,review,online,,"text/nptu.txt:1514–1531, text/nptu.txt:1753–1763",一律線上申請；列印繳費單至合作金庫臨櫃或ATM、WebATM繳費，未完成繳費不受理；結果於系統查詢
 nptu,全部,enrol,online+,報到結束後一週內寄繳二吋照片及畢業（學位）證書正本或核印影本（郵寄者以國內郵戳為憑）,"text/nptu.txt:1556–1560, text/nptu.txt:1575–1587",正取生116年3月15日至17日「網路登錄報到」
 ntunhs,全部,review,offline,,"text/ntunhs.txt:417–429, text/ntunhs.txt:1481–1486",申請表及郵政匯票先掃描E-mail並來電確認，再以限時掛號郵寄正本（郵戳為憑）

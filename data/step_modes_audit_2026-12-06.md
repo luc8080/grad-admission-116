@@ -20,9 +20,15 @@
 | ntue enrol | 健康檢查表「於入學報到時繳交」，沒寫方式 | 保留 online，note 已寫 |
 
 ## 原文看不出而不收的
-- enrol：nthu（只寫依錄取通知規定日期及方式，nthu.txt:857–861）、ncu（由各系所訂定並通知，ncu.txt:1129–1131）、tcu、nhu（只寫依通知報到）、mcu（方式 6/1 才公告）、nutn（意願登記之後向學籍成績組報到，方式未寫）。
+- enrol：nthu（只寫依錄取通知規定日期及方式，nthu.txt:857–861）、ncu（由各系所訂定並通知，ncu.txt:1129–1131）、tcu、nhu（只寫依通知報到）、mcu（方式 6/1 才公告）。nutn 原列於此，第 15 輪已補上，見文末。
 - review：tku（總則寫在報名系統送出，tku.txt:1435；附錄申請書卻寫 E-mail 再郵寄正本，tku.txt:2783–2790，前後矛盾）。
 - 這些組的複查或報到，網站維持不給連結。
 
 ## 結果
 data/step_modes.csv 54 列。實際會出現連結的，要同時滿足 action_links.csv 有該校同種步驟的 system 網址（規格 LINK 規則 1～3）：複查有 ncu、nccu、ntnu、cycu、ntcu、nptu、utaipei；報到有 ntnu、ncku、tku、fju、cycu、ncue、nknu、ntue、ntcu、ntunhs、nycu 神經所乙組。
+
+## 第 15 輪補登（2026-12-06）
+重讀上面不收的 7 處。其中 6 處就算查清楚也不會出現連結，所以不再處理：nthu、tku 只有 portal 網址，ncu 報到只有 query，tcu、nhu、mcu 沒有報到網址。
+- nutn enrol 改收為 online：第一步「報到意願登記」採網路登記方式辦理，在招生系統完成（nutn.txt:1642–1644）。二階段學系（含諮輔所）的期限是 3/24～3/29 23:59（nutn.txt:1658–1660、186–188）。7 月下旬才辦的「報到註冊」是另一步（nutn.txt:1698–1702）。規格只在第一個報到步驟給連結，所以報到註冊沒寫方式不影響歸類（LINK-08）。
+- 獨立核對：另一個 subagent 只拿原文與欄位定義，自行判定為 online，沒有發現矛盾。它提了兩點，都不影響歸類：放棄錄取要寄聲明書（nutn.txt:1679–1680），屬於放棄錄取這一步；繳驗正本「報到時」（nutn.txt:432）較可能指之後的報到註冊。
+- 結果：step_modes.csv 55 列。
