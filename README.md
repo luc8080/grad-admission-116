@@ -22,6 +22,7 @@ data/      結構化資料（網站與 Excel 都從這裡產生）
            past_papers.csv：各校官方考古題頁面（只放連結，不收錄試題）
            program_eligibility.csv：跨考生與在職者規定（背景要求、補修、同等學力、在職生），每列附簡章行號
            school_links.csv：各校 116 學年度簡章的官方網頁（僅 *.edu.tw，附查證日期與頁面摘錄）
+           waitlist_steps.csv：備取生遞補意願登記（register，附截止時間）、簡章明寫免登記（none）、遞補作業最後一天（last），每列附簡章行號；核對紀錄見 waitlist_steps_audit_*.md
            sources.md：補抓簡章的官方來源網址
            careers/：出路與執照頁的政府統計（只取 *.gov.tw、*.edu.tw，見 SOURCES_*.md）
              practitioners.csv：衛福部，臨床／諮商心理師執業人數（全國與各縣市）

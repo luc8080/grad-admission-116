@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { EnrolRule } from './offers';
 import { type Fee, parseFee } from './fees';
-import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type Program, type Region, type Requirement, type Review, pd, tidy } from './model';
+import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type Program, type Region, type Requirement, type Review, type WStep, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -77,6 +77,13 @@ const TimetableRow = z.object({
   date: z.string().regex(/^\d{4}-\d\d-\d\d$/),
   start: z.string().regex(/^(|\d\d:\d\d)$/), end: z.string().regex(/^(|\d\d:\d\d)$/),
   subject: z.string().min(1), source: z.string(),
+});
+const WDT = /^(|\d{4}-\d\d-\d\d( \d\d:\d\d)?)$/;
+const WaitRow = z.object({
+  code: z.string().regex(/^[a-z]+$/), program: z.string().min(1), batch: z.string(),
+  kind: z.enum(['register', 'none', 'last']), step: z.string().min(1),
+  start: z.string().regex(WDT, 'start'), end: z.string().regex(WDT, 'end'),
+  how: z.string(), note: z.string(), evidence: z.string().regex(/^text\/[a-z]+\.txt:\d/, 'evidence'),
 });
 
 const ComponentRow = z.object({
@@ -236,7 +243,19 @@ export function loadData(): Data {
     if (!ps.length) throw new Error(`${at}: program not in psych_programs.csv`);
     for (const p of ps) R.push({ k: p.k, stage: r.stage, st: r.start, en: r.end, how: tidy((r.how || '').replace(/\s*\+\s*/g, '、')), fee: tidy(r.fee || '') });
   });
-  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C, R };
+  // Waitlist steps: `program` is 全部 (k left empty) or one listed program; register rows need a cutoff.
+  const W: WStep[] = [];
+  if (existsSync(DATA_DIR + 'waitlist_steps.csv')) read('waitlist_steps.csv').forEach((r, i) => {
+    const v = WaitRow.safeParse(r);
+    if (!v.success) throw new Error(`waitlist_steps.csv row ${i + 2}: ${v.error.issues.map(x => `${x.path.join('.')} ${x.message}`).join(', ')}`);
+    const w = v.data;
+    if (!codes.has(w.code)) throw new Error(`waitlist_steps.csv row ${i + 2}: unknown school ${w.code}`);
+    if (w.program !== '全部' && !pid.has(`${w.code}|${w.program}`)) throw new Error(`waitlist_steps.csv row ${i + 2}: program not in psych_programs.csv`);
+    if (w.kind === 'register' && !w.end && w.start) throw new Error(`waitlist_steps.csv row ${i + 2}: register with a start needs an end`);
+    if (w.kind === 'register' && !w.end && !w.note) throw new Error(`waitlist_steps.csv row ${i + 2}: an undated register row needs the brochure wording in note`);
+    W.push({ c: w.code, k: w.program === '全部' ? '' : keyOf(w.code, w.program), batch: w.batch, kind: w.kind, step: w.step, st: w.start, en: w.end, how: w.how, n: w.note });
+  });
+  cache = { P, D, M, T, schools, verified: VERIFIED, unpub: UNPUBLISHED, L, C, R, W };
   return cache;
 }
 

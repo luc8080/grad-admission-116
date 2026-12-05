@@ -1,16 +1,30 @@
 ---
 // A school's rules after results: how to confirm, what happens if you don't, waitlist, withdrawing, multiple offers.
-import { enrolRulesOf } from '../lib/load';
+// With a program, its 備取 registration and the last day of filling places come first (specs/waitlist-enrolment.md WAIT-05/06).
+import { enrolRulesOf, loadData } from '../lib/load';
+import type { Program } from '../lib/model';
 import { RULE_LABEL, type EnrolRule } from '../lib/offers';
-interface Props { code: string; school: string; id?: string; style?: string }
-const { code, school, id = 'enrol', style } = Astro.props;
+import { lastText, waitFor, whenText } from '../lib/waitlist';
+interface Props { code: string; school: string; id?: string; style?: string; program?: Program }
+const { code, school, id = 'enrol', style, program } = Astro.props;
 const rules = enrolRulesOf()[code] || [];
+// Only when the waitlist data was loaded: without it, saying 「簡章未載」 would be a claim about the brochure.
+const wait = program && loadData().W?.length ? waitFor(program, loadData().W) : undefined;
+const last = lastText(wait?.last, true);
 const order: EnrolRule['item'][] = ['confirm', 'no_confirm', 'waitlist', 'withdraw', 'multi', 'documents'];
 const rd = (v: string) => v.replace(/\d{4}-0?(\d+)-0?(\d+)/g, '$1/$2').replace('~', '–');
 ---
-{rules.length > 0 && <section id={id} style={style}>
+{(rules.length > 0 || wait) && <section id={id} style={style}>
   <h2>錄取後：報到、遞補與放棄</h2>
-  <dl class="rules-dl">{order.filter(it => rules.some(r => r.item === it)).map(it => <>
+  <dl class="rules-dl">{wait && <>
+    <dt>備取登記</dt>
+    <dd><ul class="plain-ul">{wait.reg.length ? wait.reg.map(r => <li>{r.st ? <><span class="n">{whenText(r.st)}–{whenText(r.en)}</span> {r.step}</> : <><span class="n">{whenText(r.en)}</span> 前{r.step}</>}{r.how && <span class="meta">（{r.how}）</span>}{r.n && <div class="meta">{r.n}</div>}</li>)
+      : wait.unmatched ? <li>依放榜梯次辦理登記，期限見簡章</li>
+      : wait.undated.length ? wait.undated.map(r => <li>{r.step}（簡章未載日期）{r.n && <div class="meta">{r.n}</div>}</li>)
+      : <li>{wait.none ? '備取免登記，等學校通知' : '簡章未載備取登記步驟'}</li>}
+      {last && <li>{last}</li>}</ul>
+      <p class="meta">資料表見 <a href="https://github.com/luc8080/grad-admission-116/blob/main/data/waitlist_steps.csv">waitlist_steps.csv</a>（附簡章原文行號）。</p></dd>
+  </>}{order.filter(it => rules.some(r => r.item === it)).map(it => <>
     <dt>{RULE_LABEL[it]}</dt>
     <dd><ul class="plain-ul">{rules.filter(r => r.item === it).map(r => <li>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></dd>
   </>)}</dl>

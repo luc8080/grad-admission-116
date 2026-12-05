@@ -1,6 +1,7 @@
 // Preparation progress: dated steps derived from the data, ticked off by the visitor (stored only in this browser).
 import { useEffect, useState } from 'preact/hooks';
 import { enrolmentsFor } from './offers';
+import { waitFor, waitId } from './waitlist';
 import type { Status } from './store';
 import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, tm } from './model';
 export { letterHint };
@@ -32,6 +33,7 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
   fr: { title: '查看放榜結果', kind: 'result' },
   rec: { title: '推薦信截止', kind: 'deadline' },
   enrol: { title: '完成錄取報到', kind: 'deadline' },
+  wait: { title: '', kind: 'deadline' },
   review: { title: '申請成績複查（若要複查）', kind: 'deadline' },
   action: { title: '', kind: 'deadline' },
   check: { title: '', kind: 'result' },
@@ -113,6 +115,9 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status:
         [tm(m.en || m.st) && `截止 ${tm(m.en || m.st)}`, p.p].filter(Boolean).join('，'),
         m.n, i ? '完成後續報到步驟' : undefined));
     }
+    // 備取: the registration the brochure requires to stay on the waitlist (中原 登錄就讀意願 by 3/24 17:00), only when marked.
+    if (st === 'wait') waitFor(p, data.W).reg.forEach((w, i) => push(waitId(p.k, i), w.st ? `${w.st}~${w.en}` : w.en, 'wait', p.s,
+      [tm(w.en) && `截止 ${tm(w.en)}`, p.p].filter(Boolean).join('，'), ['適用：備取生', w.how].filter(Boolean).join('；'), w.step));
     // Score review, in case they want to check: the window for the stage they did not get through (or are waiting on), and any
     // window that closes before that stage is announced (屏大 sends scores 2/22, review by 2/23, results 2/26), since nobody
     // can mark a result in time for it. Not once the visitor has marked that stage passed.

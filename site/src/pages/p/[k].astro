@@ -159,7 +159,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           </div>
           {el && <p class="meta" style="margin-top:8px">跨考或在職報考？<a href="/guide">看各校比較</a>。</p>}
         </>}
-        <EnrolRules code={p.c} school={p.s} style="margin-top:28px" />
+        <EnrolRules code={p.c} school={p.s} program={p} style="margin-top:28px" />
         <h2 id="note" style="margin-top:28px">考試方式與備註</h2>
         <p class="note">{p.n}</p>
       </div>

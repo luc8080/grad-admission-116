@@ -1,8 +1,13 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import { type Data, type Session, SHARED_OK, dLabel, isConditional, letterHint, letterTitle, msWhen, siteText } from './model';
+import { type Data, type Milestone, type Program, type Session, type WStep, SHARED_OK, dLabel, isConditional, letterHint, letterTitle, msWhen, siteText } from './model';
 import { enrolmentsFor } from './offers';
+import type { Status } from './store';
+import { waitFor } from './waitlist';
 
-export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L' | 'C'>>, keys: string[], now = new Date()): string {
+/** Marked results for which a 備取 registration no longer applies (out of the running, or already admitted). */
+const NO_WAIT: Status[] = ['out1', 'out', 'declined', 'admit', 'enrolled'];
+
+export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L' | 'C' | 'W'>>, keys: string[], now = new Date(), status: Record<string, Status> = {}): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
   const ps = [...new Set(keys)].map(k => byKey[k]).filter(Boolean);
   const reg: Record<string, Data['D'][number]> = {};
@@ -42,6 +47,25 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     return (row: object, base: string, n: string) => { if (memo.has(row)) return memo.get(row)!;
       const k0 = `${base}|${n.replace(/[\d\s:：/／~～–\-.]/g, '')}`; const c = used[k0] = (used[k0] ?? 0) + 1;
       const k = c > 1 ? `${k0}#${c}` : k0; memo.set(row, k); return k; }; })();
+  // 備取 registration (specs/waitlist-enrolment.md): one event per school step, unless the group's marked result rules it out.
+  // When it closes at the same moment as a 正取 enrolment cutoff (中原 3/24 17:00), the two share the enrolment event.
+  // A shared enrolment event carries the 備取 text only when every selected group it belongs to has a 備取 step closing at
+  // that moment (a group marked 正取 keeps the plain event); a group's own 備取 event is skipped only when one of its own
+  // enrolment events carries it.
+  const waitsOf = new Map<string, WStep[]>(), ensOf = new Map<string, Milestone[]>(), owners = new Map<object, string[]>();
+  for (const p of ps) {
+    waitsOf.set(p.k, NO_WAIT.includes(status[p.k]) ? [] : waitFor(p, data.W).reg);
+    ensOf.set(p.k, enrolmentsFor(p, data.M || []));
+    for (const en of ensOf.get(p.k)!) owners.set(en, [...(owners.get(en) || []), p.k]);
+  }
+  const mergeAt = new Map<object, WStep>();
+  for (const [en, ks] of owners) {
+    const m = en as Milestone;
+    const ws = ks.map(k => waitsOf.get(k)!.find(w => !!m.en && w.en === m.en));
+    if (ws.every(Boolean)) mergeAt.set(en, ws[0]!);
+  }
+  const mergedFor = (p: Program, w: WStep) => ensOf.get(p.k)!.some(en => mergeAt.has(en) && en.en === w.en);
+  const hhmm = (v: string) => (v.match(/\d\d:\d\d/) || [''])[0];
   for (const p of ps) {
     const r = reg[p.c];
     for (const m of (data.M || []).filter(m => m.c === p.c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice')))
@@ -72,8 +96,13 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     }
     // The enrolment steps that follow this program's results (one event per school step, however many groups lead to it).
     for (const en of enrolmentsFor(p, data.M || [])) {
-      ev(idOf(en, `en|${p.c}`, en.n), `【報到（若錄取）】${p.s} ${en.n.replace(/（.*$/, '')} ${(en.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), en.en || en.st, `${en.n}${en.st && en.en ? `\n期間：${en.st} – ${en.en}` : ''}\n報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。`, 2, !en.en);
+      const w = mergeAt.get(en);
+      const desc = `${en.n}${en.st && en.en ? `\n期間：${en.st} – ${en.en}` : ''}\n報到期限依放榜日對應簡章的報到梯次，實際以錄取通知為準。`;
+      if (w) ev(idOf(en, `en|${p.c}`, en.n), `【報到／備取登記（若錄取或備取）】${p.s} ${hhmm(en.en)}`.trim(), en.en, `正取：${desc}\n\n備取：${w.step}${w.st ? `\n期間：${w.st} – ${w.en}` : ''}${w.how ? `\n${w.how}` : ''}${w.n ? `\n${w.n}` : ''}`, 2);
+      else ev(idOf(en, `en|${p.c}`, en.n), `【報到（若錄取）】${p.s} ${en.n.replace(/（.*$/, '')} ${hhmm(en.en)}`.trim(), en.en || en.st, desc, 2, !en.en);
     }
+    for (const w of waitsOf.get(p.k)!) if (!mergedFor(p, w)) ev(idOf(w, `wait|${p.c}|${w.k}|${w.batch}`, w.step), `【備取登記（若備取）】${p.s} ${w.step} ${hhmm(w.en)}`.trim(), w.en,
+      `${w.step}${w.st ? `\n期間：${w.st} – ${w.en}` : ''}${w.how ? `\n${w.how}` : ''}${w.n ? `\n${w.n}` : ''}\n只在備取時需要辦理，實際以簡章與學校公告為準。`, 2);
   }
   // Each published subject as a timed event, one per group: two groups of one school with the same subject at the same
   // time are separate sittings (台大: only the room you sat in counts). Placeholder ranges from brochures that have not

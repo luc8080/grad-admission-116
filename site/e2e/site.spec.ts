@@ -518,3 +518,39 @@ test('the exam card keeps the room typed in and prints it', async ({ page }) => 
   await expect(page.locator('.pcard')).toBeVisible();
   await expect(page.locator('.psheet')).toBeHidden();
 });
+
+test('WAIT-07 WAIT-09 marking 備取 shows the waitlist registration and what to do once a place opens', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['cycu05558', 'nthu6487f'])); localStorage.removeItem('ga116.status'); localStorage.removeItem('ga116.done'); });
+  await page.reload();
+  await expect(page.locator('#offers')).toContainText('若備取：3/24 17:00 前正、備取生網路登錄就讀意願');
+  await expect(page.locator('#offers')).toContainText('若備取：免登記，等學校通知');
+  await expect(page.locator('#offers')).not.toContainText('遞補上了');
+  await page.locator('#offers tr').filter({ hasText: '中原' }).locator('select.st-pick').selectOption('wait');
+  await expect(page.locator('#offers tr').filter({ hasText: '中原' })).toContainText('遞補上了，請依學校通知的期限報到；完成後把標記改成已報到');
+  await page.locator('#progress').getByRole('button', { name: /顯示其餘/ }).click();
+  await expect(page.locator('#progress')).toContainText('正、備取生網路登錄就讀意願');
+  await page.locator('#offers tr').filter({ hasText: '中原' }).locator('select.st-pick').selectOption('admit');
+  await expect(page.locator('#offers')).not.toContainText('遞補上了');
+});
+
+test('WAIT-07 a group marked 未錄取 drops its 若備取 line', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['nccu4c760'])); localStorage.removeItem('ga116.status'); });
+  await page.reload();
+  const row = page.locator('#offers tr').filter({ hasText: '政大' });
+  await expect(row).toContainText('若備取：4/13 17:00 前上網登記報到意願；遞補作業至 8/31');
+  await row.locator('select.st-pick').selectOption('out');
+  await expect(row).not.toContainText('若備取');
+});
+
+test('WAIT-05 WAIT-06 WAIT-12 program pages state the 備取 registration, or that there is none or no date', async ({ page }) => {
+  await page.goto('/p/nccu4c760');
+  await expect(page.locator('#enrol')).toContainText('2/25 14:00–4/13 17:00 上網登記報到意願');
+  await expect(page.locator('#enrol')).toContainText('遞補作業至 8/31');
+  await page.goto('/p/nthu6487f');
+  await expect(page.locator('#enrol')).toContainText('備取免登記，等學校通知');
+  await page.goto('/p/nutn7b2c6');
+  await expect(page.locator('#enrol')).toContainText('網路報到意願登記（簡章未載日期）');
+  await expect(page.locator('#enrol')).not.toContainText('簡章未載備取登記步驟');
+});

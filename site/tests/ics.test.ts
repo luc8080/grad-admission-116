@@ -103,7 +103,7 @@ describe('letter cutoffs', () => {
 describe('corrections and placeholders', () => {
   it('ICS-04 keeps an event\'s UID when its date or time is corrected', () => {
     const p = data.P.find(p => p.c === 'ntnu')!;
-    const uidOf = (d: typeof data) => buildIcs(d, [p.k]).replace(/\r\n /g, '').split('BEGIN:VEVENT').find(e => e.includes('【報到（若錄取）】師大'))!.match(/UID:\S+/)![0];
+    const uidOf = (d: typeof data) => buildIcs(d, [p.k]).replace(/\r\n /g, '').split('BEGIN:VEVENT').find(e => /SUMMARY:【報到(（若錄取）|／備取登記（若錄取或備取）)】師大/.test(e))!.match(/UID:\S+/)![0];
     const moved = { ...data, M: data.M.map(m => m.c === 'ntnu' && m.ev === 'enrollment' ? { ...m, en: '2027-03-26' } : m) };
     expect(uidOf(moved)).toBe(uidOf(data));
   });

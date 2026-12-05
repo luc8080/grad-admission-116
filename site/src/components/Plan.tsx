@@ -10,6 +10,7 @@ import type { ActionKind, ActionLink } from '../lib/load';
 import { costOf } from '../lib/cost';
 import type { Region } from '../lib/model';
 import { buildIcs } from '../lib/ics';
+import { lastText, waitFor, waitLine } from '../lib/waitlist';
 import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, md, overlaps, ivClashes, phaseOf, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, mergeDone, migrateDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
@@ -178,7 +179,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   // The one-off .ics is built here in the browser, so downloading it sends nothing anywhere.
   const download = () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([buildIcs(data, keys)], { type: 'text/calendar;charset=utf-8' }));
+    a.href = URL.createObjectURL(new Blob([buildIcs(data, keys, new Date(), status)], { type: 'text/calendar;charset=utf-8' }));
     a.download = 'grad-admission-116.ics'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -316,9 +317,11 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
             <tbody>{of.rows.map(r => <tr class={out(r.p) ? 'gone' : ''}><td>{r.p.s} {r.p.p}</td><td class="n">{r.fr ? fd2(r.fr) : '未載明'}</td>
               <td>{r.byEnd ? <><span class="n">{fd2(r.byEnd)}{!(r.byEnd.getHours() === 23 && r.byEnd.getMinutes() === 59) && ` ${hhmm(r.byEnd)}`}</span><div class="meta">{r.by!.n}</div>
                 {r.later.map(m => { const e = deadlineEnd(m.en || m.st)!; return <div class="meta">之後還要：<span class="n">{fd2(e)}{!(e.getHours() === 23 && e.getMinutes() === 59) && ` ${hhmm(e)}`}</span> {m.n}</div>; })}</> : <span class="meta">簡章未載明，依錄取通知</span>}
-                {status[r.p.k] === 'wait' && <div class="meta">你標記為備取：上面是正取生的期限。備取的報到、意願登記與遞補方式見下方各校規定，並留意學校通知。</div>}</td>
+                {!out(r.p) && (() => { const w = waitFor(r.p, data.W); const l = lastText(w.last); return <div class="meta">{waitLine(w)}{l && `；${l}`}</div>; })()}
+                {status[r.p.k] === 'wait' && <div class="meta">你標記為備取：上面的報到截止是正取生的期限，備取生看「若備取」這一行。</div>}</td>
               {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => writeStatus(r.p.k, (e.target as HTMLSelectElement).value as Status | '')}>
-                <option value="">還沒放榜</option>{statusOpts(r.p).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select></td>}</tr>)}</tbody></table></div>
+                <option value="">還沒放榜</option>{statusOpts(r.p).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select>
+                {status[r.p.k] === 'wait' && <div class="meta wait-tip">遞補上了，請依學校通知的期限報到；完成後把標記改成已報到</div>}</td>}</tr>)}</tbody></table></div>
           {ps.some(p => rules[p.c]?.length) && <details class="ch-table"><summary>各校報到、遞補與放棄規定</summary>
             {[...new Set(ps.map(p => p.c))].filter(c => rules[c]?.length).map(c => <div class="rules"><h3>{ps.find(p => p.c === c)!.s}</h3>
               <ul class="plain-ul">{rules[c].map(r => <li><b>{RULE_LABEL[r.item]}</b>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}：{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></div>)}
