@@ -1,6 +1,6 @@
 // Preparation progress: dated steps derived from the data, ticked off by the visitor (stored only in this browser).
 import { useEffect, useState } from 'preact/hooks';
-import { type Data, type Program, span, tm } from './model';
+import { type Data, type Program, deadlineEnd, span, tm } from './model';
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
 export type ReqHints = Record<string, { docs?: boolean; rec?: string }>;
@@ -13,6 +13,8 @@ export interface Task {
   sub: string;         // program name(s) or detail
   hint?: string;       // extra reminder, e.g. 需推薦信 2 封
   kind: 'deadline' | 'exam' | 'result';
+  /** Sort key: the actual cutoff for deadlines (so same-day steps follow their times), otherwise the start date. */
+  at: number;
 }
 
 const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
@@ -28,7 +30,10 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
 export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[] {
   const out: Task[] = [];
   const push = (id: string, v: string, step: string, who: string, sub: string, hint?: string) => {
-    const s = span(v); if (s) out.push({ id, d: s, title: STEP[step].title, who, sub, hint, kind: STEP[step].kind });
+    const s = span(v); if (!s) return;
+    const kind = STEP[step].kind;
+    const at = kind === 'deadline' ? +(deadlineEnd(v) ?? s[1]) : +s[0];
+    out.push({ id, d: s, title: STEP[step].title, who, sub, hint, kind, at });
   };
   for (const c of [...new Set(ps.map(p => p.c))]) {
     const mine = ps.filter(p => p.c === c);
@@ -43,8 +48,16 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
     }
   }
   for (const p of ps) for (const step of ['we', 'wr', 'iv', 'fr'] as const) push(`${p.k}|${step}`, p[step], step, p.s, p.p);
-  return out.sort((a, b) => +a.d[0] - +b.d[0] || a.id.localeCompare(b.id));
+  return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
 }
+
+/** Last moment a task still applies: the actual cutoff for deadlines, otherwise the end of its last day. */
+export const endsAt = (t: Task) => t.kind === 'deadline' ? t.at : +new Date(t.d[1].getFullYear(), t.d[1].getMonth(), t.d[1].getDate(), 23, 59, 59);
+/** The first task not yet finished whose time has not passed at `now` (to the minute for timed deadlines). */
+export const nextOf = (tasks: Task[], now: Date, isDone: (t: Task) => boolean) => tasks.find(t => !isDone(t) && endsAt(t) >= +now);
+
+/** "12:00" for a deadline with a stated time, else ''. */
+export const dueTime = (t: Task) => { if (t.kind !== 'deadline') return ''; const d = new Date(t.at); return d.getHours() === 23 && d.getMinutes() === 59 ? '' : `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 const KEY = 'ga116.done';
 const EVT = 'ga116:done';

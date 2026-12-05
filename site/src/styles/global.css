@@ -224,7 +224,7 @@ main.wrap{padding-bottom:40px}
 .plist a{font-weight:900;text-decoration:none;color:var(--ink)}
 .plist a:hover{text-decoration:underline}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;z-index:50;background:var(--bg);padding:8px 12px;border-radius:8px}
-@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}.dgrid>.s-dates{order:-1}}
 
 /* ---- field identity ---- */
 [data-f="諮商"]{--fc:light-dark(#0e7d75,#4fd1c5);--fcl:#0e7d75}
@@ -396,9 +396,8 @@ details p{margin:8px 0 0;color:var(--mut)}
 .gadd{width:44px;height:44px}
 @media(max-width:700px){
 .filters{position:sticky;top:64px;z-index:10;background:var(--bg);margin-inline:-16px;padding:10px 16px;border-bottom:1px solid var(--line)}
-.filters .frow:first-child{flex-wrap:nowrap}
-.filters input[type=search]{flex:1 1 auto;min-width:0}
-.filters select{max-width:8.5em}
+.filters input[type=search]{flex:1 1 100%;min-width:0}
+.filters select{flex:1 1 auto;min-width:0}
 }
 
 /* ---- program page actions ---- */
@@ -409,7 +408,7 @@ details p{margin:8px 0 0;color:var(--mut)}
 .jump{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 20px}
 .jump a{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--soft);border-radius:999px;padding:6px 14px}
 .jump a:hover{background:var(--line)}
-@media(max-width:700px){.jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.jump a{flex:none}}
+@media(max-width:700px){.jump a{padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}}
 .ph-reg{margin:10px 0 0;font-size:15px;opacity:.92}.ph-reg .n{font-size:18px}.ph-reg a{color:#fff}
 .prose .jump{margin:0 0 24px}
 @media(max-width:700px){
@@ -457,7 +456,13 @@ details p{margin:8px 0 0;color:var(--mut)}
 .item{border:1px solid var(--line);border-top:5px solid var(--fc);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
 .i-info{display:grid;gap:8px}
 .item .gname{font-size:18px;line-height:1.4}
-.iadd{border:0;background:var(--soft);border-radius:999px;min-height:44px;display:flex;justify-content:center;gap:6px;align-items:center}
+/* Compact add button in the card's top-right corner; the visible label stays for screen readers via aria-label. */
+.item{position:relative}
+.item .i-info>.meta{padding-right:52px}
+.iadd{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;font-size:18px;padding:0;display:flex;justify-content:center;align-items:center}
+.iadd .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.item .dates{grid-template-columns:repeat(auto-fit,minmax(4.6em,1fr))}
+.item .dates b{font-size:18px;overflow-wrap:anywhere}
 .fpanel:not(.open){display:none}
 }
 .skel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
@@ -600,3 +605,20 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .stbl sup{color:var(--mut);margin-left:2px}
 .plain-ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
 .stbl td:first-child,.stbl th:first-child{text-align:left}
+/* program summary */
+.psum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 8px}
+.psum a{display:flex;flex-direction:column;gap:3px;background:var(--soft);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink);border:1px solid transparent}
+.psum a:hover{border-color:var(--line)}
+.psum small{font-size:13px;color:var(--mut)}
+.psum b{font-size:16px;font-weight:800;line-height:1.35}
+.psum span{font-size:13px;color:var(--mut);line-height:1.45}
+.psum b .n,.psum b span{font-size:inherit;color:inherit}
+@media(max-width:900px){.psum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- home: hero CTA, grouped deadlines ---- */
+.h-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.h-cta .hbtn{display:inline-flex;align-items:center;text-decoration:none}
+.h-cta .hbtn:not(.on){color:var(--brand)}
+.hang .t .hl{color:inherit;text-decoration:none}
+.hang .t .hl:hover{text-decoration:underline;text-underline-offset:3px}
+.more-row{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-weight:700}

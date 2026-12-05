@@ -5,7 +5,7 @@ import {
   sessionsOf, span, tm, upcomingDeadlines, wk, ymd,
 } from '../lib/model';
 import { Route, stationsOf } from './Visual';
-import { tasksOf, useDone } from '../lib/progress';
+import { dueTime, nextOf, tasksOf, useDone } from '../lib/progress';
 
 type EvType = 'rg' | 'we' | 'iv' | 'rs';
 const COL: Record<EvType, string> = { rg: '#ffb4a3', we: '#ffffff', iv: '#7fd3c8', rs: 'rgba(255,255,255,.38)' };
@@ -46,10 +46,13 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const myDl = mine.length ? upcomingDeadlines(data, now, new Set(mine.map(p => p.c))) : [];
   const allDl = upcomingDeadlines(data, now);
   const nx = myDl[0] || allDl[0];
-  const dl = allDl.slice(0, 8);
+  // One row per school and day: a school's registration, payment and upload cutoffs on the same day read as one errand.
+  const dlg: { e: Date; c: string; s: string; items: typeof allDl }[] = [];
+  for (const d of allDl) { const g = dlg.find(g => ymd(g.e) === ymd(d.e) && g.c === d.c); if (g) g.items.push(d); else dlg.push({ e: d.e, c: d.c, s: d.s, items: [d] }); }
+  const dl = dlg.slice(0, 5);
   const tasks = tasksOf(data, mine);
   const nDone = tasks.filter(t => done.has(t.id)).length;
-  const nextTask = tasks.find(t => !done.has(t.id) && daysBetween(today, t.d[1]) >= 0);
+  const nextTask = nextOf(tasks, now, t => done.has(t.id));
   const nextExam = mine.map(p => ({ p, s: span(p.we) })).filter(x => x.s && daysBetween(today, x.s[0]) >= 0).sort((a, b) => +a.s![0] - +b.s![0])[0];
   const grp: Record<string, { s: string; label: string; n: number }> = {};
   for (const e of by[ymd(pickedDate)] || []) (grp[e.type + e.s] ||= { s: e.s, label: e.label, n: 0 }).n++;
@@ -80,6 +83,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           <h1>116 學年度心理、諮商、臨床碩士班考季</h1>
           <p>{data.P.length} 個系所組的報名、筆試、放榜日期與考科配分，整理自 {data.schools.length} 校官方簡章並逐筆核對。免費、免註冊，加入清單就能檢查筆試撞期。</p>
           <ul class="trust"><li>來源：各校官方簡章</li><li>核對日期 <span class="n">{data.verified}</span></li><li>清單只存在你的瀏覽器</li></ul>
+          <div class="h-cta"><a class="hbtn" href="/list?sort=reg">找系所</a>{!mine.length && <a class="hbtn on" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a>}</div>
         </div>
         <div class="h-count">{nx ? <>
           <p class="eyebrow">{myDl[0] ? '我的清單・最近截止' : '全部系所・最近截止'}</p>
@@ -120,18 +124,20 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
 
     <main class="wrap" id="main"><div class="bento">
       <section class="tile"><h2>即將截止</h2>
-        {dl.map(d => <div class="hang">
-          <span class="d n">{md(d.e)}<small>週{WK[d.e.getDay()]} {tm(d.en)}</small></span>
-          <span class="t"><a href={`/s/${d.c}`} style="color:inherit;text-decoration:none">{d.s}</a> {EVN[d.ev]}<small>{d.n}</small></span>
-          {badge(daysBetween(today, d.e))}
+        {dl.map(g => <div class="hang">
+          <span class="d n">{md(g.e)}<small>週{WK[g.e.getDay()]}</small></span>
+          <span class="t"><a href={`/s/${g.c}`} class="hl">{g.s}</a>
+            {g.items.map(d => <small>{EVN[d.ev]}{tm(d.en) && <> <span class="n">{tm(d.en)}</span></>}</small>)}</span>
+          {badge(daysBetween(today, g.e))}
         </div>)}
+        {dlg.length > dl.length && <p class="more-row"><a href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D">依報名截止查看所有尚可報名的系所 →</a></p>}
       </section>
       <div class="col">
         <section class="tile"><h2>我的清單</h2>
           {mine.length ? <>
             <div class="me-big"><div><b class="n">{mine.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>筆試撞期</span></div><div><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span></div></div>
             <div class="pbar" role="img" aria-label={`備考進度 ${nDone}／${tasks.length}`}><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
-            {nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}</p>}
+            {nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{dueTime(nextTask) && `（${dueTime(nextTask)} 截止）`}</p>}
             {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}・{daysBetween(today, nextExam.s![0])} 天後<br />
               <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s}・{nextExam.p.p}</a>
               <Route stations={stationsOf(nextExam.p, data)} today={today} compact /></div>}
@@ -141,7 +147,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <div class="tools"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div>
           </>}
         </section>
-        <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有任何一組限定相關科系。看哪些組不限背景、哪些錄取後要補修，以及同等學力與在職生的規定。</p><span class="more">跨考生與在職者 →</span></a>
+        <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有任何一組限定相關科系。看哪些組不限科系也不用補修、哪些錄取後要補修，以及同等學力與在職生的規定。</p><span class="more">跨考生與在職者 →</span></a>
         <section class="tile"><h2>依領域瀏覽</h2><div class="fields">
           {FIELDS.map(f => <a class="fbtn" data-f={f} href={`/list?f=${encodeURIComponent(f)}`} style="text-decoration:none"><b class="n">{data.P.filter(p => p.f === f).length}</b><span>{f}</span></a>)}
         </div></section>

@@ -51,7 +51,7 @@ const regEnd = reg && pd(reg.en);
           </a>
         ))}</div>
       </div>
-      <aside class="tile" id="dates"><h2>全校報名時程</h2>
+      <aside class="tile s-dates" id="dates"><h2>全校報名時程</h2>
         <OfficialLink link={linksOf()[s.code]} school={s.s} />
         <ul class="plist">{ds.map(d => <li><b>{EVN[d.ev].replace('截止', '')}</b> <span class="n">{fspan(`${d.st} ${d.en}`)}</span>{tm(d.en) && <span class="meta">（截止 {tm(d.en)}）</span>}<div class="meta">{d.n}</div></li>)}</ul>
         <ShareBar client:idle url={new URL(`/s/${s.code}`, Astro.site).href} title={`${s.s} 116 碩士班考試日程`} label="分享這所學校" />

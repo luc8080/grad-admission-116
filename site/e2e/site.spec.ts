@@ -22,6 +22,21 @@ test('list filters by field and keeps the filter in the URL', async ({ page, isM
   for (const t of await items.locator('.tag').allTextContents()) expect(t).toBe('臨床');
 });
 
+test('list can show only programs still open for registration, soonest cutoff first', async ({ page, isMobile }) => {
+  await page.goto('/list');
+  await page.locator('#sort').selectOption('reg');
+  await expect(page).toHaveURL(/sort=reg/);
+  if (isMobile) await page.getByRole('button', { name: '篩選' }).click();
+  await page.getByRole('button', { name: '尚可報名', exact: true }).click();
+  await expect(page).toHaveURL(/o=/);
+  const subs = await page.locator('.item .i-sub').allTextContents();
+  expect(subs.length).toBeGreaterThan(0);
+  expect(subs.length).toBeLessThan(62);
+  for (const t of subs) expect(t).not.toContain('截止');
+  await page.getByRole('button', { name: '全部清除' }).click();
+  await expect(page.locator('.item')).toHaveCount(62);
+});
+
 test('a new visitor starts with an empty list and can add to it', async ({ page }) => {
   await page.goto('/plan');
   await expect(page.getByText('還沒有加入系所')).toBeVisible();
@@ -152,7 +167,7 @@ test('guide groups programs by background requirement and the list can filter by
   await expect(page.locator('.reqs')).toContainText('非本科系背景');
   await page.goto('/list');
   if (isMobile) await page.getByRole('button', { name: /^篩選/ }).click();
-  await page.getByRole('button', { name: '有報考門檻' }).click();
+  await page.getByRole('button', { name: '報考前有條件' }).click();
   await expect(page.locator('.lede b')).toHaveText(String(c));
   await expect(page).toHaveURL(/b=/);
 });
@@ -163,7 +178,7 @@ test('program pages show official admission statistics or say none were publishe
   await expect(page.locator('.stbl thead')).toContainText('最低錄取分數');
   await page.goto('/list?q=輔仁');
   await page.locator('.item h3 a').first().click();
-  await expect(page.locator('#stats + p')).toContainText('沒有公布');
+  await expect(page.locator('#stats + p')).toContainText('沒有找到');
 });
 
 test('past papers link to the official page, or say they are not public', async ({ page }) => {

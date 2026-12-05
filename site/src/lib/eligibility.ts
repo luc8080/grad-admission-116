@@ -18,9 +18,9 @@ const Row = z.object({
 export type Elig = z.infer<typeof Row>;
 
 /** The three groups shown to visitors (list filter, guide page). */
-export const GROUPS = ['不限背景', '入學後補修', '有報考門檻'] as const;
+export const GROUPS = ['不限科系', '入學後補修', '報考前有條件'] as const;
 export type Group = typeof GROUPS[number];
-export const groupOf = (bg: Elig['bg']): Group => bg === 'none' ? '不限背景' : bg === 'threshold' ? '有報考門檻' : '入學後補修';
+export const groupOf = (bg: Elig['bg']): Group => bg === 'none' ? '不限科系' : bg === 'threshold' ? '報考前有條件' : '入學後補修';
 
 export const BG_TEXT: Record<Elig['bg'], string> = {
   none: '簡章未設背景限制，也未要求補修',

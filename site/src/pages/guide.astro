@@ -7,18 +7,18 @@ const data = loadData();
 const E = eligibilityOf();
 const rows = data.P.filter(p => E[p.k]).map(p => ({ p, e: E[p.k], g: groupOf(E[p.k].bg) }));
 const by = (g: string) => rows.filter(r => r.g === g);
-const ID = { 不限背景: 'open', 入學後補修: 'remedial', 有報考門檻: 'threshold' } as const;
+const ID = { 不限科系: 'open', 入學後補修: 'remedial', 報考前有條件: 'threshold' } as const;
 const LEAD = {
-  不限背景: '簡章沒有限制科系，也沒有要求錄取後補修。',
+  不限科系: '簡章沒有限制科系，也沒有要求錄取後補修。其他報考資格仍依簡章規定。',
   入學後補修: '不限科系報考，但非本科系的錄取者要補修大學部課程；有些依修課紀錄個別認定。',
-  有報考門檻: '報考前就要符合特定條件，例如證照或工作年資。',
+  報考前有條件: '報考前就要符合特定條件，例如證照或工作年資。',
 } as const;
 const equivSpecial = rows.filter(r => !['moe_default', 'no_art7'].includes(r.e.equiv));
 const noArt7 = rows.filter(r => r.e.equiv === 'no_art7').length;
 const inServ = rows.filter(r => ['separate', 'shared', 'welcome'].includes(r.e.in_service));
 const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note].filter(Boolean).join('；');
 ---
-<Base title="跨考生與在職者" description={`${rows.length} 個心理、諮商、臨床碩士班對非本科系、同等學力與在職考生的規定：哪些不限背景、哪些錄取後要補修、哪些有報考門檻。`}>
+<Base title="跨考生與在職者" description={`${rows.length} 個心理、諮商、臨床碩士班對非本科系、同等學力與在職考生的規定：哪些不限科系、哪些錄取後要補修、哪些報考前有條件。`}>
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
     <h1>跨考生與在職者</h1>
     <p class="ph-sub">非心理系畢業、以同等學力報考，或一邊工作一邊準備？這裡整理各系所簡章對背景的規定。</p>
@@ -37,6 +37,7 @@ const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note]
         <div><a href={`/p/${r.p.k}`}>{r.p.s}・<ProgramName name={r.p.p} /></a> <FieldTag f={r.p.f} /></div>
         {note(r) && <div class="meta">{note(r)}</div>}
       </li>)}</ul>
+      <p class="more-row"><a href={`/list?b=${encodeURIComponent(g)}`}>在系所列表比較這 {by(g).length} 組的日期與名額 →</a></p>
     </section>)}
 
     <section class="sec" id="equiv">

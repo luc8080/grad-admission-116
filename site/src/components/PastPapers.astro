@@ -1,10 +1,10 @@
 ---
 import { HOST, papersOf } from '../lib/papers';
-interface Props { code: string; school: string; style?: string }
-const { code, school, style } = Astro.props;
+interface Props { code: string; school: string; style?: string; id?: string }
+const { code, school, style, id } = Astro.props;
 const x = papersOf()[code];
 ---
-{x && <div class="tile pp" style={style}>
+{x && <div class="tile pp" style={style} id={id}>
   <h2>考古題</h2>
   {x.status === 'ok' && <>
     <p style="margin:0"><a href={x.url} target="_blank" rel="noopener">{school}{HOST[x.host]}考古題{x.scope === 'department' ? '（本系）' : ''}</a></p>

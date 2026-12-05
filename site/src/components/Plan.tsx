@@ -1,9 +1,9 @@
 import ShareBar from './ShareBar';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { useSelection, useToday } from '../lib/hooks';
+import { useNow, useSelection, useToday } from '../lib/hooks';
 import { readSelection, toggleKey, writeSelection } from '../lib/store';
 import { type Data, type Program, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf } from '../lib/model';
-import { type ReqHints, type Task, tasksOf, toggleDone, useDone } from '../lib/progress';
+import { type ReqHints, type Task, dueTime, endsAt, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
 function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | null {
@@ -16,11 +16,13 @@ function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | n
 
 export default function Plan({ data, buildDate, sampleKeys, site, hints }: { data: Data; buildDate: string; sampleKeys: string[]; site: string; hints: ReqHints }) {
   const today = useToday(buildDate);
+  const now = useNow(buildDate);
   const valid = useMemo(() => new Set(data.P.map(p => p.k)), [data]);
   const sel = useSelection(sampleKeys, valid);
   const [shared, setShared] = useState<{ keys: string[]; sample: boolean } | null>(null);
   const [msg, setMsg] = useState<{ at: 'share' | 'sub'; text: string } | null>(null);
   const [hideDone, setHideDone] = useState(false);
+  const [showPast, setShowPast] = useState(false);
   const done = useDone();
   useEffect(() => { setShared(sharedKeys(valid)); }, []);
   const sess = useMemo(() => sessionsOf(data), [data]);
@@ -51,13 +53,17 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const own = !shared;
   const isDone = (t: Task) => own && done.has(t.id);
   const nDone = tasks.filter(isDone).length;
-  const nextTask = tasks.find(t => !isDone(t) && daysBetween(today, t.d[1]) >= 0);
+  const nextTask = nextOf(tasks, now, isDone);
+  // Steps whose date has passed fold away by default, so the list opens on what is still ahead.
+  const past = (t: Task) => endsAt(t) < +now;
+  const nPast = tasks.filter(past).length;
+  const shown = tasks.filter(t => !(hideDone && isDone(t)) && (showPast || !past(t)));
   const ivDays: Record<string, number> = {};
   for (const t of tasks) if (t.id.endsWith('|iv') && +t.d[0] === +t.d[1]) { const k = +t.d[0]; ivDays[k] = (ivDays[k] || 0) + 1; }
   const due = (t: Task) => {
     const n = daysBetween(today, t.d[1]);
     if (isDone(t)) return <span class="badge b-done">已完成</span>;
-    if (n < 0) return <span class="badge b-mut">日期已過</span>;
+    if (endsAt(t) < +now) return <span class="badge b-mut">日期已過</span>;
     if (t.id.endsWith('|iv') && ivDays[+t.d[0]] > 1) return <span class="badge b-or">口試同日</span>;
     if (t.kind !== 'deadline') return n <= 14 ? <span class="badge b-mut">{n === 0 ? '今天' : `${n} 天後`}</span> : null;
     return n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : null;
@@ -79,11 +85,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
     {shared && <div class="tile banner">
       <b>{shared.sample ? `撞期範例（${ps.length} 組）` : `分享的清單（${ps.length} 組）`}</b>
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
-      <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>採用這份清單</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
+      <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
     <div class="plan-head">
       <h1>{shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'}</h1>
-      <div class="tools" style="margin:0"><a class="btn" href="#share">分享</a><a class="btn" href="#subscribe">訂閱行事曆</a></div>
+    </div>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
@@ -91,7 +98,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
       {own ? <div class="prog"><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
         : <div><b class="n">{ps.length}</b><span>系所組</span></div>}
     </div>
-    {own && nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{daysBetween(today, nextTask.d[1]) <= 14 ? `（${daysBetween(today, nextTask.d[1]) === 0 ? '今天' : `剩 ${daysBetween(today, nextTask.d[1])} 天`}）` : ''}</p>}
+    {own && nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{(() => { const n = daysBetween(today, nextTask.d[1]); const bits = [dueTime(nextTask) && `${dueTime(nextTask)} 截止`, n <= 14 && (n === 0 ? '今天' : `剩 ${n} 天`)].filter(Boolean); return bits.length ? `（${bits.join('，')}）` : ''; })()}</p>}
     <div class="planx">
       <div class="a-list">
         <h2>清單</h2>
@@ -102,7 +109,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
         {!shared && <p class="meta">清單與進度只儲存在這個瀏覽器，不需註冊。</p>}
       </div>
       <div class="a-main">
-        {cl.length > 0 && <section class="sec"><h2>撞期明細</h2>
+        {cl.length > 0 && <section class="sec" id="clash"><h2>撞期明細</h2>
           {cl.map(c => { const [a, b] = c.ids.map(i => byId[i]); const D0 = new Date(c.d + 'T00:00:00');
             return <div class={`clash${c.unknown ? ' maybe' : ''}`}>
               <div class="ch"><span class="n">{md(D0)}</span>（{WK[D0.getDay()]}）<b>{a.s} × {b.s}</b><span class={`badge ${c.unknown ? 'b-or' : 'b-red'}`}>{c.unknown ? '可能撞期' : '確認撞期'}</span></div>
@@ -115,9 +122,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
         <section class="sec" id="progress"><div class="sec-h"><h2>備考進度</h2>
           {own && nDone > 0 && <label class="hide-done"><input type="checkbox" checked={hideDone} onChange={() => setHideDone(!hideDone)} />隱藏已完成</label>}</div>
           <p class="meta" style="margin-top:0">{own ? '依各校簡章整理的報名與考試步驟，完成一項就勾一項。' : '依各校簡章整理的報名與考試步驟。'}</p>
-          <div class="tasks">{tasks.filter(t => !(hideDone && isDone(t))).map(taskRow)}</div>
+          <div class="tasks">{shown.map(taskRow)}</div>
+          {nPast > 0 && <button class="btn" style="margin-top:10px" onClick={() => setShowPast(!showPast)}>{showPast ? '收起已過日期的項目' : `顯示已過日期的 ${nPast} 項`}</button>}
         </section>
-        <section class="sec"><h2>筆試時段</h2>
+        <section class="sec" id="exams"><h2>筆試時段</h2>
           {days.length ? days.map(d => {
             const D0 = new Date(d + 'T00:00:00'), ids = [...new Set(bl.filter(b => b.d === d).map(b => b.id))], n = daysBetween(today, D0);
             return <div class="board"><div class="d n">{md(D0)}<small>週{WK[D0.getDay()]}・{n >= 0 ? `${n} 天後` : '已結束'}</small></div><div>{axis}
@@ -130,7 +138,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
         </section>
       </div>
       <div class="a-tools">
-        <section class="tile" id="share"><h2>分享清單</h2><p class="meta" style="margin-top:0">開啟此網址即可看到同一份清單與撞期結果，可傳給他人或在其他裝置使用。網址只包含系所代碼。</p>
+        <section class="tile" id="share"><h2>分享清單</h2><p class="meta" style="margin-top:0">開啟此網址即可看到同一份清單與撞期結果，可傳給他人或在其他裝置使用。分享連結只包含所選系所，勾選進度留在這個瀏覽器。</p>
           <input type="text" readOnly class="url" value={shareUrl} aria-label="分享網址" onFocus={e => (e.target as HTMLInputElement).select()} />
           <ShareBar url={shareUrl} title={`${ps.length} 個碩士班的考試清單`} label="分享清單" /></section>
         <section class="tile" id="subscribe"><h2>訂閱行事曆</h2>

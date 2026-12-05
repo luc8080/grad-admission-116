@@ -43,9 +43,9 @@ const ALL = '工業及服務業';
 const salInd = C.salary.filter(r => r.measure.startsWith('經常性薪資｜') && +r.year === salY).map(r => { const ind = r.measure.split('｜')[1]; return { ind, pay: +r.value, emp: +(sal(`月底受僱員工人數｜${ind}`, salY)[0]?.value ?? 0) }; });
 const pay = sal(`經常性薪資｜${ALL}`, salY)[0], inc = sal(`全年薪資所得｜${ALL}`, incY)[0], emp = sal(`月底受僱員工人數｜${ALL}`, salY)[0];
 const salTiles = [
-  pay && { label: `${salY} 年 7 月經常性薪資`, v: `${n(+pay.value)} 元`, sub: '每月平均，全體行業' },
-  inc && { label: `${incY} 年全年薪資所得`, v: `${inc.value} 萬元`, sub: '全年在職者平均，含獎金' },
-  emp && { label: `${salY} 年 7 月受僱人數`, v: n(+emp.value), sub: '本職類全時受僱者推估' },
+  pay && { label: `${salY} 年 7 月經常性薪資`, v: `${n(+pay.value)} 元`, sub: '社工師、心理專業人員｜每月平均，全體行業' },
+  inc && { label: `${incY} 年全年薪資所得`, v: `${inc.value} 萬元`, sub: '社工師、心理專業人員｜全年在職者平均，含獎金' },
+  emp && { label: `${salY} 年 7 月受僱人數`, v: n(+emp.value), sub: '社工師、心理專業人員｜全時受僱者推估' },
 ];
 // Openings: only cited as a caveat (the government job bank carries very few psychologist postings).
 const openNat = C.openings.filter(r => r.region === '全國');
@@ -59,7 +59,7 @@ const LEVEL = { department: '系所', university: '全校', career_center: '職�
       <div class="ph-grid">
         <div>
           <h1>出路與執照</h1>
-          <p class="ph-sub">心理師是需要國家考試的專門職業。這裡整理政府公開的統計，協助了解考照與執業的概況。</p>
+          <p class="ph-sub">想成為臨床或諮商心理師，要先讀完相關碩士班、完成全職實習，再通過專技高考。這裡整理政府公開的考試、執業與薪資統計，幫助你想清楚讀完之後的路。</p>
         </div>
       </div>
     </div>
@@ -72,7 +72,6 @@ const LEVEL = { department: '系所', university: '全校', career_center: '職�
         {KINDS.map(K => <div class="stile"><small>{lastY} 年底執業{K.k}</small><b class="n">{n(natOf(K.k, lastY))}</b><span>{firstY} 年為 {n(natOf(K.k, firstY))} 人</span></div>)}
         {KINDS.map(K => { const e = examYear(K.k, lastE); return e && <div class="stile"><small>{lastE} 年{K.k}考試及格率</small><b class="n">{e.rate}%</b><span>到考 {n(e.att)} 人，及格 {n(e.pas)} 人</span></div>; })}
       </div>
-      <ShareBar client:idle url={new URL('/careers', Astro.site).href} title="心理師考試及格率與執業人數｜出路與執照" label="分享這一頁" />
       <p class="src-note">數字反映過去的統計，不代表未來的就業或錄取結果。各項定義與限制請見各圖下方說明。</p>
     </section>
 
@@ -133,6 +132,7 @@ const LEVEL = { department: '系所', university: '全校', career_center: '職�
         {openDate && <li>職缺：本站曾統計勞動力發展署「台灣就業通」開放資料，{openDate} 全部 {n(openAll)} 筆職缺中，提到「心理師」的只有 {n(openPsy)} 筆。心理師職缺多刊登於醫院、學校、政府機關或民間人力銀行，這個數字無法代表實際需求，因此不列出。</li>}
         <li>完整的出處、表號與抽查紀錄見 <a href="https://github.com/luc8080/grad-admission-116/tree/main/data/careers">GitHub 上的 data/careers</a>。</li>
       </ul>
+      <ShareBar client:idle url={new URL('/careers', Astro.site).href} title="心理師考試及格率與執業人數｜出路與執照" label="分享這一頁" />
     </section>
   </main>
 </Base>
