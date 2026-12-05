@@ -1,8 +1,8 @@
 import ShareBar from './ShareBar';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { useNow, useSelection, useToday } from '../lib/hooks';
-import { readSelection, toggleKey, writeSelection } from '../lib/store';
-import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, siteText, trips, ymd } from '../lib/model';
+import { useNow, useSelection, useSites, useToday } from '../lib/hooks';
+import { readSelection, toggleKey, writeSelection, writeSite } from '../lib/store';
+import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, sharedPapers, siteText, trips, withSite, ymd } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
@@ -25,11 +25,14 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const [showPast, setShowPast] = useState(false);
   const [justDone, setJustDone] = useState('');
   const done = useDone();
+  const sites = useSites();
   useEffect(() => { setShared(sharedKeys(valid)); }, []);
   const sess = useMemo(() => sessionsOf(data), [data]);
   const keys = shared ? shared.keys : sel.keys;
-  const ps: Program[] = keys.map(k => data.P.find(p => p.k === k)!).filter(Boolean);
-  const byId = Object.fromEntries(data.P.map(p => [p.id, p]));
+  const raw: Program[] = keys.map(k => data.P.find(p => p.k === k)!).filter(Boolean);
+  // Your own list sits each exam at the 考區 you chose; a shared list shows the brochure's options.
+  const ps = shared ? raw : raw.map(p => withSite(p, sites[p.k]));
+  const byId = Object.fromEntries([...data.P, ...ps].map(p => [p.id, p]));
 
   const copy = (at: 'share' | 'sub', text: string, ok: string) => {
     const fail = () => setMsg({ at, text: '無法自動複製，請手動選取網址後複製。' });
@@ -46,6 +49,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const cl = clashes(ps, sess);
   const firm = cl.filter(c => !c.unknown), maybe = cl.filter(c => c.unknown);
   const tr = trips(ps, sess);
+  const sh = sharedPapers(ps, sess);
   const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分鐘`);
   // "嘉義（嘉義）" reads oddly: use the full name when the short name is the city.
   const nm = (p: Program) => (p.s === p.city || p.s === p.city.replace('台', '臺') ? p.sf.replace(/^國立/, '') : p.s);
@@ -110,9 +114,14 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
     <div class="planx">
       <div class="a-list">
         <h2>清單</h2>
-        <ul class="mine">{ps.map(p => <li>
+        <ul class="mine">{raw.map(p => <li>
           <a class="link" href={`/p/${p.k}`} style="color:inherit;text-decoration:none">{p.s} {p.p}</a>
-          {!shared && <button class="btn" onClick={() => toggleKey(sampleKeys, p.k)} aria-label={`將 ${p.s} ${p.p} 移出清單`}>移除</button>}</li>)}</ul>
+          {!shared && <button class="btn" onClick={() => toggleKey(sampleKeys, p.k)} aria-label={`將 ${p.s} ${p.p} 移出清單`}>移除</button>}
+          {!shared && p.ws?.length > 1 && <label class="site-pick">筆試考區
+            <select value={sites[p.k] || ''} onChange={e => writeSite(p.k, (e.target as HTMLSelectElement).value)}>
+              <option value="">還沒決定（先以{p.ws[0].city}計算）</option>
+              {p.ws.map(w => <option value={w.city}>{w.city}</option>)}</select></label>}</li>)}</ul>
+        {!shared && raw.some(p => p.ws?.length > 1) && <p class="meta">有些學校可以選筆試考區。記下報名時選的考區，交通提醒會依此計算；考區報名後通常不能更改。</p>}
         {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a>{ps.length > 1 && <a class="btn" href={`/compare?l=${ps.slice(0, 4).map(p => p.k).join('-')}`}>並排比較</a>}<button class="btn" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button></div>}
         {!shared && <p class="meta">清單與進度只儲存在這個瀏覽器，不需註冊。</p>}
       </div>
@@ -124,6 +133,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
               <div class="meta">{a.p}<br />{b.p}</div>
               {c.unknown ? <p class="meta" style="margin:6px 0 0">其中一校尚未公告各科時段，公告後會更新。</p>
                 : <ul class="segs">{c.segs.map(s => <li class="n">{s}</li>)}</ul>}
+              {a.c === b.c && !c.unknown && <p class="meta" style="margin:6px 0 0">同校兩組在同一時段考不同科目，無法兩組都應考。是否允許兼報、如何擇一，以{a.s}簡章為準。</p>}
               {siteText(a) !== siteText(b) && <p class="meta" style="margin:6px 0 0">筆試地點：{a.s} {siteText(a)}；{b.s} {siteText(b)}。</p>}
             </div>; })}
         </section>}
@@ -156,6 +166,8 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
                   <ol class="subj">{bs.map((b, i) => <li>{b.u ? '各科時段尚未公告' : <><span class="short n">{i + 1}</span><span class="n">{b.ta}–{b.tb}</span> {b.sj}</>}</li>)}</ol></div>; })}
             </div></div>;
           }) : <p>清單中的系所都不考筆試。</p>}
+          {sh.length > 0 && <div class="shared"><h3>共同科目</h3><p class="meta" style="margin-top:0">同校不同組、同一時段的同一科，是同一場考試，不算撞期。</p>
+            <ul class="plain-ul">{sh.map(x => <li><span class="n">{dd(x.d)} {x.ta}–{x.tb}</span> {byId[x.ids[0]].s}「{x.sj}」：{x.ids.map(i => byId[i].p).join('、')}</li>)}</ul></div>}
         </section>
       </div>
       <div class="a-tools">
@@ -163,7 +175,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
           <input type="text" readOnly class="url" value={shareUrl} aria-label="分享網址" onFocus={e => (e.target as HTMLInputElement).select()} />
           <ShareBar url={shareUrl} title={`${ps.length} 個碩士班的考試清單`} label="分享清單" /></section>
         <section class="tile" id="subscribe"><h2>訂閱行事曆</h2>
-          <p class="meta" style="margin-top:0">簡章更正會自動同步（約 12–24 小時）。報名截止前 3 天、筆試與口試前 2 天提醒。</p>
+          <p class="meta" style="margin-top:0">簡章更正會自動同步（約 12–24 小時）。報名、繳費與資料上傳截止前 3 天，筆試與口試前 2 天提醒。</p>
           <input type="text" readOnly class="url" value={subUrl} aria-label="訂閱網址" onFocus={e => (e.target as HTMLInputElement).select()} />
           <div class="tools"><button class="btn pri" onClick={() => copy('sub', subUrl, '已複製訂閱網址，請貼到行事曆的「新增訂閱」。')}>複製訂閱網址</button>
             <a class="btn" href={wc}>Apple 行事曆</a>

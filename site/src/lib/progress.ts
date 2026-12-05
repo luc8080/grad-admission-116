@@ -42,11 +42,14 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
     const names = mine.length > 1 ? `${mine.length} 組共用` : mine[0].p;
     const recs = mine.map(p => hints[p.k]?.rec).filter(Boolean);
     const docs = mine.some(p => hints[p.k]?.docs);
+    const seenEv: Record<string, number> = {};
     for (const d of data.D.filter(d => d.c === c)) {
+      // A second cutoff of the same kind (清大's two uploads) gets its own id; the first keeps the old one so saved ticks stay.
+      const nth = seenEv[d.ev] = (seenEv[d.ev] ?? -1) + 1;
       const time = tm(d.en) ? `截止 ${tm(d.en)}` : '';
       const extra = d.ev === 'document_upload' || (d.ev === 'registration' && !data.D.some(x => x.c === c && x.ev === 'document_upload'))
         ? [docs && '依簡章準備應繳資料', recs.length && `推薦信：${[...new Set(recs)].join('／')}`].filter(Boolean).join('；') : '';
-      push(`${c}|${d.ev}`, d.en, d.ev, d.s, [time, names].filter(Boolean).join('，'), extra || undefined);
+      push(nth ? `${c}|${d.ev}|${nth}` : `${c}|${d.ev}`, d.en, d.ev, d.s, [time, names].filter(Boolean).join('，'), extra || undefined);
     }
     // Before the exam: tickets and room notices (score review and enrolment only matter to some, so they stay off the checklist).
     data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))

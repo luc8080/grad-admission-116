@@ -55,3 +55,15 @@ describe('next step', () => {
     expect(new Date(endsAt(ex)).getHours()).toBe(23);
   });
 });
+
+describe('school cutoffs of the same kind', () => {
+  it('gives each of a school\'s two upload steps its own id', async () => {
+    const { loadData } = await import('../src/lib/load');
+    const { tasksOf } = await import('../src/lib/progress');
+    const d = loadData();
+    const ids = tasksOf(d, d.P.filter(p => p.c === 'nthu')).map(t => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain('nthu|document_upload');
+    expect(ids).toContain('nthu|document_upload|1');
+  });
+});

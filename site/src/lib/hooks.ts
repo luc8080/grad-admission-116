@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { onSelection, readSelection, type Selection } from './store';
+import { onSelection, onSites, readSelection, readSites, type Selection } from './store';
 import { startOfDay } from './model';
 
 /** Today's date: the build date during prerender, the visitor's local date after hydration. */
@@ -25,4 +25,11 @@ export function useNow(buildDate: string) {
   const [d, setD] = useState(() => new Date(buildDate + 'T00:00:00'));
   useEffect(() => { setD(new Date()); const t = setInterval(() => setD(new Date()), 60000); return () => clearInterval(t); }, []);
   return d;
+}
+
+/** The visitor's chosen 考區 per program key; empty during prerender. */
+export function useSites(): Record<string, string> {
+  const [s, setS] = useState<Record<string, string>>({});
+  useEffect(() => { const r = () => setS(readSites()); r(); return onSites(r); }, []);
+  return s;
 }

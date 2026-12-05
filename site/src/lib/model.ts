@@ -130,19 +130,40 @@ export const programPath = (p: Program) => `/p/${p.k}`;
 export const schoolPath = (code: string) => `/s/${code}`;
 
 // ---------- exam blocks and clashes ----------
-export interface Block { id: number; d: string; a: number; b: number; sj: string; ta?: string; tb?: string; u?: boolean }
+export interface Block { id: number; c?: string; d: string; a: number; b: number; sj: string; ta?: string; tb?: string; u?: boolean }
 
 /** Written-exam blocks for one program; a day with no published timetable becomes one 08:00–18:00 "unknown" block. */
 export function blocks(p: Program, sessions: Session[] = []): Block[] {
   const s = span(p.we);
   if (!s) return [];
   const timed = sessions.filter(t => hm(t.a) != null);
-  if (timed.length) return timed.map(t => ({ id: p.id, d: t.d, a: hm(t.a)!, b: hm(t.b)!, sj: t.sj, ta: t.a, tb: t.b }));
+  if (timed.length) return timed.map(t => ({ id: p.id, c: p.c, d: t.d, a: hm(t.a)!, b: hm(t.b)!, sj: t.sj, ta: t.a, tb: t.b }));
   const out: Block[] = [];
-  for (let d = new Date(s[0]); d <= s[1]; d.setDate(d.getDate() + 1)) out.push({ id: p.id, d: ymd(d), a: 480, b: 1080, u: true, sj: '時段未公告' });
+  for (let d = new Date(s[0]); d <= s[1]; d.setDate(d.getDate() + 1)) out.push({ id: p.id, c: p.c, d: ymd(d), a: 480, b: 1080, u: true, sj: '時段未公告' });
   return out;
 }
-export const overlaps = (x: Block, y: Block) => x.id !== y.id && x.d === y.d && x.a < y.b && y.a < x.b;
+export const overlaps = (x: Block, y: Block) => x.id !== y.id && x.d === y.d && x.a < y.b && y.a < x.b && !samePaper(x, y);
+/**
+ * Two groups of one school sitting the same subject at the same time take one common paper (e.g. 台大's 心理學方法):
+ * not a clash. A placeholder subject ("時間表未載於簡章") proves nothing, so it never counts as the same paper.
+ */
+const paperName = (s: string) => s.replace(/\s+/g, '');
+export const samePaper = (x: Block, y: Block) => !!x.c && x.c === y.c && !x.u && !y.u && x.d === y.d && x.a === y.a && x.b === y.b
+  && paperName(x.sj) === paperName(y.sj) && !/未載|未公告/.test(x.sj);
+
+export interface Shared { c: string; d: string; sj: string; ta: string; tb: string; ids: number[] }
+/** Common papers within the list: one exam that counts for several groups of the same school. */
+export function sharedPapers(ps: Program[], sess: Record<number, Session[]>): Shared[] {
+  const out: Record<string, Shared> = {};
+  const bl = ps.flatMap(p => blocks(p, sess[p.id]));
+  for (let i = 0; i < bl.length; i++) for (let j = i + 1; j < bl.length; j++) {
+    const x = bl[i], y = bl[j];
+    if (x.id === y.id || !samePaper(x, y)) continue;
+    const o = (out[`${x.c}|${x.d}|${x.a}|${paperName(x.sj)}`] ||= { c: x.c!, d: x.d, sj: x.sj, ta: x.ta!, tb: x.tb!, ids: [] });
+    for (const id of [x.id, y.id]) if (!o.ids.includes(id)) o.ids.push(id);
+  }
+  return Object.values(out).sort((a, b) => a.d.localeCompare(b.d) || a.ta.localeCompare(b.ta));
+}
 
 export interface Clash { d: string; ids: [number, number]; unknown: boolean; segs: string[] }
 /** Every pair of different programs whose written-exam blocks overlap on the same day. */
@@ -267,3 +288,9 @@ export function upcomingDeadlines(data: Data, now: Date, codes?: Set<string>) {
     .filter((d): d is Deadline & { e: Date } => !!d.e && deadlineEnd(d.en)! >= now && (!codes || codes.has(d.c)))
     .sort((x, y) => +x.e - +y.e || x.en.localeCompare(y.en));
 }
+
+/** A program as the visitor will sit it: with a chosen 考區, that site only (no other site left to suggest). */
+export const withSite = (p: Program, city?: string): Program => {
+  const w = city && p.ws?.length > 1 ? p.ws.find(s => s.city === city) : undefined;
+  return w ? { ...p, ws: [w] } : p;
+};

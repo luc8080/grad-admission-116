@@ -32,6 +32,11 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     const r = reg[p.c];
     for (const [i, m] of (data.M || []).filter(m => m.c === p.c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice')).entries())
       ev(`${m.ev}|${p.c}|${i}`, `【${m.ev === 'admission_ticket' ? '准考證' : '試場公告'}】${p.s} 碩士班`, msWhen(m), m.n, 0);
+    // Payment and document cutoffs can fall on other days than registration (even before it), so each gets its own event.
+    for (const [i, d] of data.D.filter(d => d.c === p.c && d.ev !== 'registration').entries()) {
+      const what = d.ev === 'payment' ? '繳費截止' : '資料上傳／寄件截止';
+      ev(`${d.ev}|${p.c}|${i}`, `【${what}】${p.s} 碩士班 ${(d.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), d.en, `${what}：${d.st ? `${d.st} – ` : ''}${d.en}${d.n ? `\n${d.n}` : ''}`, 3);
+    }
     if (r) ev(`reg|${p.c}`, `【報名截止】${p.s} 碩士班 ${(r.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), r.en, `網路報名：${r.st} – ${r.en}\n${r.n}`, 3);
     const times = (sess[p.id] || []).map(t => t.a ? `${t.d} ${t.a}–${t.b} ${t.sj}` : `${t.d} 各科時段尚未公告`).join('\n');
     const head = `${p.sf} ${p.p}\n一般生名額 ${p.q || '未載明'}`;

@@ -35,3 +35,20 @@ describe('buildIcs', () => {
     expect(n).toBe(data.M.filter(m => m.c === 'ntu' && m.ev === 'admission_ticket').length);
   });
 });
+
+describe('payment and document cutoffs', () => {
+  it('adds a school\'s payment cutoff even when it falls before registration closes', () => {
+    const k = data.P.find(p => p.c === 'ncue')!.k;
+    const cal = buildIcs(data, [k]).replace(/\r\n /g, '');
+    expect(cal).toContain('【繳費截止】');
+    expect(cal).toMatch(/DTSTART;VALUE=DATE:20261228[\s\S]*?SUMMARY:【繳費截止】/);
+  });
+  it('adds document-upload cutoffs with a 3-day alarm', () => {
+    const k = data.P.find(p => p.c === 'nthu')!.k;
+    const cal = buildIcs(data, [k]).replace(/\r\n /g, '');
+    const evs = cal.split('BEGIN:VEVENT').filter(e => e.includes('【資料上傳／寄件截止】'));
+    expect(evs).toHaveLength(2); // 清大: qualification documents 12/1, then the department's own upload 12/11
+    const ev = evs.find(e => e.includes('DTSTART;VALUE=DATE:20261211'))!;
+    expect(ev).toContain('TRIGGER:-P3D');
+  });
+});

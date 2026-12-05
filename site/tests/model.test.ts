@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/lib/load';
-import { blocks, clashes, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
+import { blocks, clashes, sharedPapers, withSite, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
 
 const data = loadData();
 const sess = sessionsOf(data);
@@ -49,7 +49,22 @@ describe('clashes', () => {
   });
   it('turns a day without timetable into one 08:00–18:00 block', () => {
     const b = blocks({ ...find('ntu', '臨床'), we: '2027-02-01' }, []);
-    expect(b).toEqual([{ id: find('ntu', '臨床').id, d: '2027-02-01', a: 480, b: 1080, u: true, sj: '時段未公告' }]);
+    expect(b).toEqual([{ id: find('ntu', '臨床').id, c: 'ntu', d: '2027-02-01', a: 480, b: 1080, u: true, sj: '時段未公告' }]);
+  });
+});
+
+describe('common papers', () => {
+  const ntu = data.P.filter(p => p.c === 'ntu');
+  it('does not count one school\'s shared paper as a clash', () => {
+    const cl = clashes(ntu, sess);
+    expect(cl.every(c => c.segs.every(s => { const [l, r] = s.split(' × '); return l.split(' ').slice(1).join(' ') !== r.split(' ').slice(1).join(' '); }))).toBe(true);
+    expect(sharedPapers(ntu, sess).some(x => x.sj.includes('心理學方法'))).toBe(true);
+  });
+  it('still flags different subjects at the same time in one school', () => {
+    expect(clashes(data.P.filter(p => p.c === 'nccu'), sess).length).toBeGreaterThan(0);
+  });
+  it('never treats an unpublished timetable as a common paper', () => {
+    expect(sharedPapers(data.P.filter(p => p.c === 'utaipei'), sess)).toEqual([]);
   });
 });
 
@@ -147,5 +162,21 @@ describe('exam sites', () => {
     const ntu = data.P.find(p => p.c === 'ntu' && p.p.includes('臨床'))!;
     expect(ntu.ws.map(w => w.city)).toEqual(['台北', '台南']);
     expect(data.P.filter(p => span(p.we)).every(p => p.ws.length >= 1)).toBe(true);
+  });
+});
+
+describe('chosen 考區', () => {
+  const a = data.P.find(p => p.k === 'ncku08375')!, b = data.P.find(p => p.k === 'nthu6487f')!;
+  it('suggests the other 考區 while none is chosen', () => {
+    expect(trips([a, b], sess).some(t => t.fix?.some(f => f.city === '台北'))).toBe(true);
+  });
+  it('drops the trip once the suggested 考區 is chosen, and keeps it for the main campus', () => {
+    expect(trips([withSite(a, '台北'), b], sess).filter(t => t.kind === 'next' || t.kind === 'same').some(t => t.ids.includes(a.id) && t.ids.includes(b.id))).toBe(false);
+    const kept = trips([withSite(a, a.ws[0].city), b], sess);
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.every(t => !t.fix)).toBe(true);
+  });
+  it('ignores a city the brochure does not offer', () => {
+    expect(withSite(a, '火星')).toBe(a);
   });
 });

@@ -146,7 +146,17 @@ test('program page can be shared to LINE', async ({ page }) => {
   await expect(line).toHaveAttribute('href', /^https:\/\/social-plugins\.line\.me\/lineit\/share\?url=https%3A%2F%2F.+%2Fp%2Fntu0488c$/);
 });
 
+test('report page offers GitHub when the form is not configured', async ({ page }) => {
+  test.skip(process.env.PUBLIC_REPORT_FORM === 'test', 'built with the form on');
+  await page.goto('/report?k=ntu0488c');
+  await expect(page.getByRole('heading', { name: '線上表單準備中' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '在 GitHub 回報' })).toHaveAttribute('href', /github\.com\/.+\/issues\/new/);
+  await expect(page.getByRole('button', { name: '送出回報' })).toHaveCount(0);
+});
+
+// Run with a build made under PUBLIC_REPORT_FORM=test (or a real site key): PUBLIC_REPORT_FORM=test npm run build && PUBLIC_REPORT_FORM=test npx playwright test
 test('report form validates and submits without an account', async ({ page }) => {
+  test.skip(process.env.PUBLIC_REPORT_FORM !== 'test', 'form is off in this build');
   await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.turnstile={render:(el,o)=>{setTimeout(()=>o.callback("tok"),0);return "w"},reset(){}}' }));
   let sent: any = null;
   await page.route('**/api/report', async r => { sent = r.request().postDataJSON(); await r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, number: 7, url: 'https://github.com/luc8080/grad-admission-116/issues/7' }) }); });
@@ -239,4 +249,23 @@ test('my list warns about exams that need travel and prints as an answer sheet',
 test('program page states where the written exam is held', async ({ page }) => {
   await page.goto('/p/ntu0488c');
   await expect(page.locator('#req').locator('xpath=following-sibling::div[1]')).toContainText('台北、台南考區擇一');
+});
+
+test('choosing a 考區 in my list removes the travel warning it avoids', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375', 'nthu6487f'])); localStorage.removeItem('ga116.site'); });
+  await page.reload();
+  await expect(page.locator('#travel')).toContainText('選台北考區');
+  await page.getByLabel('筆試考區').selectOption('台北');
+  await expect(page.locator('#travel')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByLabel('筆試考區')).toHaveValue('台北');
+});
+
+test('two groups of one school sharing a paper are not a clash', async ({ page }) => {
+  await page.goto('/plan');
+  const keys = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.filter((p: any) => p.c === 'ntu').slice(0, 2).map((p: any) => p.k));
+  await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify(k)), keys);
+  await page.reload();
+  await expect(page.locator('.shared')).toContainText('共同科目');
 });

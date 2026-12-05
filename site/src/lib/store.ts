@@ -27,3 +27,23 @@ export function toggleKey(sampleKeys: string[], k: string) {
   const cur = readSelection(sampleKeys).keys;
   writeSelection(cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]);
 }
+
+// Chosen 考區 per program (only for programs whose brochure offers more than one exam site), this browser only.
+const SKEY = 'ga116.site';
+const SEVT = 'ga116:site';
+export function readSites(): Record<string, string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(SKEY) || '{}');
+    return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, c]) => typeof c === 'string')) as Record<string, string> : {};
+  } catch { return {}; }
+}
+export function writeSite(k: string, city: string) {
+  const s = readSites();
+  if (city) s[k] = city; else delete s[k];
+  try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch { /* private mode */ }
+  window.dispatchEvent(new CustomEvent(SEVT));
+}
+export function onSites(fn: () => void) {
+  window.addEventListener(SEVT, fn); window.addEventListener('storage', fn);
+  return () => { window.removeEventListener(SEVT, fn); window.removeEventListener('storage', fn); };
+}
