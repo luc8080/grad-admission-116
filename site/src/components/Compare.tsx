@@ -15,15 +15,18 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
   const by = Object.fromEntries(rows.map(r => [r.k, r]));
   const sel = useSelection(sampleKeys, new Set(rows.map(r => r.k)));
   const [keys, setKeys] = useState<string[] | null>(null);
+  const [fromUrl, setFromUrl] = useState(0);
   useEffect(() => {
     const l = new URLSearchParams(location.search).get('l');
-    if (l) setKeys(l.split('-').filter(k => by[k]).slice(0, MAX));
+    if (l) { const v = [...new Set(l.split('-').filter(k => by[k]))]; setFromUrl(v.length); setKeys(v.slice(0, MAX)); }
   }, []);
   // Without ?l= the page follows the visitor's list until they change the selection here.
   const cur = (keys ?? sel.keys.filter(k => by[k]).slice(0, MAX));
-  const set = (n: string[]) => { setKeys(n); history.replaceState(null, '', n.length ? `?l=${n.join('-')}` : location.pathname); };
+  const set = (n: string[]) => { setKeys(n); setFromUrl(0); history.replaceState(null, '', n.length ? `?l=${n.join('-')}` : location.pathname); };
   const cols = cur.map(k => by[k]);
   const schools = [...new Set(rows.map(r => r.s))];
+  // The list (or a link) can hold more than fit side by side: say so instead of dropping the rest silently.
+  const total = keys ? fromUrl : sel.keys.filter(k => by[k]).length;
 
   return <div class="cmp">
     <div class="tools cmp-pick">
@@ -43,6 +46,7 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
         <tbody>{ROWS.map(([f, label]) => <tr><th scope="row" class="cmp-h">{label}</th>{cols.map(r => <td class={f === 'q' || f === 'reg' || f === 'we' || f === 'wr' || f === 'iv' || f === 'fr' ? 'n' : ''}>
           {r[f]}{f === 'bg' && r.bgNote && <div class="meta">{r.bgNote}</div>}</td>)}</tr>)}</tbody>
       </table></div>}
+    {total > MAX && cur.length === MAX && <p class="meta" role="status">共 {total} 組，一次最多並排 {MAX} 組，先列出前 {MAX} 組。移除其中一組後，可從上方選單換成其他組。</p>}
     {cols.length === 1 && <p class="meta">再加入至少一組才能比較。</p>}
   </div>;
 }

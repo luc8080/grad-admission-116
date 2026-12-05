@@ -269,3 +269,33 @@ test('two groups of one school sharing a paper are not a clash', async ({ page }
   await page.reload();
   await expect(page.locator('.shared')).toContainText('共同科目');
 });
+
+test('compare says when the list has more groups than fit side by side', async ({ page }) => {
+  await page.goto('/compare');
+  const keys = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.slice(0, 6).map((p: any) => p.k));
+  await page.goto(`/compare?l=${keys.join('-')}`);
+  await expect(page.locator('.cmp-t thead th[data-f]')).toHaveCount(4);
+  await expect(page.getByRole('status')).toContainText('共 6 組');
+});
+
+test('a move link carries the list, ticks and 考區 to another browser', async ({ page, browser }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375', 'nthu6487f'])); localStorage.setItem('ga116.site', JSON.stringify({ ncku08375: '台北' })); localStorage.removeItem('ga116.done'); });
+  await page.reload();
+  await page.locator('#progress .task input').first().check();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.getByRole('button', { name: '複製轉移連結' }).click();
+  await expect(page.locator('#move [role=status]')).toContainText('已複製');
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(url).toMatch(/\/plan#move=[A-Za-z0-9_-]+$/);
+
+  const other = await (await browser.newContext()).newPage();
+  await other.goto(url.replace(/^https?:\/\/[^/]+/, ''));
+  await expect(other.getByRole('heading', { name: '匯入清單' })).toBeVisible();
+  await expect(other.locator('.banner b')).toContainText('2 組系所、1 項已完成的步驟、1 個考區選擇');
+  await other.getByRole('button', { name: '匯入', exact: true }).click();
+  await expect(other.getByRole('heading', { name: '我的清單' })).toBeVisible();
+  await expect(other.locator('#travel')).toHaveCount(0);
+  await expect(other.locator('#progress .task input:checked')).toHaveCount(1);
+  expect(new URL(other.url()).hash).toBe('');
+});

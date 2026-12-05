@@ -1,9 +1,10 @@
 import ShareBar from './ShareBar';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useNow, useSelection, useSites, useToday } from '../lib/hooks';
-import { readSelection, toggleKey, writeSelection, writeSite } from '../lib/store';
+import { mergeSites, readSelection, toggleKey, writeSelection, writeSite } from '../lib/store';
+import { type Move, decodeMove, encodeMove } from '../lib/move';
 import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, md, overlaps, sessionsOf, sharedPapers, siteText, trips, withSite, ymd } from '../lib/model';
-import { type ReqHints, type Task, dueTime, endsAt, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
+import { type ReqHints, type Task, dueTime, endsAt, mergeDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
 function sharedKeys(valid: Set<string>): { keys: string[]; sample: boolean } | null {
@@ -20,13 +21,21 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const valid = useMemo(() => new Set(data.P.map(p => p.k)), [data]);
   const sel = useSelection(sampleKeys, valid);
   const [shared, setShared] = useState<{ keys: string[]; sample: boolean } | null>(null);
-  const [msg, setMsg] = useState<{ at: 'share' | 'sub'; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ at: 'share' | 'sub' | 'move'; text: string } | null>(null);
+  const [move, setMove] = useState<Move | null>(null);
+  const [canShare, setCanShare] = useState(false);
   const [hideDone, setHideDone] = useState(false);
   const [showPast, setShowPast] = useState(false);
   const [justDone, setJustDone] = useState('');
   const done = useDone();
   const sites = useSites();
-  useEffect(() => { setShared(sharedKeys(valid)); }, []);
+  useEffect(() => {
+    setShared(sharedKeys(valid)); setCanShare(typeof navigator.share === 'function');
+    // A move link opened in a tab already on /plan only changes the fragment, so listen as well.
+    const readMove = () => { const m = decodeMove(location.hash, valid); if (m) { setMove(m); scrollTo(0, 0); } };
+    readMove(); addEventListener('hashchange', readMove);
+    return () => removeEventListener('hashchange', readMove);
+  }, []);
   const sess = useMemo(() => sessionsOf(data), [data]);
   const keys = shared ? shared.keys : sel.keys;
   const raw: Program[] = keys.map(k => data.P.find(p => p.k === k)!).filter(Boolean);
@@ -34,12 +43,27 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const ps = shared ? raw : raw.map(p => withSite(p, sites[p.k]));
   const byId = Object.fromEntries([...data.P, ...ps].map(p => [p.id, p]));
 
-  const copy = (at: 'share' | 'sub', text: string, ok: string) => {
+  const copy = (at: 'share' | 'sub' | 'move', text: string, ok: string) => {
     const fail = () => setMsg({ at, text: '無法自動複製，請手動選取網址後複製。' });
     try { navigator.clipboard.writeText(text).then(() => setMsg({ at, text: ok }), fail); } catch { fail(); }
   };
   const leave = () => { history.replaceState(null, '', '/plan'); setShared(null); };
   const adopt = (replace: boolean) => { writeSelection(replace ? shared!.keys : [...readSelection(sampleKeys, valid).keys, ...shared!.keys]); leave(); };
+
+  if (move) {
+    const nz = Object.keys(move.z).length, cur = sel.keys.length;
+    const finish = (take: boolean) => {
+      if (take) { writeSelection(move.l); mergeDone(move.d); mergeSites(move.z); }
+      history.replaceState(null, '', '/plan'); setMove(null);
+    };
+    return <main class="wrap" id="main"><h1>匯入清單</h1>
+      <div class="tile banner">
+        <b>這個連結帶有 {move.l.length} 組系所{move.d.length > 0 && `、${move.d.length} 項已完成的步驟`}{nz > 0 && `、${nz} 個考區選擇`}</b>
+        <p class="meta" style="margin:4px 0 0">{cur ? `匯入會取代這個瀏覽器目前的清單（${cur} 組）；已勾選的進度會合併，不會被清掉。` : '匯入後，清單、進度與考區會存在這個瀏覽器。'}</p>
+        <ul class="plain-ul" style="margin:10px 0 0">{move.l.map(k => data.P.find(p => p.k === k)!).map(p => <li>{p.s} {p.p}</li>)}</ul>
+        <div class="tools"><button class="btn pri" onClick={() => finish(true)}>匯入</button><button class="btn" onClick={() => finish(false)}>不要匯入</button></div>
+      </div></main>;
+  }
 
   if (!ps.length) return <main class="wrap" id="main"><h1>我的清單</h1>
     <div class="empty"><svg width="160" height="56" viewBox="0 0 160 56" fill="none" aria-hidden="true"><path d="M14 28H146" stroke="currentColor" stroke-width="3" stroke-dasharray="6 7" opacity=".45" />{[14, 47, 80, 113, 146].map((x, i) => <circle cx={x} cy="28" r={i ? 8 : 10} fill={i ? 'var(--soft)' : 'var(--coral)'} stroke={i ? 'currentColor' : 'none'} stroke-width="3" opacity={i ? .6 : 1} />)}</svg>
@@ -90,6 +114,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const shareUrl = `${site}/plan?l=${ks}`;
   const subUrl = `${site}/ics?l=${ks}`;
   const wc = subUrl.replace(/^https?:/, 'webcal:');
+  const moveUrl = `${site}/plan#${encodeMove(keys, done, sites, tasks.map(t => t.id))}`;
 
   return <main class="wrap" id="main">
     <div class="plan-head">
@@ -100,7 +125,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
       <p class="meta" style="margin:4px 0 0">{shared.sample ? '以四個系所組示範撞期檢查。可採用作為起點，或返回自己的清單。' : '此清單來自分享網址。採用會取代目前的清單，也可以合併。'}</p>
       <div class="tools"><button class="btn pri" onClick={() => adopt(true)}>{sel.keys.length > 0 ? '用這份清單取代目前清單' : '採用這份清單'}</button>{sel.keys.length > 0 && <button class="btn" onClick={() => adopt(false)}>合併到我的清單</button>}
         <a class="btn" href="/plan" onClick={e => { e.preventDefault(); leave(); }}>返回我的清單（{sel.keys.length} 組）</a></div></div>}
-    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a><a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
+    <div class="jump" style="margin:12px 0 16px" role="navigation" aria-label="本頁內容">{cl.length > 0 && <a href="#clash">撞期明細</a>}{tr.length > 0 && <a href="#travel">交通提醒</a>}<a href="#progress">備考進度</a><a href="#exams">筆試時段</a>{own && <a href="#move">帶到其他裝置</a>}<a href="#share">分享</a><a href="#subscribe">訂閱行事曆</a>
     </div>
     <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
       <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
@@ -122,7 +147,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
               <option value="">還沒決定（先以{p.ws[0].city}計算）</option>
               {p.ws.map(w => <option value={w.city}>{w.city}</option>)}</select></label>}</li>)}</ul>
         {!shared && raw.some(p => p.ws?.length > 1) && <p class="meta">有些學校可以選筆試考區。記下報名時選的考區，交通提醒會依此計算；考區報名後通常不能更改。</p>}
-        {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a>{ps.length > 1 && <a class="btn" href={`/compare?l=${ps.slice(0, 4).map(p => p.k).join('-')}`}>並排比較</a>}<button class="btn" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button></div>}
+        {!shared && <div class="tools"><a class="btn" href="/list">加入其他系所</a>{ps.length > 1 && <a class="btn" href={`/compare?l=${ps.map(p => p.k).join('-')}`}>並排比較</a>}<button class="btn" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button></div>}
         {!shared && <p class="meta">清單與進度只儲存在這個瀏覽器，不需註冊。</p>}
       </div>
       <div class="a-main">
@@ -171,11 +196,16 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
         </section>
       </div>
       <div class="a-tools">
-        <section class="tile" id="share"><h2>分享清單</h2><p class="meta" style="margin-top:0">開啟此網址即可看到同一份清單與撞期結果，可傳給他人或在其他裝置使用。分享連結只包含所選系所，勾選進度留在這個瀏覽器。</p>
+        {own && <section class="tile" id="move"><h2>帶到其他裝置</h2>
+          <p class="meta" style="margin-top:0">在手機和電腦之間搬移清單，連勾選進度和考區一起帶走。在另一台裝置打開這個連結，確認後匯入。連結含有你的進度，請只傳給自己。</p>
+          <div class="tools"><button class="btn pri" onClick={() => copy('move', moveUrl, '已複製連結，傳給自己後在另一台裝置打開。')}>複製轉移連結</button>
+            {canShare && <button class="btn" onClick={() => navigator.share({ title: '我的碩士班考試清單', url: moveUrl }).catch(() => {})}>傳到其他 App</button>}</div>
+          {msg?.at === 'move' && <p class="meta" role="status">{msg.text}</p>}</section>}
+        <section class="tile" id="share"><h2>分享清單</h2><p class="meta" style="margin-top:0">開啟此網址即可看到同一份清單與撞期結果，可以傳給朋友或家人。分享連結只包含所選系所，不含你的勾選進度。</p>
           <input type="text" readOnly class="url" value={shareUrl} aria-label="分享網址" onFocus={e => (e.target as HTMLInputElement).select()} />
           <ShareBar url={shareUrl} title={`${ps.length} 個碩士班的考試清單`} label="分享清單" /></section>
         <section class="tile" id="subscribe"><h2>訂閱行事曆</h2>
-          <p class="meta" style="margin-top:0">簡章更正會自動同步（約 12–24 小時）。報名、繳費與資料上傳截止前 3 天，筆試與口試前 2 天提醒。</p>
+          <p class="meta" style="margin-top:0">簡章更正會自動同步（約 12–24 小時）。報名、繳費與資料上傳截止前 3 天，筆試與口試前 2 天提醒；已公告時段的科目會列出各節時間，當天第一節前 1 小時提醒。</p>
           <input type="text" readOnly class="url" value={subUrl} aria-label="訂閱網址" onFocus={e => (e.target as HTMLInputElement).select()} />
           <div class="tools"><button class="btn pri" onClick={() => copy('sub', subUrl, '已複製訂閱網址，請貼到行事曆的「新增訂閱」。')}>複製訂閱網址</button>
             <a class="btn" href={wc}>Apple 行事曆</a>

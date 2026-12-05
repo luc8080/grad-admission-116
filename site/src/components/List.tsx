@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useSelection, useToday } from '../lib/hooks';
 import { toggleKey } from '../lib/store';
 import { FieldTag, ProgramName } from './Visual';
-import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
+import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, registrationOf, seasonDays, taipeiNow, seasonPos, span, tm } from '../lib/model';
 
 type Sort = 'reg' | 'we' | 'fr' | 'q' | 's';
 const SORTS: Sort[] = ['reg', 'we', 'fr', 'q', 's'];
@@ -34,7 +34,7 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   const [open, setOpen] = useState(false);
   // Registration cutoffs compare to the minute; before hydration the build date stands in.
   const [now, setNow] = useState(() => +today);
-  useEffect(() => { setF(readFilters()); setNow(Date.now()); }, []);
+  useEffect(() => { setF(readFilters()); setNow(+taipeiNow()); }, []);
   const set = (patch: Partial<Filters>) => { const n = { ...F, ...patch }; setF(n); writeFilters(n); };
   const reg = registrationOf(data);
   const regEnd = (p: Program) => { const r = reg[p.c]; return r ? deadlineEnd(r.en) : null; };

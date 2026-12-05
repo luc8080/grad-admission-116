@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/lib/load';
-import { blocks, clashes, sharedPapers, withSite, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
+import { blocks, clashes, sharedPapers, withSite, taipeiNow, deadlineEnd, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
 
 const data = loadData();
 const sess = sessionsOf(data);
@@ -178,5 +178,17 @@ describe('chosen 考區', () => {
   });
   it('ignores a city the brochure does not offer', () => {
     expect(withSite(a, '火星')).toBe(a);
+  });
+});
+
+describe('Taiwan time', () => {
+  it('reads the wall clock in Taiwan whatever the browser time zone', () => {
+    const t = taipeiNow(new Date('2026-12-08T09:30:00Z')); // 17:30 in Taipei
+    expect([t.getDate(), t.getHours(), t.getMinutes()]).toEqual([8, 17, 30]);
+  });
+  it('closes a 17:00 cutoff at 17:00 Taiwan time', () => {
+    const end = deadlineEnd('2026-12-08 17:00')!;
+    expect(+taipeiNow(new Date('2026-12-08T08:59:00Z')) <= +end).toBe(true);
+    expect(+taipeiNow(new Date('2026-12-08T09:01:00Z')) <= +end).toBe(false);
   });
 });

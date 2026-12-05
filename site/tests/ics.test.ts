@@ -52,3 +52,26 @@ describe('payment and document cutoffs', () => {
     expect(ev).toContain('TRIGGER:-P3D');
   });
 });
+
+describe('timed exam papers', () => {
+  const ntu = data.P.filter(p => p.c === 'ntu');
+  const cal = buildIcs(data, ntu.map(p => p.k)).replace(/\r\n /g, '');
+  const evs = cal.split('BEGIN:VEVENT').slice(1);
+  it('adds each published subject at its Taiwan time, written in UTC', () => {
+    const t = data.T.find(t => t.id === ntu[0].id && t.a)!;
+    const [h, m] = t.a.split(':').map(Number);
+    const z = `${t.d.replace(/-/g, '')}T${String(h - 8).padStart(2, '0')}${String(m).padStart(2, '0')}00Z`;
+    expect(evs.some(e => e.includes(`DTSTART:${z}`) && e.includes(t.sj))).toBe(true);
+  });
+  it('writes a paper shared by several groups once', () => {
+    const shared = evs.filter(e => e.includes('心理學方法') && e.includes('DTSTART:2'));
+    expect(shared.length).toBeGreaterThan(0);
+    expect(new Set(shared.map(e => /DTSTART:(\S+)/.exec(e)![1])).size).toBe(shared.length);
+    expect(shared[0]).toContain('共同科目');
+  });
+  it('reminds 1 hour before the first paper of each day only', () => {
+    const timed = evs.filter(e => /DTSTART:\d{8}T/.test(e));
+    const days = new Set(timed.map(e => /DTSTART:(\d{8})/.exec(e)![1]));
+    expect(timed.filter(e => e.includes('TRIGGER:-PT1H'))).toHaveLength(days.size);
+  });
+});

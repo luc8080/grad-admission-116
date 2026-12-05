@@ -78,6 +78,12 @@ export function toggleDone(id: string) {
   try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* private mode */ }
   window.dispatchEvent(new CustomEvent(EVT));
 }
+/** Add ticks brought from another device (never removes ticks made here). */
+export function mergeDone(ids: string[]) {
+  const s = readDone(); ids.forEach(id => s.add(id));
+  try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* private mode */ }
+  window.dispatchEvent(new CustomEvent(EVT));
+}
 export function useDone() {
   const [done, setDone] = useState<Set<string>>(new Set());
   useEffect(() => {

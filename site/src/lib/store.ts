@@ -43,6 +43,10 @@ export function writeSite(k: string, city: string) {
   try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch { /* private mode */ }
   window.dispatchEvent(new CustomEvent(SEVT));
 }
+export function mergeSites(z: Record<string, string>) {
+  try { localStorage.setItem(SKEY, JSON.stringify({ ...readSites(), ...z })); } catch { /* private mode */ }
+  window.dispatchEvent(new CustomEvent(SEVT));
+}
 export function onSites(fn: () => void) {
   window.addEventListener(SEVT, fn); window.addEventListener('storage', fn);
   return () => { window.removeEventListener(SEVT, fn); window.removeEventListener('storage', fn); };

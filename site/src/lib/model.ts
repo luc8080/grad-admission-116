@@ -83,6 +83,12 @@ export function matches(p: Program, q: string) {
   const h = hay[p.id] ??= norm(`${p.s}${p.sf}${p.p}${p.city}${ALIAS[p.c] || ''}${p.c}`);
   return words.every(w => h.includes(w));
 }
+/**
+ * The current moment as Taiwan wall-clock time in this browser's Date fields. Every date on the site is built from
+ * brochure wall-clock values in local time, so comparing against this keeps cutoffs right for visitors abroad.
+ * For visitors in Taiwan it is just `new Date()`.
+ */
+export const taipeiNow = (base = new Date()) => new Date(base.getTime() + (base.getTimezoneOffset() + 480) * 60000);
 export const SEASON_START = new Date(2026, 10, 1);
 export const SEASON_END = new Date(2027, 3, 30);
 

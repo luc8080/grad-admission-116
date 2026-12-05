@@ -1,5 +1,5 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import { type Data, type Session, msWhen } from './model';
+import { type Data, type Session, msWhen, siteText } from './model';
 
 export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M'>>, keys: string[], now = new Date()): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
@@ -44,6 +44,24 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     ev(`wr|${p.k}`, `【初試放榜】${p.s} ${p.p}`, p.wr, head, 0);
     ev(`iv|${p.k}`, `【口試】${p.s} ${p.p}`, p.iv, `${head}\n\n${p.n}`, 2);
     ev(`fr|${p.k}`, `【放榜】${p.s} ${p.p}`, p.fr, head, 0);
+  }
+  // Each published subject as a timed event (Taiwan has no DST: local = UTC+8). A paper shared by several groups of one
+  // school is one event naming them all. The first paper of each exam day carries a reminder 1 hour before.
+  const utc = (d: string, t: string) => { const [h, m] = t.split(':').map(Number); return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), h - 8, m)).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
+  const papers: Record<string, { c: string; s: string; t: Session; groups: string[]; site: string }> = {};
+  for (const p of ps) for (const t of sess[p.id] || []) {
+    if (!/^\d\d:\d\d$/.test(t.a) || !/^\d\d:\d\d$/.test(t.b)) continue;
+    const o = (papers[`${p.c}|${t.d}|${t.a}|${t.b}|${t.sj.replace(/\s+/g, '')}`] ||= { c: p.c, s: p.s, t, groups: [], site: siteText(p) });
+    if (!o.groups.includes(p.p)) o.groups.push(p.p);
+  }
+  const firstOfDay = new Set<string>();
+  for (const [k, o] of Object.entries(papers).sort(([, x], [, y]) => (x.t.d + x.t.a).localeCompare(y.t.d + y.t.a))) {
+    const day = `${o.c}|${o.t.d}`, first = !firstOfDay.has(day); firstOfDay.add(day);
+    L.push('BEGIN:VEVENT', `UID:${hash('ses|' + k)}-${o.t.d.replace(/-/g, '')}@grad-admission-116`, `DTSTAMP:${stamp}`,
+      `DTSTART:${utc(o.t.d, o.t.a)}`, `DTEND:${utc(o.t.d, o.t.b)}`, `SUMMARY:${esc(`${o.s} ${o.t.sj}`)}`,
+      `LOCATION:${esc(o.site)}`, `DESCRIPTION:${esc(`${o.groups.length > 1 ? '共同科目：' : ''}${o.groups.join('、')}\n實際試場以准考證與試場公告為準。\n\n${note}`)}`);
+    if (first) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${o.s} ${o.t.a} ${o.t.sj}`)}`, 'TRIGGER:-PT1H', 'END:VALARM');
+    L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');
   const enc = new TextEncoder();
