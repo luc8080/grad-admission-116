@@ -6,10 +6,10 @@ const rows = programTopics();
 const nWritten = rows.filter(r => r.topics.length).length;
 const none = rows.filter(r => !r.topics.length);
 ---
-<Base title="依考科找系所" description={`選擇你準備的筆試科目，看 ${nWritten} 個有筆試的心理、諮商、臨床碩士班中，哪些考科都在範圍內、哪些只差一科。`}>
+<Base title="依考科找系所" description={`選擇你準備的筆試科目，看 ${nWritten} 個有筆試的心理、諮商、臨床碩士班中，哪些考科都在範圍內、哪些只差一類科目。`}>
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
     <h1>依考科找系所</h1>
-    <p class="ph-sub">準備同一套科目，可以報考哪幾組？選擇你準備的科目，看哪些系所組的筆試都在範圍內，哪些只差一科。</p>
+    <p class="ph-sub">準備同一套科目，可以報考哪幾組？選擇你準備的科目，看哪些系所組的筆試都在範圍內，哪些只差一類科目。</p>
   </div></div></div></section>
   <main class="wrap" id="main">
     <Subjects client:load rows={rows} topics={[...TOPICS]} notes={TOPIC_NOTE} />

@@ -40,7 +40,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
 
   const mine = data.P.filter(p => sel.keys.includes(p.k));
   const cl = clashes(mine, sess);
-  const ph = phaseOf(data, now), nOpen = ph.open;
+  const ph = phaseOf(data, now);
   const [scope, setScope] = useState<'mine' | 'all'>('mine');
   const onMine = mine.length > 0 && scope === 'mine';
   const myUp = useMemo(() => mine.length ? upcomingEvents(data, now, new Set(mine.map(p => p.k))) : [], [data, now, sel.keys.join()]);
@@ -108,7 +108,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
             <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
             {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
-              : ph.phase === 'reg' ? <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{nOpen}</b><span>組尚可報名</span></a>
+              : ph.phase === 'reg' ? <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{ph.openNow}</b><span>組現在可報名{ph.soon > 0 && <small class="stat-sub">另 {ph.soon} 組尚未開放</small>}</span></a>
               : <a class="stat" href="/list"><b class="n">{ph.examsAhead}</b><span>組筆試未考</span></a>}
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <li><b>報考花費</b><span class="meta">報名費合計，依出發地算要跑幾趟、住幾晚</span></li>
           </ul>
           <div class="tools">{mine.length ? <a class="btn" href="/plan">看我的清單</a> : <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看範例清單</a>}</div></section>
-        <a class="tile tlink" href="/subjects"><h2>準備同一套科目，能報哪幾組？</h2><p class="meta" style="margin:0">選擇你準備的筆試科目，看哪些系所組的考科都在範圍內，哪些只差一科。</p><span class="more">依考科找系所 →</span></a>
+        <a class="tile tlink" href="/subjects"><h2>準備同一套科目，能報哪幾組？</h2><p class="meta" style="margin:0">選擇你準備的筆試科目，看哪些系所組的考科都在範圍內，哪些只差一類科目。</p><span class="more">依考科找系所 →</span></a>
         <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有任何一組限定相關科系。看哪些組不限科系也不用補修、哪些錄取後要補修，以及同等學力與在職生的規定。</p><span class="more">跨考生與在職者 →</span></a>
         <section class="tile"><h2>尚未公告 116 學年度簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>
       </div>

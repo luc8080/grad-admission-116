@@ -37,11 +37,11 @@ export default function Subjects({ rows, topics, notes }: { rows: Row[]; topics:
         <button class="chip" aria-pressed={sel.includes(t)} title={notes[t]} onClick={() => toggle(t)}>{t} <span class="n meta">{count(t)}</span></button>)}</div>
       <p class="meta" style="margin:10px 0 0">常見組合：{PRESETS.map(([l, v], i) => <>{i > 0 && '、'}<button class="linkbtn" onClick={() => set(v)}>{l}</button></>)}{sel.length > 0 && <>　<button class="linkbtn" onClick={() => set([])}>清除</button></>}</p>
     </div>
-    {sel.length === 0 ? <p class="lede" style="margin-top:20px">選擇科目後，這裡會列出考科都在範圍內的系所組，以及只差一科的系所組。數字是有考這類科目的組數。</p> : <div role="status">
+    {sel.length === 0 ? <p class="lede" style="margin-top:20px">選擇科目後，這裡會列出考科都在範圍內的系所組，以及只差一類科目的系所組。科目依主題歸類（例如「心理學方法」「研究方法」同屬一類），選考科目也算在內，請以各組原始科目名稱核對。數字是有考這類科目的組數。</p> : <div role="status">
       <section class="sec"><h2>考科都在範圍內<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{full.length} 組</span></h2>
-        {full.length ? <ul class="plist glist">{full.map(r => item(r))}</ul> : <p class="meta">沒有系所組的筆試只考這些科目。可以看看下方只差一科的組。</p>}</section>
-      <section class="sec"><h2>只差一科<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{one.length} 組</span></h2>
-        {one.length ? <ul class="plist glist">{one.map(r => item(r, missing(r)[0]))}</ul> : <p class="meta">沒有只差一科的系所組。</p>}</section>
+        {full.length ? <ul class="plist glist">{full.map(r => item(r))}</ul> : <p class="meta">沒有系所組的筆試只考這些科目。可以看看下方只差一類科目的組。</p>}</section>
+      <section class="sec"><h2>只差一類科目<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{one.length} 組</span></h2>
+        {one.length ? <ul class="plist glist">{one.map(r => item(r, missing(r)[0]))}</ul> : <p class="meta">沒有只差一類科目的系所組。</p>}</section>
     </div>}
   </div>;
 }

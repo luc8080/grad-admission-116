@@ -116,3 +116,26 @@ describe('ticks saved under the old school-level id', () => {
     expect([...readDone()]).toEqual([`${a.k}|registration`]);
   });
 });
+
+describe('candidate steps between the big dates', () => {
+  const data = loadData();
+  it('adds verified steps such as 市北 複試費 to the checklist, only for the groups they apply to', () => {
+    const u = (w: string) => data.P.find(p => p.c === 'utaipei' && p.p.includes(w))!;
+    expect(tasksOf(data, [u('諮商組')]).some(t => t.title === '繳交面（複）試費用')).toBe(true);
+    expect(tasksOf(data, [u('教育心理組')]).some(t => t.title === '繳交面（複）試費用')).toBe(false);
+  });
+  it('keeps status-specific steps (低收入戶, 應考服務) out of the checklist', () => {
+    const t = tasksOf(data, data.P);
+    expect(t.some(x => /低收|應考服務/.test(x.title + (x.hint || '')))).toBe(false);
+  });
+  it('makes a repeated step one tick listing every date', () => {
+    const p = data.P.find(p => p.c === 'nknu')!;
+    const w = tasksOf(data, [p]).filter(t => t.title === '查詢備取遞補公告');
+    expect(w).toHaveLength(1);
+    expect(w[0].hint).toContain('共 6 次');
+  });
+  it('gives every candidate step evidence and a date', () => {
+    expect((data.C || []).length).toBeGreaterThan(100);
+    expect((data.C || []).every(c => c.st || c.en)).toBe(true);
+  });
+});

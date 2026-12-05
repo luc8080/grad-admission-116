@@ -7,7 +7,7 @@ import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
 import EnrolRules from '../../components/EnrolRules.astro';
 import ShareBar from '../../components/ShareBar.tsx';
-import { EVN, MSN, msWhen, type School, fd, fspan, pd, startOfDay, taipeiNow, tm } from '../../lib/model';
+import { MSN, dLabel, msWhen, type School, fd, fspan, pd, startOfDay, taipeiNow, tm } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().schools.map(s => ({ params: { code: s.code }, props: { s } }));
@@ -57,7 +57,7 @@ const regEnd = reg && pd(reg.en);
       <aside class="tile s-dates" id="dates"><h2>全校重要日期</h2>
         <OfficialLink link={linksOf()[s.code]} school={s.s} />
         <h3 class="s-h3">報名</h3>
-        <ul class="plist">{ds.map(d => <li><b>{EVN[d.ev].replace('截止', '')}</b> <span class="n">{fspan(`${d.st} ${d.en}`)}</span>{tm(d.en) && <span class="meta">（截止 {tm(d.en)}）</span>}<div class="meta">{d.n}</div></li>)}</ul>
+        <ul class="plist">{ds.map(d => <li><b>{dLabel(d).replace('截止', '')}</b> <span class="n">{fspan(`${d.st} ${d.en}`)}</span>{tm(d.en) && <span class="meta">（截止 {tm(d.en)}）</span>}<div class="meta">{d.n}</div></li>)}</ul>
         {ms.length > 0 && <><h3 class="s-h3">准考證、試場與放榜後</h3>
         <ul class="plist">{ms.map(m => <li><b>{MSN[m.ev]}</b> <span class="n">{fspan(`${m.st} ${m.en}`)}</span>{tm(m.en || m.st) && <span class="meta">（{tm(m.en || m.st)}）</span>}<div class="meta">{m.n}</div></li>)}</ul></>}
         <ShareBar client:idle url={new URL(`/s/${s.code}`, Astro.site).href} title={`${s.s} 116 碩士班考試日程`} label="分享這所學校" />

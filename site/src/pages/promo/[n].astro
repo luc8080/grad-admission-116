@@ -5,7 +5,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/noto-sans-tc/wght.css';
 import '../../styles/global.css';
 import { loadData } from '../../lib/load';
-import { EVN, md, upcomingDeadlines, wk } from '../../lib/model';
+import { dLabel, md, upcomingDeadlines, wk } from '../../lib/model';
 import { statsOf } from '../../lib/stats';
 import { eligibilityOf, groupOf } from '../../lib/eligibility';
 import { careers } from '../../lib/careers';
@@ -73,7 +73,7 @@ const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim
   {n === 2 && <>
     <h1>報名截止倒數</h1>
     <p class="sub">接下來的網路報名截止日（{md(now)} 起）。實際時間以簡章為準。</p>
-    <div class="body">{dl.map(d => <div class="pk pr"><span>{d.s}<small>{EVN[d.ev]}</small></span><b>{md(d.e)}<span style="font-size:28px;font-weight:600">{wk(d.e)}</span></b></div>)}</div>
+    <div class="body">{dl.map(d => <div class="pk pr"><span>{d.s}<small>{dLabel(d)}</small></span><b>{md(d.e)}<span style="font-size:28px;font-weight:600">{wk(d.e)}</span></b></div>)}</div>
   </>}
   {n === 3 && <>
     <h1>幾個人搶一個名額？</h1>

@@ -727,3 +727,4 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 @media(min-width:701px){.blk .full{display:block;overflow:hidden;text-overflow:ellipsis}}
 .st-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px;margin:0 0 12px}
 .sc-axis .cx{color:var(--coral-ink);font-weight:700;font-size:12px;top:auto;bottom:-1px;transform:translateX(-50%);padding:0 2px;background:var(--bg)}
+.stat-sub{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}

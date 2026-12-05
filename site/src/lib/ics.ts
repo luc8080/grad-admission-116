@@ -1,8 +1,8 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import { type Data, type Session, SHARED_OK, letterHint, letterTitle, msWhen, siteText } from './model';
+import { type Data, type Session, SHARED_OK, dLabel, isConditional, letterHint, letterTitle, msWhen, siteText } from './model';
 import { enrolmentsFor } from './offers';
 
-export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L'>>, keys: string[], now = new Date()): string {
+export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partial<Pick<Data, 'M' | 'L' | 'C'>>, keys: string[], now = new Date()): string {
   const byKey = Object.fromEntries(data.P.map(p => [p.k, p]));
   const ps = [...new Set(keys)].map(k => byKey[k]).filter(Boolean);
   const reg: Record<string, Data['D'][number]> = {};
@@ -48,7 +48,7 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
       ev(idOf(m, `${m.ev}|${p.c}`, m.n), `【${m.ev === 'admission_ticket' ? '准考證' : '試場公告'}】${p.s} 碩士班`, msWhen(m), m.n, 0, true);
     // Payment and document cutoffs can fall on other days than registration (even before it), so each gets its own event.
     for (const d of data.D.filter(d => d.c === p.c && d.ev !== 'registration')) {
-      const what = d.ev === 'payment' ? '繳費截止' : '資料上傳／寄件截止';
+      const what = d.ev === 'payment' ? dLabel(d) : '資料上傳／寄件截止';
       ev(idOf(d, `${d.ev}|${p.c}`, d.n), `【${what}】${p.s} 碩士班 ${(d.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), d.en, `${what}：${d.st ? `${d.st} – ` : ''}${d.en}${d.n ? `\n${d.n}` : ''}`, 3);
     }
     if (r) ev(`reg|${p.c}`, `【報名截止】${p.s} 碩士班 ${(r.en.match(/\d\d:\d\d/) || [''])[0]}`.trim(), r.en, `網路報名：${r.st} – ${r.en}\n${r.n}`, 3);
@@ -63,6 +63,12 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
     if (l?.due && !seen.has(`rec|${p.k}`)) {
       ev(`rec|${p.k}`, `【${letterTitle(l)}】${p.s} ${p.p} ${(l.due.match(/\d\d:\d\d/) || [''])[0]}`.trim(), l.due, `${letterHint(l)}\n推薦人需要時間撰寫，請至少提前 3 週請託。`, 3);
       L.splice(L.lastIndexOf('END:VEVENT'), 0, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${p.s} 3 週後${letterTitle(l)}：記得請推薦人`)}`, 'TRIGGER:-P21D', 'END:VALARM');
+    }
+    const nth: Record<string, number> = {};
+    for (const x of data.C?.filter(x => x.k === p.k && !isConditional(x)) || []) {
+      const v = x.kind === 'action' ? (x.en || x.st) : (x.st || x.en);
+      const n = nth[x.step] = (nth[x.step] ?? 0) + 1;
+      ev(`cs|${p.k}|${x.step}${n > 1 ? `#${n}` : ''}`, `【${x.step}】${p.s} ${p.p}`, v, `${x.who !== '全部考生' ? `適用：${x.who}\n` : ''}${x.st && x.en ? `期間：${x.st} – ${x.en}` : ''}`, x.kind === 'action' ? 3 : 0, x.kind === 'check');
     }
     // The enrolment steps that follow this program's results (one event per school step, however many groups lead to it).
     for (const en of enrolmentsFor(p, data.M || [])) {

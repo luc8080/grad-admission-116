@@ -23,7 +23,7 @@ export function compareRows(): CompareRow[] {
     const written = comps.filter(c => c.cp.includes('筆試')).flatMap(c => c.sj.map(j => j.t + (c.role === '門檻' ? '（門檻）' : '')));
     const el = E[p.k];
     const st = (S[p.k] || []).find(x => x.applicants);
-    const ratio = st && st.admitted && +st.admitted > 0 ? `，約 ${Math.round(+st.applicants / +st.admitted)} 人取 1 人` : '';
+    const ratio = st && !st.whole && !st.passed && st.admitted && +st.admitted > 0 ? `，約 ${Math.round(+st.applicants / +st.admitted)} 人取 1 人` : '';
     return {
       k: p.k, c: p.c, s: p.s, p: p.p, f: p.f, city: p.city, q: p.q || '未載明',
       reg: e ? `${fd(e)}${tm(r!.en)}` : '—',
@@ -31,7 +31,7 @@ export function compareRows(): CompareRow[] {
       subjects: written.join('、') || (span(p.we) ? '依簡章' : '—'),
       weights: scored.map(c => `${c.cp} ${c.w}`).join('，') || '依簡章',
       bg: el ? groupOf(el.bg) : '—', bgNote: el ? el.threshold_note || el.remedial_note : '',
-      apps: st ? `${st.year} 學年度 ${(+st.applicants).toLocaleString('zh-TW')} 人${st.passed ? '通過資審' : '報名'}${st.admitted ? `、錄取 ${st.admitted} 人${ratio}` : ''}` : '學校未公布',
+      apps: st ? `${st.year} 學年度 ${(+st.applicants).toLocaleString('zh-TW')} 人${st.passed ? '通過資審' : '報名'}${st.whole ? '（全所合計，未分組）' : ''}${st.admitted ? `、錄取 ${st.admitted} 人${ratio}` : ''}` : '學校未公布',
       papers: PAPERS[PP[p.c]?.status || ''] || '尚未確認',
     };
   });

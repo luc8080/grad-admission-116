@@ -50,6 +50,13 @@ export const letterTitle = (l: { how: string }) => (letterIsMine(l) ? '登錄推
 export const letterHint = (l: { n: string; req: string; how: string; who: string }) =>
   `${l.n ? `${l.n} 封` : '推薦信'}（${l.req}），${l.how}${l.who && l.who !== '全部考生' ? `；${l.who}` : ''}`;
 
+/** A dated step the candidate does or checks (data/candidate_steps.csv): 複試費, 資格審查結果, 面試時間公告…, per program key. */
+export interface CStep { k: string; c: string; kind: 'action' | 'check'; step: string; st: string; en: string; who: string }
+/**
+ * Steps only for candidates with a particular status (低收入戶, 應考服務, 同等學力, 境外學歷, 甄試退費…): shown on the program
+ * page, kept out of everyone's checklist and calendar.
+ */
+export const isConditional = (x: Pick<CStep, 'who'>) => /低收|中低|特殊境遇|應考服務|同等學力|境外|優待|減免|甄試未獲錄取|需調整/.test(x.who);
 export interface Data {
   P: Program[];
   D: Deadline[];
@@ -60,10 +67,17 @@ export interface Data {
   unpub: [string, string][];
   /** Letters by program key; only programs that ask for them. */
   L?: Record<string, Letter>;
+  /** Candidate steps per program (only programs with any). */
+  C?: CStep[];
 }
 
 export const WK = '日一二三四五六';
 export const EVN: Record<Deadline['ev'], string> = { registration: '網路報名截止', payment: '繳費截止', document_upload: '資料上傳／寄件截止' };
+/** 政大's "payment" row is the cutoff to get a payment account (12:00), hours before the form closes (15:00): say so. */
+export const isAccountStep = (d: Pick<Deadline, 'ev' | 'n'>) => d.ev === 'payment' && /^(網路報名)?(取得|索取)繳費帳號/.test(d.n);
+/** A payment row that also states an earlier cutoff for getting the account (中正 取號至16:00, 長庚 帳號申請至15:00). */
+export const accountNote = (d: Pick<Deadline, 'ev' | 'n'>) => (d.ev === 'payment' && !isAccountStep(d) && /帳號|取號/.test(d.n) ? d.n : '');
+export const dLabel = (d: Pick<Deadline, 'ev' | 'n'>) => (isAccountStep(d) ? '取得繳費帳號截止' : EVN[d.ev]);
 export const FIELDS: Field[] = ['諮商', '臨床', '心理學', '認知神經'];
 export const REGIONS: Region[] = ['北', '中', '南', '東'];
 
@@ -259,17 +273,28 @@ export function trips(ps: Program[], sess: Record<number, Session[]>): Trip[] {
  * then exams while any written exam is ahead, then results.
  */
 export type Phase = 'reg' | 'exam' | 'result';
-export function phaseOf(data: Data, now: Date): { phase: Phase; open: number; examsAhead: number; firstExam?: Date } {
+export function phaseOf(data: Data, now: Date): { phase: Phase; open: number; openNow: number; soon: number; examsAhead: number; firstExam?: Date } {
   const reg = registrationOf(data);
-  const open = data.P.filter(p => { const r = reg[p.c], e = r && deadlineEnd(r.en); return !!e && e >= now; }).length;
+  const st = data.P.map(p => regState(reg[p.c], now));
+  const open = st.filter(s => s === 'open' || s === 'soon').length, openNow = st.filter(s => s === 'open').length;
   const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const ahead = data.P.map(p => span(p.we)).filter((s): s is [Date, Date] => !!s && s[1] >= day0);
   const firstExam = ahead.map(s => (s[0] >= day0 ? s[0] : day0)).sort((a, b) => +a - +b)[0];
   const phase: Phase = open >= 10 ? 'reg' : ahead.length ? 'exam' : 'result';
-  return { phase, open, examsAhead: ahead.length, firstExam };
+  return { phase, open, openNow, soon: open - openNow, examsAhead: ahead.length, firstExam };
 }
 
 /** End of a deadline: the stated time if there is one (local time), otherwise the end of that day. */
+/** When a window opens: its stated time, else the start of that day. */
+export const windowStart = (st: string) => { const d = pd(st); if (!d) return null; const t = hm(st); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t ?? 0); };
+export type RegState = 'soon' | 'open' | 'closed' | 'none';
+/** Registration now: not open yet (銘傳 opens 1/6), open, or closed, to the minute in Taiwan time. */
+export const regState = (r: Pick<Deadline, 'st' | 'en'> | undefined, now: Date): RegState => {
+  const e = r && deadlineEnd(r.en); if (!e) return 'none';
+  if (+e < +now) return 'closed';
+  const s = windowStart(r!.st);
+  return s && +s > +now ? 'soon' : 'open';
+};
 export const deadlineEnd = (en: string) => {
   const d = pd(en); if (!d) return null;
   const t = hm(en);
@@ -288,7 +313,7 @@ export function upcomingEvents(data: Data, now: Date, keys?: Set<string>): Upcom
   const ps = keys ? data.P.filter(p => keys.has(p.k)) : data.P;
   const codes = new Set(ps.map(p => p.c));
   const out: Upcoming[] = [];
-  for (const d of data.D) { const day = pd(d.en); if (day && codes.has(d.c)) out.push({ c: d.c, s: d.s, day, until: deadlineEnd(d.en)!, time: tm(d.en), label: EVN[d.ev], note: d.n, kind: 'deadline' }); }
+  for (const d of data.D) { const day = pd(d.en); if (day && codes.has(d.c)) out.push({ c: d.c, s: d.s, day, until: deadlineEnd(d.en)!, time: tm(d.en), label: dLabel(d), note: d.n, kind: 'deadline' }); }
   for (const m of data.M) {
     const w = msWhen(m), day = pd(w); if (!day || !codes.has(m.c)) continue;
     const cut = m.ev === 'score_review' || m.ev === 'enrollment';

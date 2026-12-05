@@ -239,3 +239,24 @@ describe('schools whose brochure lets one sitting count for several groups', () 
     expect(cl.every(c => c.unknown && !c.diff && !c.same)).toBe(true);
   });
 });
+
+describe('registration state', () => {
+  it('tells a window that has not opened from one that is open or closed', async () => {
+    const { regState, isAccountStep, accountNote } = await import('../src/lib/model');
+    const r = { st: '2027-01-06 09:00', en: '2027-02-23 17:00' };
+    expect(regState(r, new Date(2026, 11, 5, 12))).toBe('soon');
+    expect(regState(r, new Date(2027, 0, 6, 9, 0))).toBe('open');
+    expect(regState(r, new Date(2027, 1, 23, 17, 1))).toBe('closed');
+    expect(regState(undefined, new Date())).toBe('none');
+    const pay = (c: string) => data.D.find(d => d.c === c && d.ev === 'payment')!;
+    expect(isAccountStep(pay('nccu'))).toBe(true); // 12:00 取得繳費帳號, before the 15:00 form cutoff
+    expect(isAccountStep(pay('ccu'))).toBe(false);
+    expect(accountNote(pay('ccu'))).toContain('取號至16:00');
+  });
+  it('counts 銘傳 as not yet open on 12/5', async () => {
+    const { phaseOf } = await import('../src/lib/model');
+    const ph = phaseOf(data, new Date(2026, 11, 5, 12));
+    expect(ph.soon).toBeGreaterThan(0);
+    expect(ph.openNow + ph.soon).toBe(ph.open);
+  });
+});

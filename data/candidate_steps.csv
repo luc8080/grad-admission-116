@@ -1,0 +1,106 @@
+code,program,kind,step,start,end,who,evidence
+ccu,全部,action,申請身障應考服務,,2026-12-09,需應考服務者,text/ccu.txt:5029-5033; text/ccu.txt:5132-5134
+ccu,全部,action,申請報名費優待（退費）,2026-12-22,2027-01-25,低收入戶、中低收入戶、特殊境遇家庭,text/ccu.txt:4947-4956
+ccu,心理學系臨床心理學碩士班,action,寄送口試指定資料,,2027-03-19 12:00,入圍複試者,text/ccu.txt:1784-1791
+ccu,心理學系碩士班,check,查詢可報到及待遞補名單,2027-03-25,,正、備取生,text/ccu.txt:58-61; text/ccu.txt:262-269
+ccu,心理學系臨床心理學碩士班,check,查詢可報到及待遞補名單,2027-04-27,,正、備取生,text/ccu.txt:82-85; text/ccu.txt:262-269
+cgu,職能治療學系行為科學碩士班臨床心理學組,check,查看面試時間表,2027-03-11,,筆試成績達標者,text/cgu.txt:196-199; text/cgu.txt:503-505; text/cgu.txt:1138-1139
+cgu,職能治療學系行為科學碩士班臨床心理學組,action,寄送資料審查文件,,2027-03-13 22:00,通過筆試者,text/cgu.txt:1138-1144
+cycu,全部,action,同等學力資格審查申請,,2027-01-05 17:00,同等學力第六條報考者,text/cycu.txt:53-58
+cycu,全部,action,申請報名費全額減免,,2027-01-14 12:00,低收入戶、中低收入戶,text/cycu.txt:404-410
+cycu,全部,check,查詢備取可報到名單,2027-03-25 12:00,,備取生,text/cycu.txt:84-86
+cycu,全部,action,申請甄試備取優惠退費,2027-03-12,2027-06-30,本校甄試未獲錄取之備取生,text/cycu.txt:4594-4602; text/cycu.txt:4620-4623; text/cycu.txt:72-73
+fgu,全部,action,報名費減免優待申請,,2027-02-22,具報名費優待身分者,text/fgu.txt:132-134; text/fgu.txt:1780-1784
+fju,全部,action,申請身障應考服務,2026-12-15 10:00,2026-12-28 12:00,需應考服務者,text/fju.txt:141-144; text/fju.txt:73-74
+fju,全部,action,申請低收入戶報名費全免,,2026-12-28 12:00,低收入戶,text/fju.txt:399-405; text/fju.txt:4026-4031
+fju,臨床心理學系碩士班,check,查看複試報到時間,2027-03-15,,初試合格者,text/fju.txt:774-778
+fju,心理學系碩士班丙組（應用心理學組）,check,查詢備取遞補名單,2027-03-18 10:00,,備取生,text/fju.txt:92-94; text/fju.txt:426-427
+fju,心理學系碩士班乙組（社會文化與諮商心理學組）,check,查詢備取遞補名單,2027-03-18 10:00,,備取生,text/fju.txt:92-94; text/fju.txt:426-427
+fju,心理學系碩士班甲組（工商心理學組）,check,查詢備取遞補名單,2027-03-18 10:00,,備取生,text/fju.txt:92-94; text/fju.txt:426-427
+fju,臨床心理學系碩士班,check,查詢備取遞補名單,2027-04-19 10:00,,備取生,text/fju.txt:111-113; text/fju.txt:426-427
+mcu,全部,action,上傳低收入戶證明,2027-01-06 09:00,2027-02-23 17:00,低收入戶、中低收入戶,text/mcu.txt:203-208; text/mcu.txt:1336-1342
+mcu,全部,check,查看筆試時間與地點,2027-03-08 12:00,,全部考生,text/mcu.txt:101-103; text/mcu.txt:1166-1167
+mcu,全部,check,查看複試時間與地點,2027-03-19 17:00,,初試通過者,text/mcu.txt:107-112; text/mcu.txt:1169-1170
+mcu,全部,check,查詢驗證報到順序名單,2027-04-26 09:00,2027-04-30 17:00,備取生,text/mcu.txt:1272-1273
+mcu,全部,check,查詢備取遞補結果,2027-05-06 17:00,,備取生,text/mcu.txt:1274-1275; text/mcu.txt:1244-1246
+mcu,全部,check,查詢備取遞補結果,2027-05-27 17:00,,備取生,text/mcu.txt:1274-1275; text/mcu.txt:1244-1246
+mcu,全部,check,查看線上報到資訊,2027-06-01,,錄取生,text/mcu.txt:1262; text/mcu.txt:1276
+nccu,全部,action,申請低收入戶報名費退費,,2026-12-29,低收入戶、中低收入戶,text/nccu.txt:283-289; text/nccu.txt:587-597
+nccu,輔導與諮商碩士學位學程,action,上傳面試審查資料,,2027-03-02 17:00,入圍面試者,text/nccu.txt:1730-1739
+nccu,心理學系碩士班臨床組,action,上傳面試審查資料,,2027-03-04 17:00,入圍面試者,text/nccu.txt:5085-5103
+nccu,輔導與諮商碩士學位學程,check,查看面試相關資訊,2027-03-05,,入圍面試者,text/nccu.txt:1745-1747
+nccu,全部,check,查詢報到及遞補結果,2027-05-04,,正、備取生,text/nccu.txt:69
+nccu,全部,action,更新新生基本資料,2027-07-19,2027-07-21,已報到正取生及可遞補備取生,text/nccu.txt:70-74
+ncku,全部,check,查詢報考資格審核結果,2026-12-21,2026-12-22,全部考生,text/ncku.txt:32-33; text/ncku.txt:370-372
+ncku,心理學系碩士班乙組,check,查詢面試名單,,2026-12-30,審查通過者,text/ncku.txt:423-425; text/ncku.txt:2872-2873; text/ncku.txt:3479; text/ncku.txt:3506
+ncku,心理學系碩士班甲組,check,查詢面試名單,,2026-12-30,審查通過者,text/ncku.txt:423-425; text/ncku.txt:2872-2873; text/ncku.txt:3479; text/ncku.txt:3506
+ncnu,全部,action,報名費優待申請,2026-12-10,2027-01-11,低收入戶、中低收入戶,text/ncnu.txt:44-46
+ncnu,全部,action,同等學力資格審查申請,,2027-01-13,以同等學力第6、9條報考者,text/ncnu.txt:407-408; text/ncnu.txt:1793-1800
+ncnu,全部,check,查看口試名單與時間,2027-02-26,,全部考生,text/ncnu.txt:592-593
+ncu,全部,check,查詢報名資格審查結果,2026-12-10,,全部考生,text/ncu.txt:37
+ncu,認知神經科學研究所碩士班,action,上傳審查資料與推薦信,,2026-12-18 17:00,全部考生,text/ncu.txt:3272-3281; text/ncu.txt:314
+ncu,認知神經科學研究所碩士班,check,查看口試應考資訊,2027-02-18,,入圍複試者,text/ncu.txt:3285-3286
+ncu,認知神經科學研究所碩士班,check,查詢錄取生報到情形,2027-03-24,,備取生,text/ncu.txt:75-77
+ncue,全部,action,申請免繳報名費,,2026-12-23,低收入戶、中低收入戶,text/ncue.txt:459-467; text/ncue.txt:227-229
+ncue,輔導與諮商學系婚姻與家族治療碩士班,check,查看面試時間表,,2027-03-23 17:00,入圍複試者,text/ncue.txt:191; text/ncue.txt:599-603; text/ncue.txt:887-889
+ncue,輔導與諮商學系碩士班,check,查看面試時間表,,2027-03-23 17:00,入圍複試者,text/ncue.txt:191; text/ncue.txt:599-603; text/ncue.txt:831-833
+ncue,輔導與諮商學系婚姻與家族治療碩士班,action,繳交面試費（郵政匯票）,2027-03-26,2027-03-26,入圍複試者,text/ncue.txt:447-449; text/ncue.txt:884-886
+ncue,輔導與諮商學系碩士班,action,繳交面試費（郵政匯票）,2027-03-26,2027-03-26,入圍複試者,text/ncue.txt:447-449; text/ncue.txt:828-830
+ncyu,全部,action,同等學力資格審核申請,,2026-12-23,同等學力第6條報考者,text/ncyu.txt:141-144; text/ncyu.txt:245-247
+ncyu,全部,action,寄送境外學歷切結書,,2026-12-23,持境外學歷報考者,text/ncyu.txt:155-164; text/ncyu.txt:245-247
+ncyu,全部,action,申請身障應考服務,,2026-12-23,需應考服務者,text/ncyu.txt:245-247
+ncyu,全部,action,申請免繳報名費,,2026-12-23,低收入戶,text/ncyu.txt:293-296
+ncyu,輔導與諮商學系碩士班乙組（諮商心理組）,check,查看面試相關事宜,2027-03-12 16:00,,入圍複試者,text/ncyu.txt:1145-1147
+ncyu,輔導與諮商學系碩士班乙組（諮商心理組）師資公費生-嘉義縣興中國小,check,查看面試相關事宜,2027-03-12 16:00,,入圍複試者,text/ncyu.txt:912-914
+ncyu,輔導與諮商學系碩士班乙組（諮商心理組）師資公費生-臺東縣偏遠地區學校,check,查看面試相關事宜,2027-03-12 16:00,,入圍複試者,text/ncyu.txt:1010-1012
+ncyu,輔導與諮商學系碩士班甲組（家庭教育組）,check,查看報到後缺額表,2027-04-07 14:00,,備取生,text/ncyu.txt:278; text/ncyu.txt:417-423
+ncyu,輔導與諮商學系碩士班乙組（諮商心理組）,check,查看報到後缺額表,2027-04-28 14:00,,備取生,text/ncyu.txt:279-281; text/ncyu.txt:418-423
+ncyu,輔導與諮商學系碩士班乙組（諮商心理組）師資公費生-嘉義縣興中國小,check,查看報到後缺額表,2027-04-28 14:00,,備取生,text/ncyu.txt:279-281; text/ncyu.txt:418-423
+ncyu,輔導與諮商學系碩士班乙組（諮商心理組）師資公費生-臺東縣偏遠地區學校,check,查看報到後缺額表,2027-04-28 14:00,,備取生,text/ncyu.txt:279-281; text/ncyu.txt:418-423
+ndhu,全部,check,查詢報名費減免審核結果,2026-12-16 09:00,2027-01-06 15:00,低收入戶、中低收入戶,text/ndhu.txt:46-48; text/ndhu.txt:303-306
+ndhu,全部,action,上傳身障應考申請表,2026-12-16 09:00,2027-01-06 16:00,需應考服務者,text/ndhu.txt:394-395; text/ndhu.txt:50-51
+ndhu,全部,action,上傳低收證明及退費申請書,2026-12-16 09:00,2027-01-06 16:00,未申請減免之低收入戶、中低收入戶,text/ndhu.txt:385-389; text/ndhu.txt:298-302; text/ndhu.txt:50-51
+ndhu,諮商與臨床心理學系碩士班諮商心理學組,action,下載複試通知單並繳複試費,2027-03-02,,通過初試者,text/ndhu.txt:74-77; text/ndhu.txt:284; text/ndhu.txt:289-290; text/ndhu.txt:550-553; text/ndhu.txt:1854-1860
+ndhu,全部,check,查詢備取遞補資訊,2027-04-14,,備取生,text/ndhu.txt:87-89
+nhu,全部,check,查看口試時間,2027-03-24,,全部考生,text/nhu.txt:21-23; text/nhu.txt:636
+nknu,全部,action,上傳身障考試服務申請表,2026-12-07 09:00,2026-12-31 23:59,需應考服務者,text/nknu.txt:481-483; text/nknu.txt:367
+nknu,全部,check,下載口試應考注意事項,2027-03-12,,入圍複試者,text/nknu.txt:544-545
+nknu,全部,action,繳交複試費（郵局匯票）,2027-03-19,2027-03-19,入圍複試者,text/nknu.txt:546-548; text/nknu.txt:1738; text/nknu.txt:1747-1748; text/nknu.txt:1760-1761
+nknu,全部,check,查詢備取遞補公告,2027-05-12,,備取生,text/nknu.txt:616-626
+nknu,全部,check,查詢備取遞補公告,2027-05-26,,備取生,text/nknu.txt:616-626
+nknu,全部,check,查詢備取遞補公告,2027-06-23,,備取生,text/nknu.txt:616-626
+nknu,全部,check,查詢備取遞補公告,2027-07-14,,備取生,text/nknu.txt:616-626
+nknu,全部,check,查詢備取遞補公告,2027-08-11,,備取生,text/nknu.txt:616-626
+nknu,全部,check,查詢備取遞補公告,2027-08-31,,備取生,text/nknu.txt:616-626
+nptu,全部,action,郵寄減免/同等學力證明文件,,2026-12-24,低收入戶、中低收入戶、同等學力或境外學歷報考者,text/nptu.txt:1239-1242; text/nptu.txt:1265-1267
+ntcu,全部,action,複試網路報名並繳費,2027-03-11 14:00,2027-03-18 23:59,入圍複試者,text/ntcu.txt:270-276; text/ntcu.txt:406-411; text/ntcu.txt:1810-1812
+ntcu,全部,check,查看面試時間表,,2027-03-26 17:00,入圍複試者,text/ntcu.txt:1282-1285
+ntcu,全部,action,確認新生資料,2027-04-16 10:00,2027-04-23 23:59,正取生,text/ntcu.txt:320-322; text/ntcu.txt:2211-2213
+nthu,教育心理與諮商學系碩士班丙組(工商心理組),action,寄送複試應繳資料,,2027-03-10 17:00,入圍複試者,text/nthu.txt:3006-3010
+nthu,教育心理與諮商學系碩士班甲組(諮商心理組),action,寄送複試應繳資料,,2027-03-10 17:00,入圍複試者,text/nthu.txt:2940-2945
+ntnu,復健諮商與高齡福祉研究所碩士班(復健諮商組),check,查詢口試名單,,2027-01-28 17:00,全部考生,text/ntnu.txt:1329-1330
+ntnu,教育心理與輔導學系碩士班諮商心理學組,check,查詢複試名單,2027-03-04,,全部考生,text/ntnu.txt:983-986
+ntnu,教育心理與輔導學系碩士班諮商心理學組,action,繳交複試費,2027-03-06,2027-03-06,入圍複試者,text/ntnu.txt:966; text/ntnu.txt:983
+ntnu,全部,check,查詢備取遞補公告,2027-04-09,,備取生,text/ntnu.txt:42-46
+ntue,全部,action,上傳中低(低)收入戶證明,,2026-12-17 23:59,低收入戶、中低收入戶,text/ntue.txt:201-206
+ntue,全部,action,申請特殊需求應考服務,,2026-12-21 17:00,需應考服務者,text/ntue.txt:209-210
+ntue,全部,action,繳交複試費,2027-02-26,2027-03-02 17:00,入圍複試者,text/ntue.txt:842-845; text/ntue.txt:152-153
+ntue,全部,check,查看面試時間表,,2027-03-05,入圍複試者,text/ntue.txt:845-846
+ntunhs,全部,check,查看面試通知,2027-02-24 10:00,,通過第一階段者,text/ntunhs.txt:74
+nutn,全部,action,申請身障應考服務,,2026-12-31,需應考服務者,text/nutn.txt:438-439
+nutn,全部,action,繳交複試費,,2027-03-07,入圍複試者,text/nutn.txt:168-169; text/nutn.txt:968-969
+nutn,全部,check,查詢正取生缺額,2027-04-01,,備取生,text/nutn.txt:189
+nycu,全部,check,確認報名狀況與相片審核,2027-01-07,2027-01-08,全部考生,text/nycu.txt:42-44
+nycu,教育研究所碩士班甲組(主修諮商心理),action,寄送複試資料,,2027-03-11,入圍複試者,text/nycu.txt:5750-5754
+tcu,全部,action,報名費減免優待申請,,2027-01-08 12:00,具報名費減免身分者,text/tcu.txt:226-230; text/tcu.txt:270-273
+tku,全部,action,繳交境外學歷切結書,2027-01-07 10:00,2027-02-18 12:00,持境外學歷報考者,text/tku.txt:362-363; text/tku.txt:366-368; text/tku.txt:59-60
+tku,全部,action,申請身障應考服務,2027-01-07 10:00,2027-02-18 12:00,需應考服務者,text/tku.txt:364-368; text/tku.txt:59-60
+tku,全部,action,上傳低收入戶等證明,2027-01-07 10:00,2027-02-18 12:00,低收入戶、中低收入戶、特殊境遇家庭,text/tku.txt:379-382; text/tku.txt:59-60
+tku,全部,action,同等學力資格認定申請,,2027-02-18,同等學力報考者,text/tku.txt:69-71; text/tku.txt:215-221; text/tku.txt:351-354
+utaipei,全部,check,查詢報考資格審核結果,2027-01-15 10:00,,全部考生,text/utaipei.txt:140-142
+utaipei,心理與諮商學系碩士班諮商組,action,繳交面(複)試費用,2027-03-12 10:00,2027-03-16 15:30,通過初試者,text/utaipei.txt:222-228; text/utaipei.txt:679-683; text/utaipei.txt:1730-1731
+utaipei,心理與諮商學系碩士班諮商組,action,申請調整面試時間,,2027-03-15 15:30,需調整面試順序者,text/utaipei.txt:1737-1741
+utaipei,心理與諮商學系碩士班諮商組,check,查看面(複)試資訊,2027-03-18,,通過初試者,text/utaipei.txt:230-232; text/utaipei.txt:1735-1736
+ntu,心理學系碩士班臨床心理學組,action,寄送口試審查文件,,2027-03-08 12:00,符合口試資格者,text/ntu.txt:925-930
+ntu,心理學系碩士班臨床心理學組,check,查看個人口試時間,,2027-03-08,符合口試資格者,text/ntu.txt:931
+ntu,全部,check,查詢備取遞補,2027-04-09,,備取生,text/ntu.txt:455-456

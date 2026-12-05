@@ -1,6 +1,6 @@
 // Preparation progress: dated steps derived from the data, ticked off by the visitor (stored only in this browser).
 import { useEffect, useState } from 'preact/hooks';
-import { type Data, type Program, deadlineEnd, letterHint, letterTitle, msWhen, span, tm } from './model';
+import { type Data, type Program, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, tm } from './model';
 export { letterHint };
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
@@ -29,6 +29,8 @@ const STEP: Record<string, { title: string; kind: Task['kind'] }> = {
   iv: { title: '口試', kind: 'exam' },
   fr: { title: '查看放榜結果', kind: 'result' },
   rec: { title: '推薦信截止', kind: 'deadline' },
+  action: { title: '', kind: 'deadline' },
+  check: { title: '', kind: 'result' },
 };
 
 export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[] {
@@ -56,7 +58,8 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
       // old school-level id are moved once by migrateDone.
       const step = nth ? `${d.ev}|${nth}` : d.ev;
       for (const p of mine) push(`${p.k}|${step}`, d.en, d.ev, d.s, [time, p.p].filter(Boolean).join('，'),
-        [extra, mine.length > 1 && `同校報 ${mine.length} 組，是否每組分別辦理以簡章為準`].filter(Boolean).join('；') || undefined);
+        [isAccountStep(d) && '要先取得繳費帳號，才能繳費、完成報名', accountNote(d), extra, mine.length > 1 && `同校報 ${mine.length} 組，是否每組分別辦理以簡章為準`].filter(Boolean).join('；') || undefined,
+        isAccountStep(d) ? '取得繳費帳號' : undefined);
     }
     // Before the exam: tickets and room notices (score review and enrolment only matter to some, so they stay off the checklist).
     data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice'))
@@ -66,6 +69,16 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}): Task[]
     const l = data.L?.[p.k];
     if (l?.due) push(`${p.k}|rec`, l.due, 'rec', p.s, [tm(l.due) && `截止 ${tm(l.due)}`, p.p].filter(Boolean).join('，'), letterHint(l), letterTitle(l));
     for (const step of ['we', 'wr', 'iv', 'fr'] as const) push(`${p.k}|${step}`, p[step], step, p.s, p.p);
+    // Steps the brochure asks of the candidate between the big dates (複試費, 資格審查結果, 面試時間公告…).
+    // A step repeated on several dates (高師: six 備取遞補 announcements) is one tick at its first date, listing the rest.
+    const cs = data.C?.filter(x => x.k === p.k && !isConditional(x)) || [];
+    for (const step of [...new Set(cs.map(x => x.step))]) {
+      const xs = cs.filter(x => x.step === step), x = xs[0];
+      const v = x.kind === 'action' ? (x.en || x.st) : (x.st || x.en);
+      const more = xs.length > 1 ? `共 ${xs.length} 次：${xs.map(y => (y.st || y.en).slice(5, 10).replace('-', '/').replace(/^0/, '').replace('/0', '/')).join('、')}` : '';
+      push(`${p.k}|cs|${step}`, v, x.kind, p.s, [x.kind === 'action' && tm(x.en) && `截止 ${tm(x.en)}`, x.kind === 'check' && tm(x.st) && `${tm(x.st)} 起`, p.p].filter(Boolean).join('，'),
+        [x.who !== '全部考生' && `適用：${x.who}`, more].filter(Boolean).join('；') || undefined, step);
+    }
   }
   return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
 }

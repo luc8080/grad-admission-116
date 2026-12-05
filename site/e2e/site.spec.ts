@@ -211,7 +211,7 @@ test('subjects page lists programs a set of subjects covers, and those one subje
   await expect(page).toHaveURL(/t=/);
   const status = page.getByRole('status').filter({ hasText: '考科都在範圍內' });
   await expect(status).toBeVisible();
-  await expect(status).toContainText('只差一科');
+  await expect(status).toContainText('只差一類科目');
   await expect(page.locator('#no-exam li').first()).toBeVisible();
   // A program page links here with its own subjects selected.
   await page.goto('/list');
@@ -476,4 +476,12 @@ test('program page charts applicants and admit rate over the years', async ({ pa
   await page.goto('/p/ntu0488c');
   await expect(page.locator('.st-charts figure')).toHaveCount(2);
   await expect(page.locator('.st-charts figcaption').first()).toContainText('報名人數');
+});
+
+test('the list says when a registration window has not opened yet', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-05T04:00:00Z'));
+  await page.goto('/list?q=%E9%8A%98%E5%82%B3');
+  await expect(page.locator('.item').first()).toContainText('1/6 09:00 起開放報名');
+  await page.goto('/');
+  await expect(page.locator('.stat-sub')).toContainText('尚未開放');
 });

@@ -15,7 +15,7 @@ import { papersOf } from '../../lib/papers';
 import { BG_TEXT, groupOf, EQUIV_TEXT, INSERV_TEXT, eligibilityOf } from '../../lib/eligibility';
 import { sampleKeysOf } from '../../lib/sample';
 import { FieldTag, ProgramName, Route, Weights, nextStation, stationsOf } from '../../components/Visual.tsx';
-import { type Program, letterHint, daysBetween, fd, fspan, md, pd, registrationOf, sessionsOf, siteText, span, startOfDay, taipeiNow, tm, wk } from '../../lib/model';
+import { type Program, isAccountStep, isConditional, letterHint, daysBetween, fd, fspan, md, pd, registrationOf, sessionsOf, siteText, span, startOfDay, taipeiNow, tm, wk } from '../../lib/model';
 
 export function getStaticPaths() {
   return loadData().P.map(p => ({ params: { k: p.k }, props: { p } }));
@@ -35,7 +35,8 @@ const stNote = (r: typeof st[number]) => [r.passed && '資格審查合格人數'
 const appSeries = [{ name: '報名人數', cls: 'one', shape: 'circle' as const, points: [...st].reverse().map(r => ({ x: +r.year, y: r.applicants ? +r.applicants : null, note: stNote(r) })) }];
 const rateSeries = [{ name: '錄取率', cls: 'one', shape: 'circle' as const, points: [...st].reverse().map(r => ({ x: +r.year, y: r.admit_rate ? +r.admit_rate : null, note: r.admitted ? `錄取 ${r.admitted} 人` : undefined })) }];
 const stCols = { quota: st.some(r => r.quota), admitted: st.some(r => r.admitted), rate: st.some(r => r.admit_rate), min: st.some(r => r.min_score) };
-const ratio = st.find(r => r.applicants && r.admitted && +r.admitted > 0);
+// 「約幾人取一人」only from figures that count this group's applicants.
+const ratio = st.find(r => r.applicants && r.admitted && +r.admitted > 0 && !r.whole && !r.passed);
 const pp = papersOf()[p.c];
 const regEnd = reg && pd(reg.en);
 const latest = st.find(r => r.applicants);
@@ -43,15 +44,21 @@ const fmtN = (v: string) => v ? (+v).toLocaleString('zh-TW') : '—';
 const val = (v: string) => (span(v) ? fspan(v) : v || '未載明');
 const wday = (v: string) => { const s = span(v); return s && +s[0] === +s[1] ? wk(s[0]) : ''; };
 const steps = [
-  reg && { when: fspan(`${reg.st} ${reg.en}`), what: '網路報名', more: [tm(reg.en) && `截止 ${tm(reg.en)}`, reg.n].filter(Boolean).join('，') },
-  ...pay.map(d => ({ when: fspan(`${d.st} ${d.en}`), what: '繳費', more: [tm(d.en) && `截止 ${tm(d.en)}`, d.n].filter(Boolean).join('，') })),
-  ...docs.map(d => ({ when: fspan(`${d.st} ${d.en}`), what: '資料上傳／寄件', more: d.n })),
-  { when: val(p.we) + wday(p.we), what: '筆試', more: '' , sessions: true },
-  { when: val(p.wr) + wday(p.wr), what: '初試放榜／口試名單', more: '' },
-  { when: val(p.iv) + wday(p.iv), what: '口試', more: '' },
-  { when: val(p.fr) + wday(p.fr), what: '放榜', more: '' },
-  ...enrolmentsFor(p, data.M).map((e, i) => ({ when: fspan(`${e.st} ${e.en}`), what: i ? '報到後續（若錄取）' : '報到（若錄取）', more: [tm(e.en || e.st) && `截止 ${tm(e.en || e.st)}`, e.n].filter(Boolean).join('，') })),
-].filter(Boolean) as { when: string; what: string; more: string; sessions?: boolean }[];
+  reg && { when: fspan(`${reg.st} ${reg.en}`), at: reg.en, what: '網路報名', more: [tm(reg.en) && `截止 ${tm(reg.en)}`, reg.n].filter(Boolean).join('，') },
+  ...pay.map(d => ({ when: fspan(`${d.st} ${d.en}`), at: d.en, what: isAccountStep(d) ? '取得繳費帳號' : '繳費', more: [tm(d.en) && `截止 ${tm(d.en)}`, d.n].filter(Boolean).join('，') })),
+  ...docs.map(d => ({ when: fspan(`${d.st} ${d.en}`), at: d.en, what: '資料上傳／寄件', more: d.n })),
+  { when: val(p.we) + wday(p.we), at: p.we, what: '筆試', more: '' , sessions: true },
+  { when: val(p.wr) + wday(p.wr), at: p.wr, what: '初試放榜／口試名單', more: '' },
+  { when: val(p.iv) + wday(p.iv), at: p.iv, what: '口試', more: '' },
+  { when: val(p.fr) + wday(p.fr), at: p.fr, what: '放榜', more: '' },
+  ...enrolmentsFor(p, data.M).map((e, i) => ({ when: fspan(`${e.st} ${e.en}`), at: e.en || e.st, what: i ? '報到後續（若錄取）' : '報到（若錄取）', more: [tm(e.en || e.st) && `截止 ${tm(e.en || e.st)}`, e.n].filter(Boolean).join('，') })),
+  // Steps the brochure asks of the candidate in between (複試費, 資格審查結果, 面試時間公告…).
+  ...(data.C || []).filter(c => c.k === p.k && !isConditional(c)).map(c => ({ when: fspan(`${c.st} ${c.en}`), what: c.step, at: c.kind === 'action' ? c.en || c.st : c.st || c.en,
+    more: [c.kind === 'action' && tm(c.en) && `截止 ${tm(c.en)}`, c.kind === 'check' && tm(c.st) && `${tm(c.st)} 起`, c.who !== '全部考生' && `適用：${c.who}`].filter(Boolean).join('，') })),
+].filter(Boolean) as { when: string; what: string; more: string; sessions?: boolean; at?: string }[];
+// In date order; a row without a date keeps the place of the row before it.
+{ let last = 0; const key = new Map(steps.map(s => { const d = span(s.at || '')?.[0]; if (d) last = +d; return [s, last]; })); steps.sort((a, b) => key.get(a)! - key.get(b)!); }
+const special = (data.C || []).filter(c => c.k === p.k && isConditional(c)).sort((a, b) => (a.en || a.st).localeCompare(b.en || b.st));
 const x = extrasOf()?.[p.k];
 const letter = data.L?.[p.k];
 const scored = (x?.c || []).filter(c => c.w && c.role !== '門檻');
@@ -110,6 +117,9 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
             </div></li>
           ))}
         </ul>
+        {special.length > 0 && <details class="ch-table"><summary>依身分另需辦理（{special.length} 項）</summary>
+          <ul class="plain-ul">{special.map(c => <li><span class="n">{fspan(`${c.st} ${c.en}`)}{c.en && tm(c.en) && ` ${tm(c.en)}`}</span> {c.step}<span class="meta">（{c.who}）</span></li>)}</ul>
+          <p class="meta">只有符合身分的考生需要辦理，所以不列入「我的清單」與行事曆。實際規定以簡章為準。</p></details>}
         {x && x.c.length > 0 && <>
           <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />

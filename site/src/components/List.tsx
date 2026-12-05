@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
 import { toggleKey } from '../lib/store';
 import { FieldTag, ProgramName } from './Visual';
-import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
+import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, regState, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
 
 type Sort = 'reg' | 'we' | 'fr' | 'q' | 's';
 const SORTS: Sort[] = ['reg', 'we', 'fr', 'q', 's'];
@@ -41,7 +41,9 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   const set = (patch: Partial<Filters>) => { const n = { ...F, ...patch }; setF(n); writeFilters(n); };
   const reg = registrationOf(data);
   const regEnd = (p: Program) => { const r = reg[p.c]; return r ? deadlineEnd(r.en) : null; };
-  const isOpen = (p: Program) => { const e = regEnd(p); return !!e && +e >= now; };
+  // 尚可報名 keeps groups whose window has not opened yet (銘傳 1/6), but each row says which it is.
+  const rs = (p: Program) => regState(reg[p.c], new Date(now));
+  const isOpen = (p: Program) => { const s = rs(p); return s === 'open' || s === 'soon'; };
   const q = F.q.trim();
   const ps = data.P.filter(p => (F.f === ALL || p.f === F.f) && (F.rg === ALL || p.rg === F.rg) && (F.w === ALL || (F.w === '有筆試') === !!span(p.we)) && (F.b === ALL || bg[p.k] === F.b) && (F.o === ALL || isOpen(p)) && (F.r === ALL || (F.r === '需推薦信') === (data.L?.[p.k]?.req === '必繳')) && matches(p, q));
   const far = new Date(2099, 0);
@@ -61,7 +63,11 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   };
   const short = (l: string, v: string) => span(v) ? <span>{l} <b class="n">{fspan(v)}</b></span> : null;
   const dates = (p: Program) => [short('筆試', p.we), short('初試放榜', p.wr), short('口試', p.iv), short('放榜', p.fr)].filter(Boolean).flatMap((x, i) => i ? ['，', x] : [x]);
-  const regTo = (p: Program) => { const r = reg[p.c], e = r && pd(r.en); return e ? `${isOpen(p) ? '報名至' : '報名已於'} ${md(e)}${tm(r.en) ? ` ${tm(r.en)}` : ''}${isOpen(p) ? '' : ' 截止'}` : ''; };
+  const regTo = (p: Program) => {
+    const r = reg[p.c], e = r && pd(r.en), s = rs(p); if (!e) return '';
+    if (s === 'soon') { const st = pd(r.st)!; return `${md(st)}${tm(r.st) ? ` ${tm(r.st)}` : ''} 起開放報名`; }
+    return `${s === 'open' ? '報名至' : '報名已於'} ${md(e)}${tm(r.en) ? ` ${tm(r.en)}` : ''}${s === 'open' ? '' : ' 截止'}`;
+  };
   const active = ([['f', '領域'], ['rg', '地區'], ['w', '考試'], ['b', '背景要求'], ['o', '報名'], ['r', '推薦信']] as const).filter(([k]) => F[k] !== ALL);
   const nActive = active.length + (q ? 1 : 0);
   const empty = <div class="empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8M8 10.5h5" /></svg>
