@@ -23,6 +23,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
   const [msg, setMsg] = useState<{ at: 'share' | 'sub'; text: string } | null>(null);
   const [hideDone, setHideDone] = useState(false);
   const [showPast, setShowPast] = useState(false);
+  const [justDone, setJustDone] = useState('');
   const done = useDone();
   useEffect(() => { setShared(sharedKeys(valid)); }, []);
   const sess = useMemo(() => sessionsOf(data), [data]);
@@ -73,7 +74,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
     const date = <span class="d n">{one ? md(t.d[0]) : `${md(t.d[0])}–${md(t.d[1])}`}<small>{one ? `週${WK[t.d[0].getDay()]}` : ''}</small></span>;
     const body = <span class="t">{t.who} {t.title}<small>{t.sub}</small>{t.hint && <small class="hint">{t.hint}</small>}</span>;
     return own
-      ? <label class={`task${dn ? ' done' : ''}`}><input type="checkbox" checked={dn} onChange={() => toggleDone(t.id)} />{date}{body}{due(t)}</label>
+      ? <label class={`task${dn ? ' done' : ''}`}><input type="checkbox" checked={dn} onChange={() => { setJustDone(dn ? '' : `${t.who} ${t.title}`); toggleDone(t.id); }} />{date}{body}{due(t)}</label>
       : <div class="task ro">{date}{body}{due(t)}</div>;
   };
   const ks = keys.join('-');
@@ -98,6 +99,8 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints }: { dat
       {own ? <div class="prog"><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
         : <div><b class="n">{ps.length}</b><span>系所組</span></div>}
     </div>
+    {ps.length > 1 && !firm.length && <p class="cheer">{maybe.length ? `目前沒有確認的撞期；有 ${maybe.length} 處時段未公告，學校公告後會再檢查。` : '目前沒有撞期，可以安心準備。'}</p>}
+    {own && justDone && <p class="cheer" role="status">「{justDone}」完成了。{nextTask ? '' : '清單上的步驟都完成了，祝考試順利。'}</p>}
     {own && nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{(() => { const n = daysBetween(today, nextTask.d[1]); const bits = [dueTime(nextTask) && `${dueTime(nextTask)} 截止`, n <= 14 && (n === 0 ? '今天' : `剩 ${n} 天`)].filter(Boolean); return bits.length ? `（${bits.join('，')}）` : ''; })()}</p>}
     <div class="planx">
       <div class="a-list">

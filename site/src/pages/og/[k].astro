@@ -18,7 +18,7 @@ const data = loadData();
 <html lang="zh-Hant-TW" data-theme="light">
 <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>og</title>
 <style is:global>
-  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#fff}
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#fbf9f5}
   .og{width:1200px;height:630px;box-sizing:border-box;padding:56px 72px 52px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
   .og .top{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;padding-bottom:18px;border-bottom:2px solid var(--ink)}
   .og .top>span:last-child{font-family:var(--num);font-weight:600;color:var(--mut)}
@@ -34,12 +34,12 @@ const data = loadData();
   .og .big{font-size:140px;font-weight:800;font-stretch:70%;line-height:.85}
   .og .stats{display:flex;gap:56px}
   .og .stats>div{border-left:2px solid var(--rule);padding-left:22px}
-  .og .stats span{display:block;font-size:26px;color:var(--red);margin-top:8px}
+  .og .stats span{display:block;font-size:26px;color:var(--mut);margin-top:8px}
 </style>
 </head>
 <body>
   <section class="phero og" data-f={p?.f}>
-    <div class="top"><span class="brandrow"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#1f2024"/><path d="M17.5 24h2.5M28.5 24h2.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="11" cy="24" r="4.5" fill="#fff"/><circle cx="24" cy="24" r="3.7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="37" cy="24" r="5.5" fill="#e8384f"/></svg><span>心理碩士班考季　116 學年度</span></span><span>grad-admission-116.pages.dev</span></div>
+    <div class="top"><span class="brandrow"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#2b2825"/><path d="M17.5 24h2.5M28.5 24h2.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="11" cy="24" r="4.5" fill="#fff"/><circle cx="24" cy="24" r="3.7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="37" cy="24" r="5.5" fill="#e0533a"/></svg><span>心理碩士班考季　116 學年度</span></span><span>grad-admission-116.pages.dev</span></div>
     {p ? <>
       <div><FieldTag f={p.f} /><h1><ProgramName name={p.p} /></h1><div class="sch">{p.sf}，{p.city}，一般生名額 {p.q.replace('公費', '公費 ')}</div></div>
       <Route stations={stationsOf(p, data)} today={new Date()} />

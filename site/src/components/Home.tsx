@@ -158,6 +158,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           {mine.length ? <>
             <div class="me-big"><div><b class="n">{mine.length}</b><span>系所組</span></div><div class={cl.length ? 'x' : ''}><b class="n">{cl.length}</b><span>筆試撞期</span></div><div><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span></div></div>
             <div class="pbar" role="img" aria-label={`備考進度 ${nDone}／${tasks.length}`}><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
+            {mine.length > 1 && !cl.length && <p class="cheer" style="margin:0 0 10px">目前沒有撞期，可以安心準備。</p>}
             {nextTask && <p class="nexttask">下一步：<b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{dueTime(nextTask) && `（${dueTime(nextTask)} 截止）`}</p>}
             {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}，{daysBetween(today, nextExam.s![0])} 天後<br />
               <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s} {nextExam.p.p}</a>

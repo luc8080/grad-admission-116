@@ -1,10 +1,10 @@
 /* VOICE everyday tool for exam-takers: calm, exact, like a printed form you trust
    IDEA the season as an answer sheet (答案卡): printed red rules and labels, graphite fills for what is yours or due
    PICTURE home: the 考季劃記卡, one bubble per day Nov–Apr, filled darker as exams pile up, red rings on registration cutoffs
-   COLOUR paper #fff, graphite #1f2024, answer-sheet red #d42a3f; night #141416 with red #ff6b78; field hues only on tags
+   COLOUR warm paper #fbf9f5, warm graphite #2b2825, vermilion #c8432b kept for what needs attention; night #1a1816 with #f07a5f
    TYPE Ming serif (Songti TC / Noto Serif TC) for titles, Noto Sans TC for text, Archivo condensed for every number and date
-   LAYOUT ruled, not boxed: sections open with an ink rule, label/value pairs sit behind a thin red rule; phone: one column, bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1f2024,#ececee);--mut:light-dark(#5f6168,#a2a4ab);--line:light-dark(#e3e3e6,#2e2e33);--soft:light-dark(#f4f4f5,#1d1d20);--rule:light-dark(#f0b3bc,#6a2f38);--brand:var(--ink);--brand2:var(--ink);--on:var(--bg);--tl2:light-dark(#8d8f96,#8a8c93);--coral:light-dark(#d42a3f,#ff6b78);--coral-bg:light-dark(#c4243a,#e84d5f);--coral-ink:light-dark(#c4243a,#ff8a95);--amb:light-dark(#9a5300,#e0a040);--red:light-dark(#d42a3f,#ff6b78);--gry:light-dark(#a3a5ab,#5c5e64);--g1:light-dark(#c9cacf,#4a4b50);--g2:light-dark(#8d8f96,#8a8c93);--g3:var(--ink);--num:"Archivo Variable","Archivo",-apple-system,"PingFang TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--cjk:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}
+   LAYOUT ruled, not boxed: sections open with an ink rule, label/value pairs sit behind a thin beige rule; phone: one column, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f5,#1a1816);--ink:light-dark(#2b2825,#ece7e1);--mut:light-dark(#6b655e,#a9a29a);--line:light-dark(#e8e2d9,#34302b);--soft:light-dark(#f3efe8,#23201d);--rule:light-dark(#d9c8b0,#544839);--brand:var(--ink);--brand2:var(--ink);--on:var(--bg);--tl2:light-dark(#a39a8e,#8c857c);--coral:light-dark(#c8432b,#f07a5f);--coral-bg:light-dark(#c0412a,#d9583e);--coral-ink:light-dark(#b83c26,#f58a70);--amb:light-dark(#8f5a0a,#e0a040);--red:light-dark(#c8432b,#f07a5f);--gry:light-dark(#aaa298,#5f5a53);--g1:light-dark(#dcd5ca,#4a453f);--g2:light-dark(#a39a8e,#8c857c);--g3:var(--ink);--num:"Archivo Variable","Archivo",-apple-system,"PingFang TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--cjk:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-padding-bottom:96px}
@@ -644,3 +644,14 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .cmp-h{width:7em;position:sticky;left:0;background:var(--bg);z-index:1;color:var(--mut);font-weight:700}
 .cmp-name{display:block;font-weight:800;color:var(--ink);text-decoration:none;margin:4px 0 2px;font-size:16px}
 .cmp-name:hover{text-decoration:underline}
+
+/* ---- warm pass: labels in warm grey, vermilion only for deadlines, today, the next station and clashes ---- */
+.bm,.bw,.kv small,.dates small,.psum small,.reqs small,.route .lab,.ph-stats span,.steps3 b.n,.official svg,a.tlink .more,.achip.clear,.empty svg{color:var(--mut)}
+.bm{font-weight:600}
+.route .is-next .lab{color:var(--red)}
+.btn,.hbtn,.add,.seg,input[type=search],select,.rform input,.rform textarea,.cmp-pick select,.url{border-radius:6px}
+.chip,.badge,.achip{border-radius:4px}
+.logo{border-radius:8px}
+.cheer{color:var(--mut);font-size:15px;margin:-14px 0 18px}
+.cheer+.cheer{margin-top:-12px}
+.cheer+.nexttask{margin-top:-10px}

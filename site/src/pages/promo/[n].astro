@@ -33,7 +33,7 @@ const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim
 <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>promo {n}</title>
 <style is:global>
   html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
-  .pc{width:1080px;height:1350px;box-sizing:border-box;padding:80px 84px 72px;display:flex;flex-direction:column;background:#fff;color:var(--ink)}
+  .pc{width:1080px;height:1350px;box-sizing:border-box;padding:80px 84px 72px;display:flex;flex-direction:column;background:#fbf9f5;color:var(--ink)}
   .pc>.wrap{display:none}
   .pc .top{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;padding-bottom:22px;border-bottom:2px solid var(--ink)}
   .pc .top .brandrow{display:flex;align-items:center;gap:14px}
@@ -48,7 +48,7 @@ const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim
   .pc .pr small{display:block;font-size:24px;font-weight:400;color:var(--mut);margin-top:4px}
   .pc .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:44px}
   .pc .trio .pk b{display:block;font-family:var(--num);font-stretch:75%;font-size:120px;font-weight:800;line-height:1;margin-bottom:10px}
-  .pc .trio .pk span{font-size:28px;color:var(--red);line-height:1.35;display:block}
+  .pc .trio .pk span{font-size:28px;color:var(--mut);line-height:1.35;display:block}
   .pc .foot{display:flex;justify-content:space-between;align-items:center;font-size:24px;color:var(--mut);margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}
   .pc .pu{font-family:var(--num);font-weight:700;font-size:30px;color:var(--ink)}
   .pc .chips{display:flex;flex-wrap:wrap;gap:14px 32px}
@@ -57,7 +57,7 @@ const short = (p: string) => p.replace(/碩士班|碩士學位學程/, ' ').trim
 </head>
 <body>
 <section class="phero pc">
-  <div class="top"><span class="brandrow"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#1f2024"/><path d="M17.5 24h2.5M28.5 24h2.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="11" cy="24" r="4.5" fill="#fff"/><circle cx="24" cy="24" r="3.7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="37" cy="24" r="5.5" fill="#e8384f"/></svg>心理碩士班考季　116 學年度</span><span class="pg">{n} / 5</span></div>
+  <div class="top"><span class="brandrow"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#2b2825"/><path d="M17.5 24h2.5M28.5 24h2.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="11" cy="24" r="4.5" fill="#fff"/><circle cx="24" cy="24" r="3.7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="37" cy="24" r="5.5" fill="#e0533a"/></svg>心理碩士班考季　116 學年度</span><span class="pg">{n} / 5</span></div>
   {n === 1 && <>
     <h1>心理、諮商、臨床碩士班<br />考試日程一次看</h1>
     <p class="sub">報名、筆試、放榜日期與考科配分，整理自各校官方簡章，逐筆核對。</p>
