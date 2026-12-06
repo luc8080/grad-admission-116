@@ -35,9 +35,14 @@ test('list filters by field and keeps the filter in the URL', async ({ page, isM
 });
 
 test('list can show only programs still open for registration, soonest cutoff first', async ({ page, isMobile }) => {
+  // While registration is open, the list sorts by registration cutoff without a sort param.
+  await page.clock.setFixedTime(new Date('2026-12-05T10:00:00+08:00'));
   await page.goto('/list');
+  await expect(page.locator('#sort')).toHaveValue('reg');
+  await page.locator('#sort').selectOption('we');
+  await expect(page).toHaveURL(/sort=we/);
   await page.locator('#sort').selectOption('reg');
-  await expect(page).toHaveURL(/sort=reg/);
+  await expect(page).not.toHaveURL(/sort=/);
   if (isMobile) await page.getByRole('button', { name: '篩選' }).click();
   await page.getByRole('button', { name: '尚可報名', exact: true }).click();
   await expect(page).toHaveURL(/o=/);
@@ -47,6 +52,25 @@ test('list can show only programs still open for registration, soonest cutoff fi
   for (const t of subs) expect(t).not.toContain('截止');
   await page.getByRole('button', { name: '全部清除' }).click();
   await expect(page.locator('.item')).toHaveCount(62);
+});
+
+test('list sorts by exam date once registration is mostly over', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-02-20T10:00:00+08:00'));
+  await page.goto('/list');
+  await expect(page.locator('#sort')).toHaveValue('we');
+});
+
+test('Back undoes the last list filter, typing does not add history', async ({ page, isMobile }) => {
+  await page.goto('/list');
+  if (isMobile) await page.getByRole('button', { name: /^篩選/ }).click();
+  await page.getByRole('button', { name: '臨床', exact: true }).click();
+  await expect(page).toHaveURL(/f=/);
+  await page.locator('#q').fill('台北');
+  await expect(page).toHaveURL(/q=/);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/f=/);
+  await expect(page.locator('.item')).toHaveCount(62);
+  await expect(page.locator('#q')).toHaveValue('');
 });
 
 test('a new visitor starts with an empty list and can add to it', async ({ page }) => {

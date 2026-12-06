@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
 import { toggleKey } from '../lib/store';
 import { FieldTag, ProgramName } from './Visual';
-import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, regState, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
+import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, phaseOf, regState, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
 
 type Sort = 'reg' | 'we' | 'fr' | 'q' | 's';
 const SORTS: Sort[] = ['reg', 'we', 'fr', 'q', 's'];
@@ -12,12 +12,13 @@ const RECS = ['免推薦信', '需推薦信'];
 const BGS = ['不限科系', '入學後補修', '報考前有條件'];
 const ALL = '全部';
 
-function readFilters(): Filters {
+function readFilters(def: Sort): Filters {
   const u = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   const pick = (k: string, ok: string[]) => (ok.includes(u.get(k) || '') ? u.get(k)! : ALL);
-  return { q: u.get('q') || '', f: pick('f', FIELDS), rg: pick('rg', REGIONS), w: pick('w', ['有筆試', '免筆試']), b: pick('b', BGS), o: pick('o', OPEN), r: pick('r', RECS), sort: (SORTS.includes(u.get('sort') as Sort) ? u.get('sort') : 'we') as Sort };
+  return { q: u.get('q') || '', f: pick('f', FIELDS), rg: pick('rg', REGIONS), w: pick('w', ['有筆試', '免筆試']), b: pick('b', BGS), o: pick('o', OPEN), r: pick('r', RECS), sort: (SORTS.includes(u.get('sort') as Sort) ? u.get('sort') : def) as Sort };
 }
-function writeFilters(F: Filters) {
+// Chips and the sort add a history entry, so Back undoes the last filter; typing in the search box replaces it.
+function writeFilters(F: Filters, def: Sort, push: boolean) {
   const u = new URLSearchParams();
   if (F.q) u.set('q', F.q);
   if (F.f !== ALL) u.set('f', F.f);
@@ -26,8 +27,10 @@ function writeFilters(F: Filters) {
   if (F.b !== ALL) u.set('b', F.b);
   if (F.o !== ALL) u.set('o', F.o);
   if (F.r !== ALL) u.set('r', F.r);
-  if (F.sort !== 'we') u.set('sort', F.sort);
-  history.replaceState(null, '', u.toString() ? `?${u}` : location.pathname);
+  if (F.sort !== def) u.set('sort', F.sort);
+  const qs = u.toString() ? `?${u}` : '';
+  if (qs === location.search) return;
+  history[push ? 'pushState' : 'replaceState'](null, '', qs || location.pathname);
 }
 export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }: { data: Data; buildDate: string; sampleKeys: string[]; bg?: Record<string, string>; apps?: Record<string, [string, number]> }) {
   const clock = useNow(buildDate);
@@ -37,8 +40,15 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
   const [open, setOpen] = useState(false);
   // Registration cutoffs compare to the minute, on a clock that keeps running while the page stays open.
   const now = +clock;
-  useEffect(() => { setF(readFilters()); }, []);
-  const set = (patch: Partial<Filters>) => { const n = { ...F, ...patch }; setF(n); writeFilters(n); };
+  // While registration is open the default order is by registration cutoff, as the home page links it.
+  const def: Sort = phaseOf(data, new Date(now)).phase === 'reg' ? 'reg' : 'we';
+  useEffect(() => {
+    setF(readFilters(def));
+    const back = () => setF(readFilters(def));
+    addEventListener('popstate', back);
+    return () => removeEventListener('popstate', back);
+  }, [def]);
+  const set = (patch: Partial<Filters>, push = true) => { const n = { ...F, ...patch }; setF(n); writeFilters(n, def, push); };
   const reg = registrationOf(data);
   const regEnd = (p: Program) => { const r = reg[p.c]; return r ? deadlineEnd(r.en) : null; };
   // 尚可報名 keeps groups whose window has not opened yet (銘傳 1/6), but each row says which it is.
@@ -102,7 +112,7 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
     <p class="lede" role="status">共 {data.P.length} 組，符合條件 <b class="n" style="color:var(--ink);font-size:20px">{ps.length}</b> 組。名額為一般生名額。</p>
     <div class="filters">
       <div class="frow">
-        <input type="search" id="q" placeholder="搜尋學校、系所、城市" value={F.q} aria-label="搜尋" onInput={e => set({ q: (e.target as HTMLInputElement).value })} />
+        <input type="search" id="q" placeholder="搜尋學校、系所、城市" value={F.q} aria-label="搜尋" onInput={e => set({ q: (e.target as HTMLInputElement).value }, false)} />
         <select id="sort" aria-label="排序" value={F.sort} onChange={e => set({ sort: (e.target as HTMLSelectElement).value as Sort })}>
           <option value="reg">依報名截止</option><option value="we">依筆試日期</option><option value="fr">依放榜日期</option><option value="q">依名額</option><option value="s">依學校</option>
         </select>

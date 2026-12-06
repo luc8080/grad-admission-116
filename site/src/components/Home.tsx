@@ -39,6 +39,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const pickedDate = days[idx];
 
   const mine = data.P.filter(p => sel.keys.includes(p.k));
+  const nLetters = Object.values(data.L || {}).filter(l => l.req === '必繳').length;
   const cl = clashes(mine, sess);
   const ph = phaseOf(data, now);
   const [scope, setScope] = useState<'mine' | 'all'>('mine');
@@ -175,7 +176,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
         <section class="tile"><h2>加入清單後，會幫你檢查</h2>
           <ul class="checks">
             <li><b>筆試與口試撞期</b><span class="meta">同一時段、同日兩地，連換城市應考的交通也會提醒</span></li>
-            <li><b>推薦信截止</b><span class="meta">12 組要推薦信，列出封數、誰送出與截止日；簡章有載截止日的，行事曆提前 3 週提醒</span></li>
+            <li><b>推薦信截止</b><span class="meta">{nLetters} 組要推薦信，列出封數、誰送出與截止日；簡章有載截止日的，行事曆提前 3 週提醒</span></li>
             <li><b>放榜與報到</b><span class="meta">哪間要先報到、那時哪間還沒放榜，附各校遞補與放棄規定</span></li>
             <li><b>報考花費</b><span class="meta">報名費合計，依出發地算要跑幾趟、住幾晚</span></li>
           </ul>
