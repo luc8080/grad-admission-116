@@ -2,27 +2,27 @@ code,url,host,scope,access,years,note,status,checked,url2,label2,label
 nthu,https://www.lib.nthu.edu.tw/library/department/lrs/exam/htc/epc.html,library,department,public,110–114,教心諮系各科標示「試題不公開」；乙組資料審查無試題,not_public,2026-12-05,,,
 nycu,https://news.lib.nycu.edu.tw/researches/%E4%BA%A4%E5%A4%A7%E6%A0%A1%E5%8D%80%E7%A0%94%E7%A9%B6%E6%89%80%E8%80%83%E5%8F%A4%E9%A1%8C%E9%A4%A8%E5%85%A7%E5%85%AC%E9%96%8B%E9%99%B3%E5%88%97%E4%B8%80%E8%A6%BD/,library,school,unclear,,不提供線上瀏覽或下載；部分紙本試題可於交大校區圖書館複印（依一覽表 O/X 標示）,not_public,2026-12-05,,,
 nccu,https://www.lib.nccu.edu.tw/app/index.php?Plugin=library&Action=libraryarcheorcgret&Page=1&AechoPar=14&ArcheoCg=16&ArcheoLevel=Master,library,department,public,83–115,每年一個 PDF,ok,2026-12-06,https://www.lib.nccu.edu.tw/app/index.php?Plugin=library&Action=libraryarcheorcgret&Page=1&AechoPar=89&ArcheoCg=94&ArcheoLevel=Master,輔導與諮商碩士學位學程,心理學系
-ntnu,https://www.lib.ntnu.edu.tw/collections/collection_02.jsp?id=98E21745-E968-F1FF-48A6-62A23433A4FD,library,school,public,100–115,碩士班教育學院頁，需依學年度點選教心輔系；111 年復諮所改書審無試題,ok,2026-12-05,,,
+ntnu,https://www.lib.ntnu.edu.tw/collections/collection_02.jsp?id=98E21745-E968-F1FF-48A6-62A23433A4FD,library,school,public,88–115,碩士班教育學院頁，需依學年度點選教心輔系（96 學年度以前為教育心理輔導研究所）；111 年復諮所改書審無試題,ok,2026-12-06,,,
 ncku,https://exam.lib.ncku.edu.tw/master_subject.php?department_code=HC11,library,department,public,100–113,,ok,2026-12-06,https://exam.lib.ncku.edu.tw/master_subject.php?department_code=MC16,行為醫學所（87–115 學年度）,心理學系
 ncu,https://rapid.lib.ncu.edu.tw/cexamn/SC11.html,library,department,public,92–99,認知神經所 100 學年度起改由台聯大招考，現為資料審查無筆試,ok,2026-12-05,,,
 ccu,https://exams.ccu.edu.tw/p/404-1032-20538.php?Lang=zh-tw,admissions,school,public,,僅彙整各系所網站連結；心理系網站未見考古題,not_found,2026-12-05,,,
 tku,https://exam.lib.tku.edu.tw/xmlui/handle/123456789/6611,library,department,public,91–115,教心諮所碩士班一般入學,ok,2026-12-05,,,
 fju,https://home.lib.fju.edu.tw/TC/pastexam?field_kaoshileixing_target_id=385&field_xisuo_target_id=281,library,department,public,107–115,每年一個 PDF,ok,2026-12-06,https://home.lib.fju.edu.tw/TC/pastexam?field_kaoshileixing_target_id=385&field_xisuo_target_id=244,臨床心理學系,心理學系
-cycu,https://resources.lib.cycu.edu.tw/pastpaper/,library,school,public,83–115,需依序點選理學院→心理學系→研究所碩士班→科目,ok,2026-12-05,,,
+cycu,https://resources.lib.cycu.edu.tw/pastpaper/,library,school,public,78–115,需依序點選理學院→心理學系→研究所碩士班→科目；缺 111 學年度,ok,2026-12-06,,,
 ndhu,,,none,,,圖書館舊「本校考古題」頁（http）已失效；系網未見考古題,not_found,2026-12-05,,,
-ncnu,https://www.lib.ncnu.edu.tw/index.php/tw/2012-01-20-04-10-49/2012-03-01-01-32-29.html,library,school,public,91–115,每年一個 zip 檔（全校合併）,ok,2026-12-05,,,
-ncyu,https://admissions.ncyu.edu.tw/examfrmqa.aspx,admissions,school,public,93–115,需選考試年度與招生類別（碩士班）查詢,ok,2026-12-05,,,
-ncue,https://olis.ncue.edu.tw/sp.asp?xdurl=mp1ap/EXList.asp&mp=1&classtype=1&ctNode=1114,library,school,unclear,,考古題列表頁目前顯示伺服器錯誤；olis 上仍有輔諮系 100–107 PDF,unverified,2026-12-05,,,
+ncnu,https://www.lib.ncnu.edu.tw/index.php/tw/2012-01-20-04-10-49/2012-03-01-01-32-29.html,library,school,public,91–95、101–115,每年一則公告，含全校合併壓縮檔（zip/7z）；96–100 僅博士班,ok,2026-12-06,,,
+ncyu,https://admissions.ncyu.edu.tw/examfrmqa.aspx,admissions,school,public,101–115,需選考試年度與招生類別（碩士班）查詢；100 學年度以前只列科目無檔案,ok,2026-12-06,,,
+ncue,https://olis.ncue.edu.tw/sp.asp?xdurl=mp1ap/EXList.asp&mp=1,library,school,,,圖書館自 108 年起不存考古題並已刪除舊檔，改由各系所自行處理；輔諮系網站未見考古題,not_public,2026-12-06,,,
 nknu,https://cprc.nknu.edu.tw/FilesDownload.aspx?PN=42&Kid=3&Sid=19&PClass=Files,department,department,public,95–115,諮心組歷屆考題；復健組另一分類,ok,2026-12-05,,,
 ntue,https://exam.ntue.edu.tw/board/past.asp,admissions,school,public,111–115,僅列近五年,ok,2026-12-05,,,
 utaipei,https://lib.utaipei.edu.tw/UTWeb/wSite/ct?xItem=4527&ctNode=451&mp=1,library,department,public,92–115,登入僅限收藏功能，試題可直接下載,ok,2026-12-05,,,
-ntcu,https://lib.ntcu.edu.tw/data/9,library,school,public,95–115,需以分類選單篩選系所；104 年以前每年一檔,ok,2026-12-05,,,
-nutn,https://admissions.nutn.edu.tw/graduate/default.aspx,admissions,school,unclear,111–115,招生系統「考古題庫」；查詢頁直接開啟會轉回首頁，未能確認諮輔系試題,unverified,2026-12-05,,,
+ntcu,https://lib.ntcu.edu.tw/data/9?cate=44,library,department,public,92–115,已篩選諮商與應用心理學系碩士班,ok,2026-12-06,,,諮商與應用心理學系
+nutn,https://admissions.nutn.edu.tw/graduate/default.aspx,admissions,school,public,111–115,招生系統「考古題庫」，須先在首頁選「碩士班考試」再進考古題庫,ok,2026-12-06,,,
 nptu,https://library.nptu.edu.tw/Eresource/Exam.aspx,library,school,public,90–115,需選學年度與系所查詢,ok,2026-12-05,,,
-nhu,,,none,,,圖書館考古題連結指向 http 機構典藏，無法連線,not_found,2026-12-05,,,
+nhu,https://nhuir.nhu.edu.tw/items-by-author?author=%E7%94%9F%E6%AD%BB%E5%AD%B8%E7%B3%BB&collection_id=399,library,department,public,85–115,機構典藏「考古題」生死學系；生死教育與諮商組試題見 99–103、107–115,ok,2026-12-06,,,生死學系
 ntunhs,https://adm-acad.ntunhs.edu.tw/p/403-1066-2562.php?Lang=zh-tw,admissions,school,public,112–115,招生公告列表，每年一則「【試題】碩士班考試試題」,ok,2026-12-05,,,
 tcu,,,none,,,圖書館與系網均未見考古題,not_found,2026-12-05,,,
 ntu,https://exam.lib.ntu.edu.tw/graduate/term/299%20175%20176%20178%201424%201425%201426%201427,library,department,public,98–115,心理學系各組合併檢視,ok,2026-12-06,https://exam.lib.ntu.edu.tw/graduate/term/882,腦與心智科學研究所,心理學系
-cgu,,,none,,,僅有 http 舊頁面，未採用,not_found,2026-12-05,,,
+cgu,https://www.lib.cgu.edu.tw/exams/new/medicine/medicine114.html,library,school,public,110–114,醫學院總表，見「職能治療學系行為科學碩士班(臨床心理學組)」列；僅列近五年,ok,2026-12-06,,,
 mcu,https://library.mcu.edu.tw/%E7%A2%A9%E5%A3%AB%E7%8F%AD,library,school,public,97–115,全校碩士班總表，見「諮商與工商心理所」列,ok,2026-12-05,,,
 fgu,https://libweb.fgu.edu.tw/zh_tw/CollectionsSearch/PastExamQuestions/coh,library,school,public,102–115,學院總頁，見「心理學系碩士班」區塊,ok,2026-12-05,,,
