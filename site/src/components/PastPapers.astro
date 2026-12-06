@@ -7,7 +7,7 @@ const x = papersOf()[code];
 {x && <div class="tile pp" style={style} id={id}>
   <h2>考古題</h2>
   {x.status === 'ok' && <>
-    <p style="margin:0"><a href={x.url} target="_blank" rel="noopener">{school}{HOST[x.host]}考古題{x.scope === 'department' ? '（本系）' : ''}</a></p>
+    <p style="margin:0"><a href={x.url} target="_blank" rel="noopener">{school}{HOST[x.host]}考古題{x.scope === 'department' ? `（${x.label || '本系'}）` : ''}</a></p>
     <p class="meta">{x.years && <>收錄 <span class="n">{x.years}</span> 學年度，</>}{x.scope === 'school' ? '全校入口，需自行點選系所，' : ''}不附解答</p>
     {x.url2 && <p style="margin:8px 0 0"><a href={x.url2} target="_blank" rel="noopener">{x.label2}考古題</a></p>}
   </>}

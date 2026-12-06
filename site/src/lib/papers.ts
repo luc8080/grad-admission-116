@@ -15,7 +15,10 @@ const Row = z.object({
   // A second official page at the same school (e.g. another psychology department's papers), shown as its own link.
   url2: z.string().regex(/^(https:\/\/[^/]+\.edu\.tw\/\S*)?$/, 'empty or https .edu.tw url').default(''),
   label2: z.string().default(''),
-}).refine(r => !r.url2 === !r.label2, 'url2 and label2 go together');
+  // Department of the main link, named when the school has a second link (otherwise the main link reads 本系).
+  label: z.string().default(''),
+}).refine(r => !r.url2 === !r.label2, 'url2 and label2 go together')
+  .refine(r => !r.url2 || r.scope !== 'department' || !!r.label, 'label names the main department when url2 is set');
 export type Paper = z.infer<typeof Row>;
 export const HOST: Record<string, string> = { library: '圖書館', admissions: '招生單位', department: '系所', '': '' };
 
