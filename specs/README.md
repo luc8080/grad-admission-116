@@ -14,6 +14,7 @@
 | [ticket-window](ticket-window.md) | done | TICKET | `progress.ts` 的 `tasksOf`／`endsAt`、`model.ts` 的 `upcomingEvents`、`ics.ts`、`load.ts` |
 | [ticket-query](ticket-query.md) | done | QUERY | `progress.ts` 的 `tasksOf`、`model.ts` 的 `upcomingEvents`／`ticketHint`、`ics.ts`、`load.ts`、`s/[code].astro` |
 | [step-links](step-links.md) | done | LINK | `modes.ts`（新）、`Plan.tsx` 的 `linkOf`、`progress.ts` 的 `tasksOf`、`load.ts` |
+| [exam-site](exam-site.md) | done | SITE | `model.ts` 的 `siteText`／`siteBase`／`siteNote`、`load.ts` 的 `siteRowError`、`p/[k].astro`、`Plan.tsx` |
 
 狀態：`draft`（訪談中或待核准）→ `approved`（可以開始實作）→ `done`（已上線，而且 `/verify-spec` 全數通過）。
 

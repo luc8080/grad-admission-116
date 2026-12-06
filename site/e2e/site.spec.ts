@@ -252,9 +252,23 @@ test('my list warns about exams that need travel and prints as an answer sheet',
   await expect(page.locator('#travel')).toBeHidden();
 });
 
-test('program page states where the written exam is held', async ({ page }) => {
+test('SITE-03 SITE-05 program page states where the written exam is held and when the 考區 locks', async ({ page }) => {
   await page.goto('/p/ntu0488c');
-  await expect(page.locator('#req').locator('xpath=following-sibling::div[1]')).toContainText('台北、台南考區擇一');
+  await expect(page.locator('#req').locator('xpath=following-sibling::div[1]')).toContainText('台北、台南考區擇一（完成報名後不能更改；口試仍在本校）');
+  await page.goto('/p/ncue8b311');
+  const box = page.locator('#req').locator('xpath=following-sibling::div[1]');
+  await expect(box).toContainText('彰化、新北兩個考區（簡章未寫明怎麼選，請洽招生組');
+  await expect(box).not.toContainText('擇一');
+});
+
+test('SITE-06 /plan 考區 menu says 報名時選定 for 台大 but not for 彰師', async ({ page }) => {
+  await page.goto('/plan');
+  await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['ntu0488c', 'ncue8b311'])); localStorage.removeItem('ga116.site'); });
+  await page.reload();
+  const ntu = page.getByLabel(/^台大 .*臨床.*筆試考區$/);
+  const ncue = page.getByLabel(/^彰師大 .*筆試考區$/);
+  await expect(ntu.locator('option', { hasText: '台南' })).toHaveText('台南（報名時選定）');
+  await expect(ncue.locator('option', { hasText: '新北' })).toHaveText('新北');
 });
 
 test('choosing a 考區 in my list removes the travel warning it avoids', async ({ page }) => {

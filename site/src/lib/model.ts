@@ -20,12 +20,27 @@ export interface Program {
   f: Field;
   city: string;
   rg: Region;
-  /** Written-exam sites, main campus first; more than one when the applicant picks a 考區 at registration. */
+  /** Written-exam sites, main campus first; more than one when the school has several 考區. */
   ws: Site[];
+  /** When a chosen 考區 locks (specs/exam-site.md); 'unclear' when the brochure lists 考區 but not how one is chosen. */
+  wl?: SiteLock;
 }
 export interface Site { city: string; rg: Region }
-/** Where a program's written exam is, in words: one city, or the 考區 to choose from at registration. */
-export const siteText = (p: Program) => (p.ws?.length > 1 ? `${p.ws.map(w => w.city).join('、')}考區擇一（報名時選定）` : p.ws?.[0]?.city || p.city);
+export type SiteLock = 'confirm' | 'pay' | 'submit' | 'deadline' | 'unclear' | '';
+const LOCK: Record<string, string> = { confirm: '確認報名資料後', pay: '確認並繳費後', submit: '完成報名後', deadline: '報名截止後' };
+/** Where a program's written exam is, in words: one city, the 考區 picked at registration, or two 考區 the brochure doesn't say how to pick. */
+export const siteText = (p: Program) => siteBase(p) + (p.ws?.length > 1 && p.wl !== 'unclear' ? '（報名時選定）' : '');
+/** siteText without its bracket, for the program page where siteNote follows. */
+export const siteBase = (p: Program) => (p.ws?.length > 1
+  ? `${p.ws.map(w => w.city).join('、')}${p.wl === 'unclear' ? '兩個考區' : '考區擇一'}`
+  : p.ws?.[0]?.city || p.city);
+/** The bracket after siteBase on a program page: when the 考區 locks (or that the brochure doesn't say), and 口試 only if there is one. */
+export const siteNote = (p: Program) => {
+  if (!(p.ws?.length > 1)) return '';
+  const iv = span(p.iv) ? '；口試仍在本校' : '';
+  if (p.wl === 'unclear') return `（簡章未寫明怎麼選，請洽招生組${iv}）`;
+  return LOCK[p.wl || ''] ? `（${LOCK[p.wl!]}不能更改${iv}）` : iv ? `（${iv.slice(1)}）` : '';
+};
 export interface Deadline { c: string; s: string; ev: 'registration' | 'payment' | 'document_upload'; st: string; en: string; n: string }
 /** School-wide dates after registration: printing the admission ticket, the exam-room notice, score review, enrolment. */
 export type MilestoneEv = 'admission_ticket' | 'exam_room_notice' | 'score_review' | 'enrollment';

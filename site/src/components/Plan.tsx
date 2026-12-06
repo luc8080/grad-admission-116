@@ -415,7 +415,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
           {!shared && p.ws?.length > 1 && <label class="site-pick">筆試考區
             <select aria-label={`${p.s} ${p.p} 筆試考區`} value={sites[p.k] || ''} onChange={e => writeSite(p.k, (e.target as HTMLSelectElement).value)}>
               <option value="">還沒決定（先以{p.ws[0].city}計算）</option>
-              {p.ws.map(w => <option value={w.city}>{w.city}（報名時選定）</option>)}</select></label>}</li>)}</ul>
+              {p.ws.map(w => <option value={w.city}>{w.city}{p.wl === 'unclear' ? '' : '（報名時選定）'}</option>)}</select></label>}</li>)}</ul>
       </div>
       <div class="a-main">
         {order.map(k => S[k])}

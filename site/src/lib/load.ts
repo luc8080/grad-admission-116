@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { EnrolRule } from './offers';
 import { type Fee, parseFee } from './fees';
 import type { StepMode } from './modes';
-import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type TicketWindow, type Program, type Region, type Requirement, type Review, type WStep, pd, tidy } from './model';
+import { type CStep, type Component, type Data, type Extras, type Field, type Letter, type TicketWindow, type Program, type Region, type Requirement, type Review, type SiteLock, type WStep, pd, tidy } from './model';
 
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
@@ -187,8 +187,11 @@ export function loadData(): Data {
   const sites = new Map(siteRows.map((r, i) => {
     const cs = (r.sites || '').split('|').filter(Boolean);
     for (const c of cs) if (!REGION[c]) throw new Error(`exam_sites.csv row ${i + 2}: unknown site city ${c}`);
+    const err = siteRowError(r);
+    if (err) throw new Error(`exam_sites.csv row ${i + 2}: ${err}`);
     return [`${r.code}|${r.program}`, cs];
   }));
+  const locks = new Map(siteRows.map(r => [`${r.code}|${r.program}`, (r.lock || '') as SiteLock]));
   const P: Program[] = progs.map((r, i) => {
     const city = cityOf(r.code, r.program);
     if (!city) throw new Error(`no city for ${r.code}`);
@@ -197,7 +200,7 @@ export function loadData(): Data {
     return {
       id: i, k: keyOf(r.code, r.program), c: r.code, s: r.school, sf: sch[r.code].name_zh, p: tidy(r.program), pr: r.program, q: r.quota,
       we: r.written_exam, wr: r.written_results, iv: r.interview, fr: r.final_results, n: r.note,
-      f: fieldOf(r.program), city, rg: REGION[city], ws,
+      f: fieldOf(r.program), city, rg: REGION[city], ws, wl: locks.get(`${r.code}|${r.program}`) || '',
     };
   });
   if (new Set(P.map(p => p.k)).size !== P.length) throw new Error('duplicate program keys');
@@ -343,4 +346,16 @@ export function feesOf(): Record<string, Fee> {
   const out: Record<string, Fee> = {};
   for (const r of read('program_requirements.csv')) { const f = parseFee(r.fee); if (f) out[keyOf(r.code, r.program)] = f; }
   return out;
+}
+
+/**
+ * One exam_sites.csv row's choose/lock pair (specs/exam-site.md): a 考區 the candidate picks (choose=yes) says when it
+ * locks; an unclear brochure (choose=unclear) is lock=unclear; a single site has no lock. '' when fine.
+ */
+export function siteRowError(r: { choose?: string; lock?: string }): string {
+  const ch = r.choose || '', lk = r.lock || '';
+  if (!['', 'yes', 'no', 'unclear'].includes(ch)) return `unknown choose ${ch}`;
+  if (ch === 'yes') return ['confirm', 'pay', 'submit', 'deadline'].includes(lk) ? '' : `choose=yes needs lock confirm|pay|submit|deadline, got "${lk}"`;
+  if (ch === 'unclear') return lk === 'unclear' ? '' : 'choose=unclear needs lock=unclear';
+  return lk ? `lock "${lk}" given without a choice of 考區` : '';
 }
