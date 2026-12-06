@@ -832,3 +832,4 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
   .etbl td:first-child{grid-row:span 4;font-weight:700}
   .etbl td:nth-child(4)::before{content:'116 考試 ';color:var(--mut)}
 }
+.et-sub{margin:14px 0 6px;font-size:16px}

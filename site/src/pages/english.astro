@@ -2,7 +2,7 @@
 // specs/english.md: how each school counts English, when it is, and what past papers looked like.
 import SubNav from '../components/SubNav.astro';
 import Base from '../layouts/Base.astro';
-import { englishOther, englishRows, typeTable } from '../lib/english';
+import { englishOther, englishRows, typeTables } from '../lib/english';
 import { HOST } from '../lib/papers';
 const rows = englishRows();
 const other = englishOther();
@@ -40,9 +40,9 @@ const nSchools = new Set(rows.map(r => r.c)).size;
     <section class="sec" id="types">
       <h2>各校題型（113–115 學年度）</h2>
       {rows.filter(r => !r.closed).map(r => {
-        const t = typeTable(r);
+        const ts = typeTables(r);
         return <div class="etype" id={`t-${r.id}`}>
-          <h3>{r.s} {r.id === 'nccu-pcg' ? '輔導與諮商碩士學位學程' : r.paper}</h3>
+          <h3>{r.s} {r.id === 'nccu-pcg' ? '輔導與諮商碩士學位學程' : ts.length > 1 ? '英文' : r.paper}</h3>
           {r.id === 'nccu-pcg' && <>
             <p>沒有獨立的英文大題，英文只出現在術語和引文裡。</p>
             <ul class="plain-ul">{[...new Set(r.within.map(x => x.year))].map(y => {
@@ -50,17 +50,19 @@ const nSchools = new Set(rows.map(r => r.c)).size;
               return <li><a class="n" href={xs[0].source_url} target="_blank" rel="noopener">{y}</a> {xs.map(x => x.note).join('；')}</li>;
             })}</ul>
           </>}
-          {t && <>
+          {ts.map(t => <>
+            {t.title && <h4 class="et-sub">{t.paper}<span class="meta">　{t.title}</span></h4>}
             <div class="tscroll"><table class="dtable">
               <thead><tr><th>大題</th>{t.years.map(y => <th><a href={y.url} target="_blank" rel="noopener">{y.year}</a>{y.other && <div class="meta">{y.other}</div>}{y.zip && <div class="meta">全校壓縮檔</div>}</th>)}</tr></thead>
               <tbody>
-                {t.lines.map(l => <tr><td>{l.type}</td>{l.cells.map(c => <td class="n">{c ? `${c.items} 題／${c.pts}` : '—'}</td>)}</tr>)}
+                {t.lines.map(l => <tr><td>{l.type}</td>{l.cells.map(c => <td class="n">{c ? c.text : '—'}</td>)}</tr>)}
                 <tr><td>作答方式</td>{t.years.map(y => <td class="n">{y.mode}</td>)}</tr>
               </tbody>
             </table></div>
             {t.same && <p class="meta">{t.years[0].year}–{t.years[t.years.length - 1].year} 格式相同。</p>}
             {t.years.some(y => y.other) && <p class="meta">116 學年度考{r.paper}，表中標示的年份考的是另一份卷。</p>}
-          </>}
+            {t.lines.some(l => l.cells.some(c => c && !c.text.includes('／'))) && <p class="meta">只寫題數的年份，卷面沒有印配分。</p>}
+          </>)}
           {!r.common && r.pp?.status === 'ok' && <p class="meta"><a href={r.pp.url} target="_blank" rel="noopener">{r.s}{HOST[r.pp.host]}考古題</a>（{r.pp.years} 學年度）</p>}
         </div>;
       })}

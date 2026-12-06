@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RULES, englishPapers, englishRows, englishOther, paperErrors, typeTable } from '../src/lib/english';
+import { RULES, englishPapers, englishRows, englishOther, paperErrors, typeTables } from '../src/lib/english';
 import { extrasOf, loadData } from '../src/lib/load';
 
 const rows = englishRows();
@@ -27,38 +27,47 @@ describe('english overview (specs/english.md)', () => {
   it('ENG-05 清大 says papers are not public and has no type table', () => {
     const r = by('nthu');
     expect(r.closed).toBe(true);
-    expect(typeTable(r)).toBeNull();
+    expect(typeTables(r)).toEqual([]);
   });
   it('ENG-06 every type-table cell comes from one english_papers.csv row', () => {
     const P = englishPapers();
     for (const r of rows) {
-      const t = typeTable(r);
-      if (!t) continue;
-      for (const line of t.lines) for (const cell of line.cells) {
+      for (const t of typeTables(r)) for (const line of t.lines) for (const cell of line.cells) {
         if (!cell) continue;
-        expect(P.filter(p => p.code === r.c && p.year === cell.year && p.section_type === line.type && p.seq === cell.seq), `${r.id} ${line.type} ${cell.year}`).toHaveLength(1);
+        const hit = P.filter(p => p.code === r.c && p.year === cell.year && p.paper === cell.paper && p.section_type === line.type);
+        expect(hit.map(p => p.seq), `${r.id} ${line.type} ${cell.year}`).toEqual(cell.seqs);
+        expect(hit.reduce((n, p) => n + +p.items, 0)).toBe(cell.items);
       }
     }
   });
   it('ENG-07 共同考卷 marked for 台大, 政大心理系, 師大, 淡江; year headers link the official file', () => {
     expect(rows.filter(r => r.common).map(r => r.id).sort()).toEqual(['nccu-psy', 'ntnu', 'ntu', 'tku']);
-    const t = typeTable(by('ncnu'))!;
+    const [t] = typeTables(by('ncnu'));
     expect(t.years.every(y => y.url.startsWith('https://') && y.zip)).toBe(true);
-    expect(typeTable(by('ntu'))!.years.every(y => /^https:\/\/[^/]+\.edu\.tw\//.test(y.url) && !y.zip)).toBe(true);
+    for (const x of typeTables(by('ntu'))) expect(x.years.every(y => /^https:\/\/[^/]+\.edu\.tw\//.test(y.url) && !y.zip)).toBe(true);
   });
   it('ENG-09 a paper whose section points do not add to 100 is an error', () => {
     expect(paperErrors(englishPapers())).toEqual([]);
     const bad = englishPapers().map(p => (p.code === 'tku' && p.year === '113' && p.seq === '1' ? { ...p, points_total: '30' } : p));
     expect(paperErrors(bad)).toEqual(['tku 113 英文: 90 ≠ 100']);
+    const part = englishPapers().map(p => (p.code === 'tku' && p.year === '113' && p.seq === '2' ? { ...p, points_total: '' } : p));
+    expect(paperErrors(part)).toEqual(['tku 113 英文: points only partly filled']);
+    expect(englishPapers().filter(p => p.code === 'ntu' && p.year === '115' && p.paper === '英文(A)').every(p => !p.points_total)).toBe(true);
   });
   it('ENG-10 marks years whose paper name differs from the 116 paper', () => {
-    const ntu = typeTable(by('ntu'))!;
-    expect(ntu.years.map(y => y.other)).toEqual(['英文(B)', '英文(B)', '英文(B)']);
+    expect(typeTables(by('nccu-psy')).map(t => t.years.map(y => y.other))).toEqual([['英文A', '', '']]);
+  });
+  it('ENG-11 台大 shows 英文(A) (116) first and 英文(B) (113–115) beside it; unprinted points show items only', () => {
     expect(by('ntu').paper).toBe('英文(A)');
-    expect(typeTable(by('nccu-psy'))!.years.map(y => y.other)).toEqual(['英文A', '', '']);
+    const [a, b] = typeTables(by('ntu'));
+    expect([a.paper, a.title]).toEqual(['英文(A)', '116 學年度考這份']);
+    expect([b.paper, b.title]).toEqual(['英文(B)', '113–115 學年度考這份']);
+    expect(a.years.every(y => !y.other) && b.years.every(y => !y.other)).toBe(true);
+    const voc = a.lines.find(l => l.type === '字彙')!;
+    expect(voc.cells.map(c => c && c.text)).toEqual(['10 題／20%', '20 題／40%', '34 題']);
   });
   it('政大輔諮 has no table, only how English appears', () => {
-    expect(typeTable(by('nccu-pcg'))).toBeNull();
+    expect(typeTables(by('nccu-pcg'))).toEqual([]);
     expect(new Set(by('nccu-pcg').within.map(x => x.year))).toEqual(new Set(['113', '114', '115']));
   });
   it('lists programs that look at English outside a written English paper', () => {

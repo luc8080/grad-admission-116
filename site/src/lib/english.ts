@@ -20,11 +20,19 @@ export type EnglishPaper = z.infer<typeof Row>;
 const WITHIN = '輔導與諮商';
 const pct = (p: EnglishPaper[]) => p.some(x => x.note.includes('卷面只印百分比'));
 
-/** Papers whose section points do not add up to 100 (the 輔諮 paper is skipped). */
+/** Papers whose section points do not add up to 100 (the 輔諮 paper is skipped; a paper printed with no points at all is fine). */
 export function paperErrors(rows: EnglishPaper[]): string[] {
-  const sum = new Map<string, number>();
-  for (const r of rows) if (r.paper !== WITHIN) sum.set(`${r.code} ${r.year} ${r.paper}`, (sum.get(`${r.code} ${r.year} ${r.paper}`) || 0) + +r.points_total);
-  return [...sum].filter(([, v]) => v !== 100).map(([k, v]) => `${k}: ${v} ≠ 100`);
+  const by = new Map<string, EnglishPaper[]>();
+  for (const r of rows) if (r.paper !== WITHIN) by.set(`${r.code} ${r.year} ${r.paper}`, [...(by.get(`${r.code} ${r.year} ${r.paper}`) || []), r]);
+  const out: string[] = [];
+  for (const [k, xs] of by) {
+    const filled = xs.filter(x => x.points_total !== '');
+    if (!filled.length) continue;
+    if (filled.length < xs.length) { out.push(`${k}: points only partly filled`); continue; }
+    const sum = xs.reduce((n, x) => n + +x.points_total, 0);
+    if (sum !== 100) out.push(`${k}: ${sum} ≠ 100`);
+  }
+  return out;
 }
 
 let cache: EnglishPaper[] | null = null;
@@ -111,29 +119,35 @@ export function englishRows(): EnglishRow[] {
 }
 
 const TYPES = ['字彙', '文法', '克漏字', '段落排序/句子填空', '閱讀測驗', '中譯英', '英譯中', '摘要', '作文', '其他'];
-export interface TypeCell { year: string; seq: string; items: number; pts: string }
+/** One type in one year: may gather several sections (台大英文(A) 115 has three vocabulary parts). */
+export interface TypeCell { year: string; paper: string; seqs: string[]; items: number; text: string }
 export interface TypeTable {
+  paper: string;
+  /** Which sitting this paper was: '116 學年度考這份', or the years it was sat; empty when the row has one table. */
+  title: string;
   years: { year: string; url: string; zip: boolean; other: string; mode: string }[];
   lines: { type: string; cells: (TypeCell | null)[] }[];
   /** Every year has the same sections, items and points. */
   same: boolean;
 }
-/** Section types by year for one row; null when the papers are not public or English sits inside another paper. */
-export function typeTable(r: EnglishRow, years = ['113', '114', '115']): TypeTable | null {
-  if (r.closed || r.id === 'nccu-pcg') return null;
-  const P = englishPapers().filter(x => idOf(x.code, x.paper) === r.id);
-  if (!P.length) return null;
+const span = (ys: string[]) => (ys.length > 1 ? `${ys[0]}–${ys[ys.length - 1]}` : ys[0]);
+function table(r: EnglishRow, P: EnglishPaper[], years: string[], paper: string, title: string): TypeTable {
   const ys = years.filter(y => P.some(x => x.year === y));
   const of = (y: string) => P.filter(x => x.year === y);
   const lines = TYPES.filter(t => P.some(x => x.section_type === t)).map(type => ({
     type,
     cells: ys.map(y => {
-      const x = of(y).find(p => p.section_type === type);
-      return x ? { year: y, seq: x.seq, items: +x.items, pts: `${x.points_total}${pct(of(y)) ? '%' : ' 分'}` } : null;
+      const xs = of(y).filter(p => p.section_type === type);
+      if (!xs.length) return null;
+      const items = xs.reduce((n, x) => n + +x.items, 0);
+      const pts = xs.every(x => x.points_total) ? xs.reduce((n, x) => n + +x.points_total, 0) : null;
+      const unit = pct(of(y)) ? '%' : ' 分';
+      return { year: y, paper: xs[0].paper, seqs: xs.map(x => x.seq), items, text: pts == null ? `${items} 題` : `${items} 題／${pts}${unit}` };
     }),
   }));
   const sig = (y: string) => of(y).map(x => `${x.section_type}/${x.items}/${x.points_total}`).join('|');
   return {
+    paper, title,
     years: ys.map(y => {
       const x = of(y)[0];
       return { year: y, url: x.source_url, zip: /\.(zip|7z)$/i.test(x.source_url), other: x.paper.replace(/\s+/g, '') === r.paper ? '' : x.paper, mode: x.answer_mode };
@@ -141,6 +155,23 @@ export function typeTable(r: EnglishRow, years = ['113', '114', '115']): TypeTab
     lines,
     same: ys.length > 1 && ys.every(y => sig(y) === sig(ys[0])),
   };
+}
+/**
+ * Section types by year for one row: none when the papers are not public or English sits inside another paper.
+ * When a year holds two English papers of the school (台大英文(A) and (B)), each paper gets its own table, the 116 one first.
+ */
+export function typeTables(r: EnglishRow, years = ['113', '114', '115']): TypeTable[] {
+  if (r.closed || r.id === 'nccu-pcg') return [];
+  const P = englishPapers().filter(x => idOf(x.code, x.paper) === r.id && years.includes(x.year));
+  if (!P.length) return [];
+  const split = years.some(y => new Set(P.filter(x => x.year === y).map(x => x.paper)).size > 1);
+  if (!split) return [table(r, P, years, r.paper, '')];
+  const papers = [...new Set(P.map(x => x.paper))].sort((a, b) => +(b.replace(/\s+/g, '') === r.paper) - +(a.replace(/\s+/g, '') === r.paper));
+  return papers.map(pp => {
+    const xs = P.filter(x => x.paper === pp);
+    const sat = pp.replace(/\s+/g, '') === r.paper ? '116 學年度考這份' : `${span([...new Set(xs.map(x => x.year))].sort())} 學年度考這份`;
+    return table({ ...r, paper: pp.replace(/\s+/g, '') }, xs, years, pp, sat);
+  });
 }
 
 export interface EnglishOther { k: string; c: string; s: string; p: string; how: string }
