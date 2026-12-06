@@ -17,7 +17,7 @@
 | [plan-phase](plan-phase.md) | done | PLAN | `Plan.tsx`、`model.ts` 的 `listPhase`／`foldedOf`、`store.ts`（`ga116.subscribed`） |
 | [undo-toast](undo-toast.md) | done | TOAST | `toast.ts`（新）、`Toast.tsx`（新）、`Base.astro`、`store.ts` 的 `toggleKey`、`Plan.tsx` |
 | [add-flow](add-flow.md) | done | ADD | `AddButton.tsx`、`s/[code].astro`、`p/[k].astro`、`Subjects.tsx`、`Compare.tsx`、`List.tsx` |
-| [nav-copy](nav-copy.md) | approved | NAV | `SubNav.astro`（新）、`Base.astro`、`list`／`subjects`／`compare`／`guide`／`careers.astro`、`Home.tsx`、`Plan.tsx`、`AddButton.tsx`、`p/[k].astro` |
+| [nav-copy](nav-copy.md) | done | NAV | `SubNav.astro`（新）、`Base.astro`、`list`／`subjects`／`compare`／`guide`／`careers.astro`、`Home.tsx`、`Plan.tsx`、`AddButton.tsx`、`p/[k].astro` |
 | [exam-site](exam-site.md) | done | SITE | `model.ts` 的 `siteText`／`siteBase`／`siteNote`、`load.ts` 的 `siteRowError`、`p/[k].astro`、`Plan.tsx` |
 
 狀態：`draft`（訪談中或待核准）→ `approved`（可以開始實作）→ `done`（已上線，而且 `/verify-spec` 全數通過）。

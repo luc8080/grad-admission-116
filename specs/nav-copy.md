@@ -1,6 +1,6 @@
 # 導覽與用詞一致
 
-狀態：approved｜前綴：NAV｜對應程式：新檔 `site/src/components/SubNav.astro`、`site/src/layouts/Base.astro`、`site/src/pages/{list,subjects,compare,guide,careers}.astro`、`site/src/components/Home.tsx`、`site/src/components/Plan.tsx`、`site/src/components/AddButton.tsx`、`site/src/pages/p/[k].astro`
+狀態：done｜前綴：NAV｜對應程式：新檔 `site/src/components/SubNav.astro`、`site/src/layouts/Base.astro`、`site/src/pages/{list,subjects,compare,guide,careers}.astro`、`site/src/components/Home.tsx`、`site/src/components/Plan.tsx`、`site/src/components/AddButton.tsx`、`site/src/pages/p/[k].astro`
 
 ## 問題
 - 依考科找系所、系所比較、跨考生與在職者三頁，只能從頁尾或頁內連結進入，主選單也不會高亮。
