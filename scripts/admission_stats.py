@@ -159,6 +159,14 @@ NDHU_P = ["諮商與臨床心理學系碩士班諮商心理學組",
           "諮商與臨床心理學系碩士班心理科學研究與應用組"]
 # year: (甲, 乙, 丙) 一般生 counts; 在職生 all 0
 NDHU = {111: (115, 62, 1), 112: (141, 63, 4), 113: (96, 55, 4), 114: (64, 43, 8), 115: (73, 38, 4)}
+# 考試入學 一般生名額 per group (甲, 乙, 丙) from each year's brochure (r<year>.txt, 分則
+# 「招生名額 一般生：N 名，在職生：0 名」). 113 brochure host resets the connection: left blank.
+NDHU_QUOTA = {111: (6, 5, 3), 112: (6, 5, 3), 114: (6, 5, 3), 115: (6, 5, 3)}
+NDHU_QUOTA_GROUP = ["諮商心理學組", "臨床心理學組", "心理科學研究與應用組"]
+NDHU_REG = {111: "https://exam.ndhu.edu.tw/var/file/104/1104/img/4047/111mas_reg.pdf",
+            112: "https://exam.ndhu.edu.tw/var/file/104/1104/img/4047/112mas_reg.pdf",
+            114: "https://exam.ndhu.edu.tw/var/file/104/1104/attach/74/pta_146042_9960516_66633.pdf",
+            115: "https://exam.ndhu.edu.tw/var/file/104/1104/attach/31/pta_151092_1455393_72399.pdf"}
 
 # ---------------------------------------------------------------- NCNU
 NCNU_SRC = {
@@ -225,6 +233,33 @@ NTHU_QUOTA = {
     (115, "甲"): (9, None), (115, "乙"): (3, None), (115, "丙"): (3, None),
 }
 
+# 考試入學 一般生名額 from each year's brochure 系所規定事項 (raw/downloads/quota_<code>_brochure/).
+# (year, program) -> (quota, file, heading, column index on the 一般生 line, url key)
+NTNU_B = "https://www.aa.ntnu.edu.tw/uploads/bulletin_file/file/"
+NTNU_BURL = {
+    "b112": NTNU_B + "636ca077843f7520d8ed92d2/112%E7%A2%A9%E5%A3%AB%E7%8F%AD%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0_%E5%85%AC%E5%91%8A%E7%89%88_.pdf",
+    "b113_u": NTNU_B + "65444de4843f75b897b55df0/113%E7%A2%A9%E5%A3%AB%E7%8F%AD%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0_%E7%A2%A9%E7%94%84%E9%81%9E%E8%A3%9C%E7%BC%BA%E9%A1%8D%E6%B5%81%E7%94%A8%E7%89%88_.pdf",
+    "b114_u": NTNU_B + "672443d2843f7539e77caf6b/114%E7%A2%A9%E5%A3%AB%E7%8F%AD%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0-%E7%A2%A9%E7%94%84%E9%81%9E%E8%A3%9C%E7%BC%BA%E9%A1%8D%E6%B5%81%E7%94%A8%E7%89%88.pdf",
+    "b115": NTNU_B + "69040599843f7574b9cb90d3/115%E7%A2%A9%E5%A3%AB%E7%8F%AD%E6%8B%9B%E7%94%9F%E7%B0%A1%E7%AB%A0-%E5%85%AC%E5%91%8A%E7%89%881103%E4%BF%AE%E6%AD%A3.pdf",
+}
+NTNU_QUOTA = {}
+for _y, _f in [(112, "b112"), (113, "b113_u"), (114, "b114_u"), (115, "b115")]:
+    NTNU_QUOTA[(_y, NTNU_EP)] = (3, _f, "教育心理與輔導學系", 0)
+    NTNU_QUOTA[(_y, NTNU_CO)] = (8, _f, "教育心理與輔導學系", 1)
+NTNU_QUOTA[(112, NTNU_RC)] = (2, "b112", "復健諮商研究所", 0)
+NTNU_QUOTA[(113, NTNU_RC)] = (1, "b113_u", "復健諮商與高齡福祉研究所", 0)
+NTNU_QUOTA[(114, NTNU_RC)] = (1, "b114_u", "復健諮商與高齡福祉研究所", 0)
+NTNU_QUOTA[(115, NTNU_RC)] = (2, "b115", "復健諮商與高齡福祉研究所", 0)
+NTNU_QUOTA_EXTRA = {
+    (112, NTNU_RC): "112簡章為整個復健諮商研究所(不分組)名額",
+    (113, NTNU_RC): "復健諮商組1名(另高齡福祉組1名)",
+    (114, NTNU_RC): "復健諮商組1名(另高齡福祉組1名)",
+    (115, NTNU_RC): "115不分組，為整所名額；115碩士班考試招生名額流用情形表：復健諮商組碩甄缺額1名回流，整所招生名額3名",
+}
+# ccu: only the 115 brochure is still online (歷年簡章「僅供參考」版); 111-114 removed.
+CCU_BURL = "https://exams.ccu.edu.tw/var/file/32/1032/img/1131/s1_115history.pdf"
+CCU_QUOTA = {(115, "心理學系碩士班"): (7, 2), (115, "心理學系臨床心理學碩士班"): (5, 1)}
+
 # ---------------------------------------------------------------- UTaipei
 UTAIPEI_URL = "https://admission.utaipei.edu.tw/var/file/33/1033/img/1874/130147285.pdf"
 UTAIPEI_TITLE = "臺北市立大學 115學年度 碩士班考試入學招生 報名人次"
@@ -281,7 +316,18 @@ def build():
             notes.append("檔名為「資審合格人數」，表頭為「報考人數統計」，人數應為通過資格審查者")
         if extra:
             notes.append(extra)
-        row = dict(code="ntnu", program=prog, year=y, quota="", applicants=app, admitted="",
+        q = ""
+        if (y, prog) in NTNU_QUOTA:
+            q, f, _, _ = NTNU_QUOTA[(y, prog)]
+            notes[0] = notes[0].replace("未公布名額/錄取", "未公布錄取")
+            notes.append(f"quota={y}簡章系所規定事項一般生招生名額({NTNU_BURL[f]})，無在職生名額；簡章名額未含甄試缺額回流")
+            if f.endswith("_u"):
+                notes.append("官網現存為碩甄遞補缺額流用版(原始公告版已撤下)，公告頁所列名額調整系所不含本系所")
+            if (y, prog) in NTNU_QUOTA_EXTRA:
+                notes.append(NTNU_QUOTA_EXTRA[(y, prog)])
+        elif y == 111:
+            notes.append("111簡章附件官網已撤下，名額未填")
+        row = dict(code="ntnu", program=prog, year=y, quota=q, applicants=app, admitted="",
                    admit_rate="", min_score="", source_url=NTNU_URL[y],
                    table=f"國立臺灣師範大學{y}學年度碩士班考試報考人數統計", note="；".join(notes))
         out.append((row, ("admstats_ntnu", f"a_{y}.txt", rx, ["一般生", app], 0)))
@@ -297,8 +343,13 @@ def build():
                 note = (f"一般生報名人數(在職生0)；表中該系欄位為[{letter}組]，依簡章組別排序對應"
                         "(114、115簡章分則已核對順序為諮商心理學組、臨床心理學組、心理科學研究與應用組)；僅報名統計")
             if y == 113:
-                note += "；113簡章分則下載失敗(連線被重設)，組別對應依114/115順序推定"
-            row = dict(code="ndhu", program=prog, year=y, quota="", applicants=vals[i], admitted="",
+                note += "；113簡章分則下載失敗(連線被重設)，組別對應依114/115順序推定；名額未填"
+            q = ""
+            if y in NDHU_QUOTA:
+                q = NDHU_QUOTA[y][i]
+                note += (f"；quota={y}簡章分則一般生招生名額({NDHU_REG[y]})，在職生0名；"
+                         "簡章名額未含甄試缺額回流，考前可能另公告增額")
+            row = dict(code="ndhu", program=prog, year=y, quota=q, applicants=vals[i], admitted="",
                        admit_rate="", min_score="", source_url=url,
                        table=f"國立東華大學{y}學年度碩士班、碩士學位學程暨碩士在職專班招生考試報名人數統計表",
                        note=note)
@@ -319,8 +370,14 @@ def build():
                 n += f"；原檔為掃描影像無文字層，2026-12-06 依圖片人工判讀(嘉義{toks[0]}、臺北{toks[3]})並經第二次獨立判讀"
         else:
             n = f"一般生報名人數=嘉義+臺北考區一般生相加(表未印一般生合計)；另在職生{job}人，含在職生小計{tot}"
-        n += "；在職生為同一碩士班之另一名額別；僅報名統計，未公布名額/錄取"
-        row = dict(code="ccu", program=prog, year=y, quota="", applicants=gen, admitted="",
+        q = ""
+        if (y, prog) in CCU_QUOTA:
+            q, qj = CCU_QUOTA[(y, prog)]
+            n += "；在職生為同一碩士班之另一名額別；僅報名統計，未公布錄取"
+            n += f"；quota={y}簡章一般生招生名額({CCU_BURL}，官網「歷年簡章 僅供參考」版)，另在職生名額{qj}名；簡章名額未含甄試缺額回流"
+        else:
+            n += "；在職生為同一碩士班之另一名額別；僅報名統計，未公布名額/錄取；當年簡章官網已下架，名額未填"
+        row = dict(code="ccu", program=prog, year=y, quota=q, applicants=gen, admitted="",
                    admit_rate="", min_score="", source_url=CCU_BASE.format(y), table=CCU_TITLE[y], note=n)
         out.append((row, ("admstats_ccu", f"gs{y}.txt", rx, toks, 0) if rx else None))
 
@@ -382,6 +439,8 @@ def verify(root):
             bad += 1
             print("MISMATCH", row["code"], row["year"], row["program"], toks, "hits:", len(hits))
     bad += verify_nthu_quota(root)
+    bad += verify_ndhu_quota(root)
+    bad += verify_brochure_quota(root)
     print("verify:", "OK" if bad == 0 else f"{bad} mismatches")
     return bad
 
@@ -398,6 +457,51 @@ def verify_nthu_quota(root):
         if want not in exam:
             bad += 1
             print("MISMATCH nthu quota", y, g, want, exam)
+    return bad
+
+
+def verify_ndhu_quota(root):
+    """Brochure 分則: 系所名稱 line, then 組別 <group>, then 招生名額 一般生：N 名."""
+    bad = 0
+    for y, qs in NDHU_QUOTA.items():
+        text = open(os.path.join(root, "admstats_ndhu", f"r{y}.txt"), encoding="utf-8").read()
+        lines = [re.sub(r"[\s\u00ad\u200b-\u200f\ufeff]+", "", l) for l in unicodedata.normalize("NFKC", text).split("\n")]
+        for i, g in enumerate(NDHU_QUOTA_GROUP):
+            want = f"招生名額一般生:{qs[i]}名,在職生:0名"  # NFKC turns ：，into :,
+            ok = any(lines[j] == "系所名稱諮商與臨床心理學系碩士班" and f"組別{g}" in lines[j:j + 4]
+                     and want in lines[j:j + 6] for j in range(len(lines)))
+            if not ok:
+                bad += 1
+                print("MISMATCH ndhu quota", y, g, want)
+    return bad
+
+
+def _clean_lines(path):
+    text = unicodedata.normalize("NFKC", open(path, encoding="utf-8").read())
+    return [re.sub(r"[\s\u00ad\u200b-\u200f\ufeff]+", "", l) for l in text.split("\n")]
+
+
+def verify_brochure_quota(root):
+    """ntnu: heading line, then the first 一般生 line within 4 lines, value at column idx.
+    ccu: 系所組別<program>, then 招生名額一般生N名在職生M名 within 3 lines."""
+    bad = 0
+    for (y, prog), (q, f, head, idx) in NTNU_QUOTA.items():
+        lines = _clean_lines(os.path.join(root, "quota_ntnu_brochure", f + ".txt"))
+        ok = False
+        for j, l in enumerate(lines):
+            if l == head:
+                got = next((re.findall(r"一般生(\d+)名", m) for m in lines[j + 1:j + 5] if "一般生" in m), [])
+                ok = ok or (len(got) > idx and got[idx] == str(q))
+        if not ok:
+            bad += 1
+            print("MISMATCH ntnu quota", y, prog, q)
+    lines = _clean_lines(os.path.join(root, "quota_ccu_brochure", "b115.txt"))
+    for (y, prog), (q, qj) in CCU_QUOTA.items():
+        want = f"招生名額一般生{q}名在職生{qj}名"
+        if not any(l == "系所組別" + prog and any(m.startswith(want) for m in lines[j + 1:j + 4])
+                   for j, l in enumerate(lines)):
+            bad += 1
+            print("MISMATCH ccu quota", y, prog, want)
     return bad
 
 

@@ -168,3 +168,9 @@
 | utaipei | 115 | 教育心理組 | 7 | 「教育心理組 7」（在「心理與諮商學系碩士班」下） |
 | utaipei | 115 | 諮商組 | 263 | 「諮商組 263」 |
 | utaipei | 115 | （表頭） | — | 「報名人次 (通過報考資格審核)」 |
+
+## 名額（quota）來源：各年簡章（2026-12-06 補）
+
+- 師大：`https://www.aa.ntnu.edu.tw/uploads/bulletin_file/file/` 之下的 112 公告版、113／114 碩甄遞補缺額流用版、115 公告版（完整網址見 `scripts/admission_stats.py` 的 `NTNU_BURL`）。
+- 中正：`https://exams.ccu.edu.tw/var/file/32/1032/img/1131/s1_115history.pdf`（歷年簡章，僅供參考）。
+- 東華：歷史資料頁上 111、112（`/var/file/104/1104/img/4047/{111,112}mas_reg.pdf`）、114、115 的簡章連結（見 `NDHU_REG`）。
