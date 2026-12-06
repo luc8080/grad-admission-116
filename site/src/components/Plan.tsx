@@ -323,8 +323,8 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
           }) : <p>清單中的系所都不考筆試。</p>}
           {own && days.length > 0 && <div class="ecard" id="card"><h3>應試卡</h3>
             {ps.filter(p => bl.some(b => b.id === p.id)).map(p => <fieldset class="ec-row"><legend>{p.s} {p.p}</legend>
-              <label>試場<input maxLength={60} placeholder="例：綜合大樓 302" value={cards[p.k]?.room || ''} onChange={e => writeCard(p.k, { ...cards[p.k], room: (e.target as HTMLInputElement).value })} /></label>
-              <label>准考證號<input maxLength={30} inputMode="text" value={cards[p.k]?.no || ''} onChange={e => writeCard(p.k, { ...cards[p.k], no: (e.target as HTMLInputElement).value })} /></label></fieldset>)}
+              <label>試場<input maxLength={60} placeholder="例：綜合大樓 302" value={cards[p.k]?.room || ''} onInput={e => writeCard(p.k, { ...cards[p.k], room: (e.target as HTMLInputElement).value })} /></label>
+              <label>准考證號<input maxLength={30} inputMode="text" value={cards[p.k]?.no || ''} onInput={e => writeCard(p.k, { ...cards[p.k], no: (e.target as HTMLInputElement).value })} /></label></fieldset>)}
             <div class="tools"><button class="btn" onClick={() => { document.body.classList.add('print-card'); addEventListener('afterprint', () => document.body.classList.remove('print-card'), { once: true }); setTimeout(() => print(), 50); }}>列印應試卡</button><span class="meta tools-note">只存在這台裝置</span></div></div>}
         </section>),
     cost: (<section class="sec" id="cost"><h2>報考花費</h2>

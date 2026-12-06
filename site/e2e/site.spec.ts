@@ -564,7 +564,12 @@ test('the exam card keeps the room typed in and prints it', async ({ page }) => 
   await page.reload();
   const room = page.locator('#card input').first();
   await room.fill('綜合三館 302');
-  await room.blur();
+  // A re-render while the box still has focus (scrolling moves the section bar, the clock ticks every minute)
+  // used to put the old value back before it was saved: typing must be saved as it happens, no blur needed.
+  await page.mouse.wheel(0, 3000);
+  await page.mouse.wheel(0, -6000);
+  await page.waitForTimeout(300);
+  await expect(room).toHaveValue('綜合三館 302');
   await page.reload();
   await expect(page.locator('#card input').first()).toHaveValue('綜合三館 302');
   await expect(page.locator('.pcard')).toContainText('綜合三館 302');
