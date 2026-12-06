@@ -26,9 +26,11 @@ export function onSelection(fn: () => void) {
   window.addEventListener('storage', h);
   return () => { window.removeEventListener(EVT, h); window.removeEventListener('storage', h); };
 }
-export function toggleKey(sampleKeys: string[], k: string) {
-  const cur = readSelection(sampleKeys).keys;
-  writeSelection(cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]);
+/** Add or remove one group. Says which it was, the new count, whether it was saved, and the list before, for undo. */
+export function toggleKey(sampleKeys: string[], k: string): { added: boolean; n: number; ok: boolean; prev: string[] } {
+  const prev = readSelection(sampleKeys).keys, added = !prev.includes(k);
+  const next = added ? [...prev, k] : prev.filter(x => x !== k);
+  return { added, n: next.length, ok: writeSelection(next), prev };
 }
 
 // Chosen 考區 per program (only for programs whose brochure offers more than one exam site), this browser only.
@@ -40,11 +42,14 @@ export function readSites(): Record<string, string> {
     return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, c]) => typeof c === 'string')) as Record<string, string> : {};
   } catch { return {}; }
 }
-export function writeSite(k: string, city: string) {
+/** Save one 考區 (empty clears it); false when the browser refuses storage. */
+export function writeSite(k: string, city: string): boolean {
   const s = readSites();
   if (city) s[k] = city; else delete s[k];
-  try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch { /* private mode */ }
+  let ok = true;
+  try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch { ok = false; }
   window.dispatchEvent(new CustomEvent(SEVT));
+  return ok;
 }
 export function mergeSites(z: Record<string, string>): boolean {
   let ok = true;

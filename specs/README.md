@@ -15,6 +15,8 @@
 | [ticket-query](ticket-query.md) | done | QUERY | `progress.ts` 的 `tasksOf`、`model.ts` 的 `upcomingEvents`／`ticketHint`、`ics.ts`、`load.ts`、`s/[code].astro` |
 | [step-links](step-links.md) | done | LINK | `modes.ts`（新）、`Plan.tsx` 的 `linkOf`、`progress.ts` 的 `tasksOf`、`load.ts` |
 | [plan-phase](plan-phase.md) | done | PLAN | `Plan.tsx`、`model.ts` 的 `listPhase`／`foldedOf`、`store.ts`（`ga116.subscribed`） |
+| [undo-toast](undo-toast.md) | approved | TOAST | `toast.ts`（新）、`Toast.tsx`（新）、`Base.astro`、`store.ts` 的 `toggleKey`、`Plan.tsx` |
+| [add-flow](add-flow.md) | approved | ADD | `AddButton.tsx`、`s/[code].astro`、`p/[k].astro`、`Subjects.tsx`、`Compare.tsx`、`List.tsx` |
 | [exam-site](exam-site.md) | done | SITE | `model.ts` 的 `siteText`／`siteBase`／`siteNote`、`load.ts` 的 `siteRowError`、`p/[k].astro`、`Plan.tsx` |
 
 狀態：`draft`（訪談中或待核准）→ `approved`（可以開始實作）→ `done`（已上線，而且 `/verify-spec` 全數通過）。

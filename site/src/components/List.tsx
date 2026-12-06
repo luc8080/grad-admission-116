@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useNow, useSelection, useToday } from '../lib/hooks';
-import { toggleKey } from '../lib/store';
+import { toggleWithToast } from '../lib/toast';
 import { FieldTag, ProgramName } from './Visual';
 import { type Data, type Program, FIELDS, REGIONS, daysBetween, deadlineEnd, matches, fspan, md, pd, phaseOf, regState, registrationOf, seasonDays, seasonPos, span, tm } from '../lib/model';
 
@@ -102,14 +102,15 @@ export default function List({ data, buildDate, sampleKeys, bg = {}, apps = {} }
         <i class="tdy" style={{ left: `${seasonPos(today)}%` }} />
         {at(p.we, 'we', '筆試')}{at(p.wr, 'wr', '初試放榜')}{at(p.iv, 'iv', '口試')}{at(p.fr, 'fr', '放榜')}
       </div>
-      <button class={`iadd${on ? ' on' : ''}`} aria-pressed={on} aria-label={`將 ${name} ${on ? '移出' : '加入'}我的清單`} title={on ? '移出我的清單' : '加入我的清單'} onClick={() => toggleKey(sampleKeys, p.k)}>
+      <button class={`iadd${on ? ' on' : ''}`} aria-pressed={on} aria-label={`將 ${name} ${on ? '移出' : '加入'}我的清單`} title={on ? '移出我的清單' : '加入我的清單'} onClick={() => toggleWithToast(sampleKeys, p.k, name)}>
         <span class="ic" aria-hidden="true">{on ? '✓' : '＋'}</span><span class="tx">{on ? '已加入清單' : '加入清單'}</span></button>
     </article>;
   };
 
   return <main class="wrap" id="main">
     <h1>系所列表</h1>
-    <p class="lede" role="status">共 {data.P.length} 組，符合條件 <b class="n" style="color:var(--ink);font-size:20px">{ps.length}</b> 組。名額為一般生名額。</p>
+    <p class="lede"><span role="status">共 {data.P.length} 組，符合條件 <b class="n" style="color:var(--ink);font-size:20px">{ps.length}</b> 組。名額為一般生名額。</span>
+      {sel.keys.length >= 2 && <a class="cmp-mine" href={`/compare#l=${sel.keys.slice(0, 4).join('-')}`}>比較清單裡的 {Math.min(sel.keys.length, 4)} 組</a>}</p>
     <div class="filters">
       <div class="frow">
         <input type="search" id="q" placeholder="搜尋學校、系所、城市" value={F.q} aria-label="搜尋" onInput={e => set({ q: (e.target as HTMLInputElement).value }, false)} />

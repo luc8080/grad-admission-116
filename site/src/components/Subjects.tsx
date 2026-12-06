@@ -1,6 +1,7 @@
 // Pick the subjects you are preparing; see which programs that covers fully, and which need one more.
 import { useEffect, useState } from 'preact/hooks';
 import { FieldTag, ProgramName } from './Visual';
+import AddButton from './AddButton';
 import type { Field } from '../lib/model';
 
 type Row = { k: string; s: string; p: string; f: string; topics: string[]; subjects: string[] };
@@ -10,7 +11,7 @@ const PRESETS: [string, string[]][] = [
   ['普心＋研究法＋臨床', ['普通心理學', '研究法與統計', '臨床與變態']],
 ];
 
-export default function Subjects({ rows, topics, notes }: { rows: Row[]; topics: string[]; notes: Record<string, string> }) {
+export default function Subjects({ rows, topics, notes, sampleKeys = [] }: { rows: Row[]; topics: string[]; notes: Record<string, string>; sampleKeys?: string[] }) {
   const [sel, setSel] = useState<string[]>([]);
   useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (t) setSel(t.split(',').filter(x => topics.includes(x))); }, []);
   const set = (n: string[]) => {
@@ -25,7 +26,8 @@ export default function Subjects({ rows, topics, notes }: { rows: Row[]; topics:
   const one = written.filter(r => missing(r).length === 1);
   const count = (t: string) => written.filter(r => r.topics.includes(t)).length;
 
-  const item = (r: Row, extra?: string) => <li data-f={r.f}>
+  const item = (r: Row, extra?: string) => <li data-f={r.f} class="sj-row">
+    <AddButton k={r.k} name={`${r.s} ${r.p}`} sampleKeys={sampleKeys} variant="round" />
     <div><a href={`/p/${r.k}`}>{r.s} <ProgramName name={r.p} /></a> <FieldTag f={r.f as Field} />{extra && <span class="badge b-mut" style="margin-left:6px">還要準備：{extra}</span>}</div>
     <div class="meta">筆試：{r.subjects.join('、')}</div>
   </li>;

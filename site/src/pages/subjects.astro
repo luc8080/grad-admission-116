@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Subjects from '../components/Subjects.tsx';
 import { TOPICS, TOPIC_NOTE, programTopics } from '../lib/subjects';
+import { loadData } from '../lib/load';
+import { sampleKeysOf } from '../lib/sample';
 const rows = programTopics();
 const nWritten = rows.filter(r => r.topics.length).length;
 const none = rows.filter(r => !r.topics.length);
@@ -12,7 +14,7 @@ const none = rows.filter(r => !r.topics.length);
     <p class="ph-sub">準備同一套科目，可以報考哪幾組？</p>
   </div></div></div></section>
   <main class="wrap" id="main">
-    <Subjects client:load rows={rows} topics={[...TOPICS]} notes={TOPIC_NOTE} />
+    <Subjects client:load rows={rows} topics={[...TOPICS]} notes={TOPIC_NOTE} sampleKeys={sampleKeysOf(loadData())} />
     <section class="sec" id="no-exam">
       <h2>不考筆試<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{none.length} 組</span></h2>
       <ul class="plist glist">{none.map(r => <li><a href={`/p/${r.k}`}>{r.s} {r.p}</a></li>)}</ul>

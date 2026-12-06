@@ -111,7 +111,7 @@ test('program pages are indexable with dates and structured data', async ({ page
   await expect(page.locator('.route')).toContainText('1/30');
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || '{}');
   expect(ld['@graph'][0].startDate).toBe('2027-01-30');
-  await page.getByRole('button', { name: /加入我的清單|已加入清單/ }).click();
+  await page.locator('.ph-act').getByRole('button', { name: /加入我的清單|已加入清單/ }).click();
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
@@ -582,7 +582,7 @@ test('WAIT-07 WAIT-09 marking 備取 shows the waitlist registration and what to
   await expect(page.locator('#offers')).toContainText('若備取：免登記，等學校通知');
   await expect(page.locator('#offers')).not.toContainText('遞補上');
   await page.locator('#offers tr').filter({ hasText: '中原' }).locator('select.st-pick').selectOption('wait');
-  await expect(page.locator('#offers [role=status]')).toContainText('中原的遞補步驟');
+  await expect(page.locator('.toast')).toContainText('中原的遞補步驟');
   await expect(page.locator('#offers tr').filter({ hasText: '中原' })).toContainText('遞補上、報到後改標「已報到」');
   await page.locator('#progress').getByRole('button', { name: /顯示其餘/ }).click();
   await expect(page.locator('#progress')).toContainText('正、備取生網路登錄就讀意願');
@@ -690,7 +690,7 @@ test('PLAN-14 once results are out, an unmarked group gets a row to mark it', as
   await expect(page.locator('.res-todo')).toContainText('3/12');
   await page.getByLabel(/^標記 中正 .*的結果$/).selectOption({ label: '正取' });
   await expect(page.locator('.res-todo')).toHaveCount(0);
-  await expect(page.locator('.todo-msg')).toContainText('報到步驟已加進備考進度');
+  await expect(page.locator('.toast')).toContainText('報到步驟已加進備考進度');
   expect(await page.evaluate(() => localStorage.getItem('ga116.status'))).toContain('admit');
 });
 
@@ -734,4 +734,151 @@ test('PLAN-18 PLAN-19 on a phone the list comes after the sections, and the sche
   expect(list!.y).toBeGreaterThan(main!.y);
   await page.getByRole('button', { name: '帶走這份清單' }).click();
   await expect(page.locator('#take').getByRole('button', { name: '列印考程表' })).toBeVisible();
+});
+
+test('TOAST-01 adding from the list says so, links to the list, and undo takes it out again', async ({ page }) => {
+  await page.goto('/list?q=嘉義');
+  await page.locator('.iadd').first().click();
+  const t = page.locator('.toast');
+  await expect(t).toContainText('已加入');
+  await expect(t).toContainText('清單共 1 組');
+  await expect(t.getByRole('link', { name: '看清單' })).toHaveAttribute('href', '/plan');
+  await t.getByRole('button', { name: '復原' }).click();
+  await expect(page.locator('nav .cnt')).toHaveCount(0);
+  await expect(t).not.toHaveClass(/show/);
+  // Undo reverses only this group: one added meanwhile (another tab) stays.
+  await page.locator('.iadd').first().click();
+  await page.evaluate(() => { const l = JSON.parse(localStorage.getItem('ga116.sel')!); localStorage.setItem('ga116.sel', JSON.stringify([...l, 'ntu0488c'])); });
+  await page.locator('.toast').getByRole('button', { name: '復原' }).click();
+  expect(await page.evaluate(() => localStorage.getItem('ga116.sel'))).toBe('["ntu0488c"]');
+});
+
+test('TOAST-02 TOAST-08 removing on my list can be undone, back in its place with its 考區', async ({ page }) => {
+  await myList(page, ['ccu65b03', 'ntu0488c', 'nthu6487f'], '2026-12-06T10:00:00');
+  await page.evaluate(() => localStorage.setItem('ga116.site', JSON.stringify({ ntu0488c: '台南' })));
+  await page.reload();
+  await page.getByRole('button', { name: /^將 台大 .*移出清單$/ }).click();
+  const t = page.locator('.toast');
+  await expect(t).toContainText('已移出台大');
+  await expect(t.getByRole('link', { name: '看清單' })).toHaveCount(0);
+  await expect(page.locator('.mine li')).toHaveCount(2);
+  await t.getByRole('button', { name: '復原' }).click();
+  await expect(page.locator('.mine li')).toHaveCount(3);
+  await expect(page.locator('.mine li').nth(1)).toContainText('台大');
+  await expect(page.locator('.a-list').getByLabel(/^台大 .*筆試考區$/)).toHaveValue('台南');
+});
+
+test('TOAST-03 the travel fix can be undone', async ({ page }) => {
+  await myList(page, ['ncku08375', 'nthu6487f'], '2026-12-06T10:00:00');
+  await page.locator('.todo button', { hasText: '改選台北考區' }).click();
+  await expect(page.locator('#travel')).toHaveCount(0);
+  await expect(page.locator('.toast')).toContainText('改選台北考區');
+  await page.locator('.toast').getByRole('button', { name: '復原' }).click();
+  await expect(page.locator('#travel')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('ga116.site'))).toBe('{}');
+});
+
+test('TOAST-04 marking a result can be undone, and 備考進度 follows', async ({ page }) => {
+  await myList(page, ['nthu6487f'], '2026-12-06T10:00:00');
+  await page.locator('#offers').getByLabel(/的結果$/).selectOption({ label: '正取' });
+  await expect(page.locator('.toast')).toContainText('報到步驟已加進備考進度');
+  const more = page.locator('#progress').getByRole('button', { name: /顯示其餘/ });
+  if (await more.isVisible()) await more.click();
+  await expect(page.locator('#progress')).toContainText('完成錄取報到');
+  await page.locator('.toast').getByRole('button', { name: '復原' }).click();
+  await expect(page.locator('#offers').getByLabel(/的結果$/)).toHaveValue('');
+  await expect(page.locator('#progress')).not.toContainText('完成錄取報到');
+  expect(await page.evaluate(() => localStorage.getItem('ga116.status'))).toBe('{}');
+});
+
+test('TOAST-05 a newer toast replaces the older one, goes after 6 seconds, and stays while focused', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-06T10:00:00+08:00') });
+  await page.goto('/list?q=嘉義');
+  await page.locator('.iadd').nth(0).click();
+  await page.locator('.iadd').nth(1).click();
+  await expect(page.locator('.toast')).toContainText('清單共 2 組');
+  await expect(page.locator('.toast')).toHaveCount(1);
+  await page.clock.runFor(6500);
+  await expect(page.locator('.toast')).not.toHaveClass(/show/);
+  await page.locator('.iadd').nth(0).click();
+  await page.locator('.toast').getByRole('button', { name: '復原' }).focus();
+  await page.clock.runFor(8000);
+  await expect(page.locator('.toast')).toHaveClass(/show/);
+});
+
+test('TOAST-06 on a phone the toast sits above the bottom tabs', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await page.goto('/list?q=嘉義');
+  await page.locator('.iadd').first().click();
+  const t = await page.locator('.toast').boundingBox(), nav = await page.locator('nav[aria-label="主選單"]').boundingBox();
+  expect(t!.y + t!.height).toBeLessThanOrEqual(nav!.y);
+});
+
+test('TOAST-07 when the browser will not save, adding says so and offers no undo', async ({ page }) => {
+  await page.goto('/list?q=嘉義');
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; });
+  await page.locator('.iadd').first().click();
+  await expect(page.locator('.toast')).toContainText('無法儲存清單');
+  await expect(page.locator('.toast').getByRole('button', { name: '復原' })).toHaveCount(0);
+});
+
+test('ADD-01 school page cards are shown, each adds its group without leaving, and the name opens the program', async ({ page }) => {
+  await page.goto('/s/ntu');
+  const cards = page.locator('.scard');
+  await expect(cards.first()).toBeVisible();
+  await cards.first().getByRole('button', { name: /加入我的清單$/ }).click();
+  await expect(page).toHaveURL(/\/s\/ntu$/);
+  await expect(page.locator('nav .cnt')).toHaveText('1');
+  await cards.first().locator('.pc-link').click();
+  await expect(page).toHaveURL(/\/p\//);
+});
+
+test('ADD-02 subjects results each have an add button', async ({ page }) => {
+  await page.goto('/subjects');
+  await page.getByRole('button', { name: '普心＋研究法', exact: true }).click();
+  await page.locator('.sj-row').first().getByRole('button', { name: /加入我的清單$/ }).click();
+  await expect(page.locator('nav .cnt')).toHaveText('1');
+});
+
+test('ADD-03 compare columns add to the list; 移除 only leaves the comparison', async ({ page }) => {
+  await page.goto('/compare#l=ntu0488c-ccu65b03');
+  await page.getByRole('button', { name: /^將 台大 .*加入我的清單$/ }).click();
+  await expect(page.getByRole('button', { name: /^將 台大 .*移出我的清單$/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /^從比較移除 台大/ }).click();
+  await expect(page.locator('nav .cnt')).toHaveText('1');
+});
+
+test('ADD-04 ADD-07 sibling programs on a program page each have their own add button', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  const btns = page.locator('.plist.sib .gadd');
+  expect(await btns.count()).toBeGreaterThan(1);
+  const names = await btns.evaluateAll(bs => bs.map(b => b.getAttribute('aria-label')));
+  expect(new Set(names).size).toBe(names.length);
+  for (const n of names) expect(n).toMatch(/^將 台大 .+加入我的清單$/);
+  await btns.first().click();
+  await expect(page.locator('nav .cnt')).toHaveText('1');
+});
+
+test('ADD-05 on a phone the program page keeps an add bar once the top button scrolls away', async ({ page, isMobile }) => {
+  await page.goto('/p/ntu0488c');
+  const bar = page.locator('.sticky-add');
+  if (!isMobile) { await expect(bar).toBeHidden(); return; }
+  await expect(bar).toBeHidden();
+  await page.evaluate(() => scrollTo(0, 1500));
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: /^加入清單：台大/ }).click();
+  await expect(page.locator('nav .cnt')).toHaveText('1');
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(bar).toBeHidden();
+});
+
+test('ADD-06 the list links to comparing my list once it has two groups', async ({ page }) => {
+  await page.goto('/list');
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ntu0488c'])));
+  await page.reload();
+  await expect(page.locator('.cmp-mine')).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ntu0488c', 'ccu65b03'])));
+  await page.reload();
+  await expect(page.locator('.cmp-mine')).toHaveAttribute('href', '/compare#l=ntu0488c-ccu65b03');
+  await expect(page.locator('.cmp-mine')).toHaveText('比較清單裡的 2 組');
 });

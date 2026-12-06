@@ -4,6 +4,7 @@ import '@fontsource-variable/noto-sans-tc/wght.css';
 import '@fontsource/noto-serif-tc/700.css';
 import '../styles/global.css';
 import NavCount from '../components/NavCount.tsx';
+import Toast from '../components/Toast.tsx';
 import { loadData } from '../lib/load';
 import { sampleKeysOf } from '../lib/sample';
 import { LAST_UPDATE, N_FIX } from '../lib/log';
@@ -62,6 +63,7 @@ const nav = [
     </nav>
   </div></header>
   <slot />
+  <Toast client:load />
   <footer><div class="wrap fgrid">
     <div class="fbrand">
       <b>心理碩士班考季</b>

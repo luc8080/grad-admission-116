@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useSelection } from '../lib/hooks';
 import { FieldTag, ProgramName } from './Visual';
+import AddButton from './AddButton';
 import type { CompareRow } from '../lib/compare';
 import type { Field } from '../lib/model';
 
@@ -46,7 +47,8 @@ export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; samp
         <thead><tr><th scope="col" class="cmp-h">項目</th>{cols.map(r => <th scope="col" data-f={r.f}>
           <div class="meta">{r.s} {r.city} <FieldTag f={r.f as Field} /></div>
           <a href={`/p/${r.k}`} class="cmp-name"><ProgramName name={r.p} /></a>
-          <button class="linkbtn" onClick={() => set(cur.filter(k => k !== r.k))} aria-label={`從比較移除 ${r.s} ${r.p}`}>移除</button>
+          <div class="cmp-acts"><AddButton k={r.k} name={`${r.s} ${r.p}`} sampleKeys={sampleKeys} variant="round" />
+            <button class="linkbtn" onClick={() => set(cur.filter(k => k !== r.k))} aria-label={`從比較移除 ${r.s} ${r.p}`}>移除</button></div>
         </th>)}</tr></thead>
         <tbody>{ROWS.map(([f, label]) => <tr><th scope="row" class="cmp-h">{label}</th>{cols.map(r => <td class={f === 'q' || f === 'reg' || f === 'we' || f === 'wr' || f === 'iv' || f === 'fr' ? 'n' : ''}>
           {r[f]}{f === 'bg' && r.bgNote && <div class="meta">{r.bgNote}</div>}</td>)}</tr>)}</tbody>

@@ -7,6 +7,8 @@ import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
 import EnrolRules from '../../components/EnrolRules.astro';
 import ShareBar from '../../components/ShareBar.tsx';
+import AddButton from '../../components/AddButton.tsx';
+import { sampleKeysOf } from '../../lib/sample';
 import { MSN, QUERY_HINT, isQuery, ticketTitle, ticketWin, dLabel, msWhen, type School, fd, fspan, pd, startOfDay, taipeiNow, tm } from '../../lib/model';
 
 export function getStaticPaths() {
@@ -45,12 +47,13 @@ const regEnd = reg && pd(reg.en);
     <div class="dgrid">
       <div>
         <h2>系所組</h2>
-        <div class="pcards">{ps.map(p => (
-          <a class="pcard" href={`/p/${p.k}`} data-f={p.f}>
-            <div class="pc-top"><FieldTag f={p.f} /><span class="meta">名額 <b class="n">{p.q.replace('公費', '公費 ')}</b></span></div>
-            <h3><ProgramName name={p.p} /></h3>
+        <div class="scards">{ps.map(p => (
+          <div class="scard" data-f={p.f}>
+            <div class="pc-top"><FieldTag f={p.f} /><span class="meta">名額 <b class="n">{p.q.replace('公費', '公費 ')}</b></span>
+              <span class="pc-add"><AddButton client:idle k={p.k} name={`${p.s} ${p.p}`} sampleKeys={sampleKeysOf(data)} variant="round" /></span></div>
+            <h3><a class="pc-link" href={`/p/${p.k}`}><ProgramName name={p.p} /></a></h3>
             <Route stations={stationsOf(p, data)} today={today} compact />
-          </a>
+          </div>
         ))}</div>
         <EnrolRules code={s.code} school={s.s} style="margin-top:28px" />
       </div>

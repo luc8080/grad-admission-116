@@ -3,7 +3,7 @@ import SeasonChart from './SeasonChart';
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useCards, useNow, useSelection, useSites, useStatus, useToday } from '../lib/hooks';
-import { type Card, type Status, STATUS_LABEL, listId, mergeSites, mergeStatus, readSelection, readSubscribed, restore, snapshot, toggleKey, writeCard, writeSelection, writeSite, writeStatus, writeSubscribed } from '../lib/store';
+import { type Card, type Status, STATUS_LABEL, listId, mergeSites, mergeStatus, readSelection, readSubscribed, restore, snapshot, writeCard, writeSelection, writeSite, writeStatus, writeSubscribed } from '../lib/store';
 import { type Move, decodeMove, encodeMove } from '../lib/move';
 import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
 import type { Fee } from '../lib/fees';
@@ -11,6 +11,7 @@ import type { ActionKind, ActionLink } from '../lib/load';
 import { costOf } from '../lib/cost';
 import type { Region } from '../lib/model';
 import { buildIcs } from '../lib/ics';
+import { SAVE_FAIL, notify, toggleWithToast } from '../lib/toast';
 import { lastText, waitFor, waitLine } from '../lib/waitlist';
 import { type ModeStep, stepLink } from '../lib/modes';
 import { type Data, type FoldKey, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, foldedOf, listPhase, md, overlaps, ivClashes, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
@@ -44,7 +45,6 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   // 帶走這份清單: one panel for sharing, moving to another device and the calendar (opened by its button or #share/#move/#subscribe).
   const [take, setTake] = useState<'' | 'share' | 'move' | 'cal'>('');
   const [gNote, setGNote] = useState(false);
-  const [stMsg, setStMsg] = useState<{ at: 'todo' | 'offers'; text: string }>({ at: 'offers', text: '' });
   // The list the calendar subscription was made for; null when this browser never subscribed (specs/plan-phase.md PLAN-16).
   const [subbed, setSubbed] = useState<string | null>(null);
   useEffect(() => { setSubbed(readSubscribed()); }, []);
@@ -244,7 +244,9 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const rvMine = (p: Program, stage: string) => (status[p.k] === 'out1' && stage === '初試') || ((status[p.k] === 'out' || status[p.k] === 'wait') && stage === '最終');
   const rvWhen = (st: string, en: string) => st ? `${rd(st)}–${rd(en)}`.replace(/^(\d+\/\d+)( [\d:]+)?–\1 /, '$1$2–') : `${rd(en)} 前`;
   // Pressing the suggestion (in 要處理的事 only) records the 考區 that avoids the trip; the select in 清單 undoes it.
-  const fixBtn = (t: (typeof tr)[number]) => t.fix ? <button class="btn sm" onClick={() => t.fix!.forEach(f => writeSite(byId[f.id].k, f.city))}>{t.fix.map(f => `${nm(byId[f.id])}改選${f.city}考區`).join('、')}</button> : null;
+  const fixBtn = (t: (typeof tr)[number]) => t.fix ? <button class="btn sm" onClick={() => { const before = t.fix!.map(f => [byId[f.id].k, sites[byId[f.id].k] || ''] as const);
+    if (!t.fix!.map(f => writeSite(byId[f.id].k, f.city)).every(Boolean)) { notify({ text: SAVE_FAIL }); return; }
+    notify({ text: t.fix!.map(f => `${nm(byId[f.id])}改選${f.city}考區`).join('、'), undo: () => before.forEach(([k, c]) => writeSite(k, c)) }); }}>{t.fix.map(f => `${nm(byId[f.id])}改選${f.city}考區`).join('、')}</button> : null;
   // After a result is marked, say once what changed in 備考進度 instead of explaining it in advance.
   const statusMsg = (p: Program, v: Status | '') => {
     const hasRv = (data.R || []).some(r => r.k === p.k);
@@ -252,6 +254,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
       : v === 'wait' ? `${p.s}的遞補步驟${hasRv ? '與成績複查期限' : ''}已加進備考進度。`
       : v === 'out' || v === 'out1' ? `${p.s}之後用不到的步驟已收起${hasRv ? '，成績複查期限已加進備考進度' : ''}。`
       : v === 'declined' ? `${p.s}之後的步驟已收起。` : ''; };
+  // Every result change says what it did, with undo back to the mark before (specs/undo-toast.md TOAST-04).
+  const markResult = (p: Program, v: Status | '') => { const before = status0[p.k] || '';
+    if (!writeStatus(p.k, v)) { notify({ text: SAVE_FAIL }); return; }
+    notify({ text: statusMsg(p, v) || `${p.s} ${p.p}標為${v ? STATUS_LABEL[v] : '還沒放榜'}`, undo: () => { writeStatus(p.k, before); } }); };
   const S: Record<string, preact.JSX.Element | false | null> = {
     season: (ps.length > 1 && <section class="sec" id="season"><h2>整季總覽</h2>
           <SeasonChart data={data} ps={ps} clashes={cl} rows={of.rows} squeezes={of.squeezes} today={today} /></section>),
@@ -361,10 +367,9 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
                 {r.later.map(m => { const e = deadlineEnd(m.en || m.st)!; return <div class="meta">之後還要：<span class="n">{fd2(e)}{!(e.getHours() === 23 && e.getMinutes() === 59) && ` ${hhmm(e)}`}</span> {m.n}</div>; })}</> : <span class="meta">簡章未載明，依錄取通知</span>}
                 {!out(r.p) && (() => { const w = waitFor(r.p, data.W); const l = lastText(w.last); return <div class="meta">{waitLine(w)}{l && `；${l}`}</div>; })()}
                 {status[r.p.k] === 'wait' && <div class="meta">備取看「若備取」這一行。</div>}</td>
-              {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => { const v = (e.target as HTMLSelectElement).value as Status | ''; writeStatus(r.p.k, v); setStMsg({ at: 'offers', text: statusMsg(r.p, v) }); }}>
+              {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => { const v = (e.target as HTMLSelectElement).value as Status | ''; markResult(r.p, v); }}>
                 <option value="">還沒放榜</option>{statusOpts(r.p).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select>
                 {status[r.p.k] === 'wait' && <div class="meta wait-tip">遞補上、報到後改標「已報到」</div>}</td>}</tr>)}</tbody></table></div>
-          {own && stMsg.at === 'offers' && stMsg.text && <p class="meta" role="status">{stMsg.text}</p>}
           {ps.some(p => rules[p.c]?.length) && <details class="ch-table"><summary>各校報到、遞補與放棄規定</summary>
             {[...new Set(ps.map(p => p.c))].filter(c => rules[c]?.length).map(c => <div class="rules"><h3>{ps.find(p => p.c === c)!.s}</h3>
               <ul class="plain-ul">{rules[c].map(r => <li><b>{RULE_LABEL[r.item]}</b>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}：{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></div>)}
@@ -400,7 +405,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     const at = fin ? f![0] : two && !st && daysBetween(today, w![0]) <= 0 ? w![0] : null;
     if (!at) continue;
     todo.push(<li class="res-todo"><span class="k">結果</span><span>{p.s} {p.p}　<span class="n">{md(at)}</span> {fin ? '' : '初試'}已放榜</span><span class="todo-b">
-      <select aria-label={`標記 ${p.s} ${p.p} 的結果`} value="" onChange={e => { const v = (e.target as HTMLSelectElement).value as Status; writeStatus(p.k, v); setStMsg({ at: 'todo', text: statusMsg(p, v) }); }}>
+      <select aria-label={`標記 ${p.s} ${p.p} 的結果`} value="" onChange={e => { const v = (e.target as HTMLSelectElement).value as Status; markResult(p, v); }}>
         <option value="">標記結果</option>{statusOpts(p).filter(x => !(fin && x === 'pass1')).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select></span></li>);
   }
   // The calendar subscription is built from the list: once the list changes, the old one no longer matches.
@@ -452,13 +457,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     <nav class="jump pj" aria-label="本頁內容">{openK.map(k => <a href={`#${k}`} aria-current={inView === k ? 'true' : undefined}>{LABEL[k]}</a>)}</nav>
     {own && justDone && <p class="cheer" role="status">「{justDone}」完成了。{nextTask ? '' : '清單上的步驟都完成了，祝考試順利。'}</p>}
     {todo.length > 0 && <ul class="todo" aria-label="要處理的事">{todo}</ul>}
-    {own && stMsg.at === 'todo' && stMsg.text && <p class="meta todo-msg" role="status">{stMsg.text}</p>}
     <div class="planx">
       <div class="a-list">
         <h2>清單</h2>
         <ul class="mine">{raw.map(p => <li>
           <a class="link" href={`/p/${p.k}`} style="color:inherit;text-decoration:none">{p.s} {p.p}</a>
-          {!shared && <button class="btn" onClick={() => toggleKey(sampleKeys, p.k)} aria-label={`將 ${p.s} ${p.p} 移出清單`}>移除</button>}
+          {!shared && <button class="btn" onClick={() => toggleWithToast(sampleKeys, p.k, `${p.s} ${p.p}`)} aria-label={`將 ${p.s} ${p.p} 移出清單`}>移除</button>}
           {!shared && p.ws?.length > 1 && <label class="site-pick">筆試考區
             <select aria-label={`${p.s} ${p.p} 筆試考區`} value={sites[p.k] || ''} onChange={e => writeSite(p.k, (e.target as HTMLSelectElement).value)}>
               <option value="">還沒決定（先以{p.ws[0].city}計算）</option>
