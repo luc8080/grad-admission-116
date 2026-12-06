@@ -929,3 +929,9 @@ test('ENG-08 /subjects and an English-exam program page link to /english', async
   await page.goto('/p/ntu0488c');
   await expect(page.locator('a[href="/english#r-ntu"]')).toBeVisible();
 });
+
+test('ENG-07 past-paper box says the English paper is a common paper and links its types', async ({ page }) => {
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('#papers')).toContainText('英文(A)是全校共同考卷');
+  await expect(page.locator('#papers a[href="/english#t-ntu"]')).toBeVisible();
+});

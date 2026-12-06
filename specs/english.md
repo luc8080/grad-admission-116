@@ -1,6 +1,6 @@
 # 英文考科總覽
 
-狀態：approved｜前綴：ENG｜對應程式：`site/src/pages/english.astro`（新）、`site/src/lib/english.ts`（新）、`load.ts`、`subjects.astro`、`p/[k].astro`
+狀態：done｜前綴：ENG｜對應程式：`site/src/pages/english.astro`（新）、`site/src/lib/english.ts`（新）、`load.ts`、`subjects.astro`、`p/[k].astro`
 
 ## 問題
 有 8 校的心理、諮商類碩士班筆試考英文，但各校的算法差很多：台大、師大和政大臨床組只把英文當門檻，清大、淡江、屏東、暨南則把英文計入總分，政大心理系另外三組既計分也設門檻。題型也不一樣。考生如果要決定英文該準備到什麼程度、準備哪些題型，現在得一校一校翻簡章和考古題。
@@ -46,7 +46,7 @@
 - ENG-04 淡江列寫「計分 20%」（`text/tku.txt:1009–1011`）。屏東列寫「約 16.7%」（`text/nptu.txt:563`）。
 - ENG-05 清大列寫「試題不公開」，而且沒有題型表。
 - ENG-06 每張題型表的每個格子，都對應到 `english_papers.csv` 裡的一列。表下方附官方考古題連結（取自 `past_papers.csv`）。
-- ENG-07 台大、政大英文 B、師大、淡江的列，都標註「全校共同考卷」（`text/ntu.txt:302–303`）。題型表的年份標題直接連到該年的官方考卷檔（`english_papers.csv` 的 `source_url`）；暨南的來源是全校壓縮檔，要註明「全校壓縮檔」。
+- ENG-07 台大、政大英文 B、師大、淡江的列，都標註「全校共同考卷」（`text/ntu.txt:302–303`）。題型表的年份標題直接連到該年的官方考卷檔（`english_papers.csv` 的 `source_url`）；暨南的來源是全校壓縮檔，要註明「全校壓縮檔」。這幾校系所頁的考古題區塊也寫明英文是全校共同考卷、在圖書館共同科目區，並連到 /english 的題型。
 - ENG-08 /subjects 的「英文」分類、有英文考科的系所頁，都有連到 /english 的入口。
 - ENG-09 同一份英文考卷的 `points_total` 加總不等於 100 時，建置失敗。
 - ENG-10 題型表標出每年考卷名稱與 116 年不同的情況：台大 113–115 是英文(B)、116 是英文(A)；政大 113 是英文A、114 起是英文B。
