@@ -11,7 +11,7 @@ export default function AddButton({ k, name, sampleKeys, variant = 'card' }: { k
   if (variant === 'round')
     return <button type="button" class={`gadd${on ? ' on' : ''}`} onClick={onClick} aria-pressed={on} aria-label={`將 ${name} ${on ? '移出' : '加入'}我的清單`} title={on ? '移出我的清單' : '加入我的清單'}>{on ? '✓' : '＋'}</button>;
   if (variant === 'hero')
-    return <button type="button" class={`hbtn${on ? ' on' : ''}`} onClick={onClick} aria-pressed={on}>{on ? '✓ 已加入清單' : '＋ 加入我的清單'}</button>;
+    return <button type="button" class={`hbtn${on ? ' on' : ''}`} onClick={onClick} aria-pressed={on}>{on ? '✓ 已加入清單' : '＋ 加入清單'}</button>;
   if (variant === 'primary')
     return <button type="button" class={`btn${on ? '' : ' pri'}`} onClick={onClick} aria-pressed={on} aria-label={`${on ? '已加入' : '加入清單'}：${name}`}>{on ? '✓ 已加入' : '＋ 加入清單'}</button>;
   return <button type="button" class={`add${on ? ' on' : ''}`} onClick={onClick} aria-pressed={on}>{on ? '✓ 已加入清單' : '＋ 加入清單'}</button>;

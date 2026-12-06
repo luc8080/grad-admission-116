@@ -97,8 +97,8 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           {ph.phase === 'reg' ? <p><span class="n">{data.P.length}</span> 個系所組的報名、筆試、放榜日期與考科配分，整理自 <span class="n">{data.schools.length}</span> 校官方簡章並逐筆核對。免費、免註冊。</p>
             : ph.phase === 'exam' ? <p>報名大多已截止，接下來是列印准考證、查看試場與筆試。還有 <span class="n">{ph.examsAhead}</span> 組的筆試沒考完{ph.firstExam && <>，最近一場在 <span class="n">{md(ph.firstExam)}</span></>}。把要考的系所加入清單，就能看到自己的考程與撞期。</p>
             : <p>筆試已經結束，接下來是初試放榜、口試、正式放榜與報到。加入清單的系所會依日期列出每一步。</p>}
-          <div class="h-cta">{ph.phase === 'reg' || !mine.length ? <a class="btn pri" href={ph.phase === 'reg' ? '/list?sort=reg' : '/list'}>找系所</a> : <a class="btn pri" href="/plan#progress">看我的考程</a>}
-            {!mine.length ? <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看撞期檢查範例</a> : ph.phase === 'reg' && <a class="btn" href="/plan#progress">看我的考程</a>}</div>
+          <div class="h-cta">{ph.phase === 'reg' || !mine.length ? <a class="btn pri" href={ph.phase === 'reg' ? '/list?sort=reg' : '/list'}>找系所</a> : <a class="btn pri" href="/plan#progress">看我的清單</a>}
+            {!mine.length ? <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看範例</a> : ph.phase === 'reg' && <a class="btn" href="/plan#progress">看我的清單</a>}</div>
         </div>
         <div class="h-next">{nx ? <>
           <p class="h-lab">{myUp.some(act) ? '我的清單中，' : ''}{nx.kind === 'deadline' ? '最近的截止' : '下一件事'}</p>
@@ -151,7 +151,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           {g.items.some(d => d.kind === 'deadline' || d.kind === 'after') ? badge(daysBetween(today, g.e)) : soon(daysBetween(today, g.e))}
         </div>)}
         {!dl.length && <p class="meta">目前沒有排定的日期。</p>}
-        {onMine ? <p class="more-row"><a href="/plan#progress">查看完整備考進度 →</a></p>
+        {onMine ? <p class="more-row"><a href="/plan#progress">看我的清單 →</a></p>
           : allUp.some(u => u.kind === 'deadline' && u.label === EVN.registration) && <p class="more-row"><a href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D">依報名截止查看所有尚可報名的系所 →</a></p>}
       </section>
         <section class="tile"><h2>依領域瀏覽</h2><div class="fields">
@@ -167,10 +167,10 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             {nextExam && <div class="next">下一場筆試 <b class="n" style="font-size:20px">{md(nextExam.s![0])}</b>{wk(nextExam.s![0])}，{daysBetween(today, nextExam.s![0])} 天後<br />
               <a href={`/p/${nextExam.p.k}`} style="color:inherit">{nextExam.p.s} {nextExam.p.p}</a>
               <Route stations={stationsOf(nextExam.p, data)} today={today} compact /></div>}
-            <div class="tools"><a class="btn pri" href="/plan#progress">查看備考進度與撞期</a></div>
+            <div class="tools"><a class="btn pri" href="/plan#progress">看我的清單</a></div>
           </> : <>
             <p class="meta" style="margin-top:0">還沒有加入系所。</p>
-            <div class="tools"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div>
+            <div class="tools"><a class="btn pri" href="/list">找系所</a></div>
           </>}
         </section>
         <section class="tile"><h2>加入清單後，會幫你檢查</h2>
@@ -179,8 +179,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <li><b>推薦信截止</b><span class="meta">{nLetters} 組要推薦信，列出封數、誰送出與截止日；簡章有載截止日的，行事曆提前 3 週提醒</span></li>
             <li><b>放榜與報到</b><span class="meta">哪間要先報到、那時哪間還沒放榜，附各校遞補與放棄規定</span></li>
             <li><b>報考花費</b><span class="meta">報名費合計，依出發地算要跑幾趟、住幾晚</span></li>
-          </ul>
-          <div class="tools">{mine.length ? <a class="btn" href="/plan">看我的清單</a> : <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看範例清單</a>}</div></section>
+          </ul></section>
         <a class="tile tlink" href="/subjects"><h2>準備同一套科目，能報哪幾組？</h2><p class="meta" style="margin:0">選你準備的筆試科目，看哪些組的考科都在範圍內。</p><span class="more">依考科找系所 →</span></a>
         <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有一組限定相關科系。哪些要補修，同等學力與在職生規定。</p><span class="more">跨考生與在職者 →</span></a>
         <section class="tile"><h2>尚未公告 116 學年度簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>

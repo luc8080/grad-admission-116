@@ -1,4 +1,5 @@
 ---
+import SubNav from '../components/SubNav.astro';
 import Base from '../layouts/Base.astro';
 import List from '../components/List.tsx';
 import { loadData } from '../lib/load';
@@ -12,5 +13,6 @@ const apps = Object.fromEntries(Object.entries(statsOf()).flatMap(([k, rs]) => {
 const bg = Object.fromEntries(Object.entries(eligibilityOf()).map(([k, e]) => [k, groupOf(e.bg)]));
 ---
 <Base title="系所列表" active="list" description={`${data.P.length} 個心理相關碩士班組的名額與報名、筆試、口試、放榜日期，可依領域、地區、考試方式篩選。`}>
+  <div class="wrap sub-top"><SubNav cur="list" /></div>
   <List client:load data={data} buildDate={ymd(new Date())} sampleKeys={sampleKeysOf(data)} bg={bg} apps={apps} />
 </Base>

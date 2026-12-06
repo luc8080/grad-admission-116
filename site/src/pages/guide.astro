@@ -1,4 +1,5 @@
 ---
+import SubNav from '../components/SubNav.astro';
 import Base from '../layouts/Base.astro';
 import { FieldTag, ProgramName } from '../components/Visual.tsx';
 import { loadData } from '../lib/load';
@@ -18,8 +19,9 @@ const noArt7 = rows.filter(r => r.e.equiv === 'no_art7').length;
 const inServ = rows.filter(r => ['separate', 'shared', 'welcome'].includes(r.e.in_service));
 const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note].filter(Boolean).join('；');
 ---
-<Base title="跨考生與在職者" description={`${rows.length} 個心理、諮商、臨床碩士班對非本科系、同等學力與在職考生的規定：哪些不限科系、哪些錄取後要補修、哪些報考前有條件。`}>
+<Base title="跨考生與在職者" active="list" description={`${rows.length} 個心理、諮商、臨床碩士班對非本科系、同等學力與在職考生的規定：哪些不限科系、哪些錄取後要補修、哪些報考前有條件。`}>
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
+    <SubNav cur="guide" />
     <h1>跨考生與在職者</h1>
     <p class="ph-sub">非心理系畢業、以同等學力報考，或一邊工作一邊準備？這裡整理各系所簡章對背景的規定。</p>
   </div></div></div></section>

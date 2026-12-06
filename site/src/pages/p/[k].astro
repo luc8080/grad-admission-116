@@ -166,7 +166,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
       <aside>
         <div class="tile">
           <h2>撞期檢查與行事曆</h2>
-          <div class="tools" style="margin-top:0"><a class="btn" href="/plan">前往我的清單</a></div>
+          <div class="tools" style="margin-top:0"><a class="btn" href="/plan">看我的清單</a></div>
         </div>
         <div class="tile" style="margin-top:16px"><h2>分享這個系所</h2>
           <ShareBar client:idle url={new URL(`/p/${p.k}`, Astro.site).href} title={`${p.s} ${p.p}｜116 碩士班考試日程`} label="分享這個系所" /></div>

@@ -1,0 +1,8 @@
+---
+// The four 系所 pages share one row of tabs (specs/nav-copy.md); the main nav marks 系所 on all of them.
+interface Props { cur: 'list' | 'subjects' | 'compare' | 'guide' }
+const { cur } = Astro.props;
+const tabs = [['list', '/list', '全部系所'], ['subjects', '/subjects', '依考科'], ['compare', '/compare', '比較'], ['guide', '/guide', '跨考生']] as const;
+---
+<!-- A div, not <nav>: the phone layout fixes every <nav> to the bottom as the tab bar. -->
+<div class="subnav" role="navigation" aria-label="系所">{tabs.map(([k, href, label]) => <a href={href} aria-current={cur === k ? 'page' : undefined}>{label}</a>)}</div>

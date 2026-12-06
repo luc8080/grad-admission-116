@@ -136,7 +136,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   if (!ps.length) return <main class="wrap" id="main"><h1>我的清單</h1>
     <div class="empty"><svg width="160" height="56" viewBox="0 0 160 56" fill="none" aria-hidden="true"><path d="M14 28H146" stroke="currentColor" stroke-width="3" stroke-dasharray="6 7" opacity=".45" />{[14, 47, 80, 113, 146].map((x, i) => <circle cx={x} cy="28" r={i ? 8 : 10} fill={i ? 'var(--soft)' : 'var(--coral)'} stroke={i ? 'currentColor' : 'none'} stroke-width="3" opacity={i ? .6 : 1} />)}</svg>
       <p>還沒有加入系所</p><p class="meta" style="font-weight:400">加入想報考的系所，這裡會列出報名步驟、筆試時段和撞期。</p>
-      <div class="tools" style="justify-content:center"><a class="btn pri" href="/list">瀏覽系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>查看撞期範例</a></div></div></main>;
+      <div class="tools" style="justify-content:center"><a class="btn pri" href="/list">找系所</a><a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看範例</a></div></div></main>;
 
   const cl = clashes(ps, sess);
   const firm = cl.filter(c => !c.unknown), maybe = cl.filter(c => c.unknown);
@@ -415,7 +415,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     <div class="plan-head">
       <h1>{shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'}</h1>
       <div class="tools ph-acts">
-        {own && <a class="btn" href="/list">加入系所</a>}
+        {own && <a class="btn" href="/list">找系所</a>}
         {own && ps.length > 1 && <a class="btn" href={`/compare#l=${ps.map(p => p.k).join('-')}`}>並排比較</a>}
         {own && <button class="btn wide-only" onClick={printSheet}>列印考程表</button>}
         <button class={`btn${take ? ' pri' : ''}`} aria-expanded={!!take} aria-controls="take" onClick={() => setTake(take ? '' : 'share')}>帶走這份清單</button>

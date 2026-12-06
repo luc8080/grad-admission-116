@@ -1,4 +1,5 @@
 ---
+import SubNav from '../components/SubNav.astro';
 import Base from '../layouts/Base.astro';
 import Compare from '../components/Compare.tsx';
 import { compareRows } from '../lib/compare';
@@ -6,8 +7,9 @@ import { loadData } from '../lib/load';
 import { sampleKeysOf } from '../lib/sample';
 const rows = compareRows();
 ---
-<Base title="系所比較" description="並排比較 2 到 4 個心理、諮商、臨床碩士班的名額、報名截止、考試日期、筆試科目、成績比重、跨考規定與報名人數。">
+<Base title="系所比較" active="list" description="並排比較 2 到 4 個心理、諮商、臨床碩士班的名額、報名截止、考試日期、筆試科目、成績比重、跨考規定與報名人數。">
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
+    <SubNav cur="compare" />
     <h1>系所比較</h1>
     <p class="ph-sub">最多 4 組並排。</p>
   </div></div></div></section>

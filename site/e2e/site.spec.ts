@@ -89,7 +89,7 @@ test('a new visitor starts with an empty list and can add to it', async ({ page 
 
 test('the clash sample opens as its own list', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: '查看撞期範例' }).click();
+  await page.getByRole('link', { name: '看範例', exact: true }).click();
   await expect(page.getByRole('heading', { name: '撞期範例' })).toBeVisible();
   await expect(page.locator('.todo')).toContainText('筆試確認撞期 2 處');
   await expect(page.locator('.csum')).toHaveCount(0);
@@ -111,7 +111,7 @@ test('program pages are indexable with dates and structured data', async ({ page
   await expect(page.locator('.route')).toContainText('1/30');
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || '{}');
   expect(ld['@graph'][0].startDate).toBe('2027-01-30');
-  await page.locator('.ph-act').getByRole('button', { name: /加入我的清單|已加入清單/ }).click();
+  await page.locator('.ph-act').getByRole('button', { name: /加入清單|已加入清單/ }).click();
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
@@ -881,4 +881,42 @@ test('ADD-06 the list links to comparing my list once it has two groups', async 
   await page.reload();
   await expect(page.locator('.cmp-mine')).toHaveAttribute('href', '/compare#l=ntu0488c-ccu65b03');
   await expect(page.locator('.cmp-mine')).toHaveText('比較清單裡的 2 組');
+});
+
+test('NAV-01 NAV-02 the four 系所 pages share tabs, and the main nav marks 系所 on each', async ({ page }) => {
+  for (const [path, label] of [['/list', '全部系所'], ['/subjects', '依考科'], ['/compare', '比較'], ['/guide', '跨考生']]) {
+    await page.goto(path);
+    const tabs = page.locator('div.subnav a');
+    await expect(tabs).toHaveText(['全部系所', '依考科', '比較', '跨考生']);
+    await expect(page.locator('div.subnav a[aria-current="page"]')).toHaveText(label);
+    await expect(page.locator('nav[aria-label="主選單"] a[aria-current="page"]')).toContainText('系所');
+    const tab = await page.locator('div.subnav').boundingBox(), h1 = await page.locator('h1').boundingBox();
+    expect(tab!.y).toBeLessThan(h1!.y);
+  }
+});
+
+test('NAV-03 careers links each school to its school page', async ({ page }) => {
+  await page.goto('/careers');
+  await expect(page.locator('#outcomes a[href="/s/ntu"]')).toHaveText('台大');
+});
+
+test('NAV-04 NAV-05 home with an empty list has one sample link, and old wording is gone', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('a[href*="sample=1"]')).toHaveCount(1);
+  await expect(page.locator('a[href*="sample=1"]')).toHaveText('看範例');
+  const old = /瀏覽系所|(?<!有)加入系所|看我的考程|查看備考進度與撞期|查看完整備考進度|前往我的清單|看撞期檢查範例|查看撞期範例|看範例清單/;
+  for (const path of ['/', '/plan', '/p/ntu0488c']) {
+    await page.goto(path);
+    const t = await page.locator('main').innerText();
+    expect(t).not.toMatch(old);
+    expect(await page.locator('button').allInnerTexts()).not.toContain('＋ 加入我的清單');
+  }
+});
+
+test('NAV-06 the 系所 tabs never widen a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const path of ['/list', '/subjects', '/compare', '/guide']) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  }
 });
