@@ -1,0 +1,167 @@
+// English written exams across schools (specs/english.md), build-time only.
+// Rules: how English counts comes from exam_components.csv (each wording below carries a phrase that must appear in that
+// program's components; tests check it); the 116 sitting from exam_timetable.csv; past paper structure from
+// data/english_papers.csv (structure only: section type, items, points, as printed; never question text).
+import { existsSync } from 'node:fs';
+import { z } from 'zod';
+import { DATA_DIR, extrasOf, loadData, read } from './load';
+import { papersOf, type Paper } from './papers';
+
+const URL = /^https:\/\/[^/]+\.edu\.tw\/\S*$/;
+const Row = z.object({
+  code: z.string(), year: z.string().regex(/^\d{3}$/), paper: z.string().min(1), source_url: z.string().regex(URL, 'https .edu.tw url'),
+  page: z.string(), answer_mode: z.enum(['劃卡', '作答卷', '混合', '未載']), seq: z.string().regex(/^\d+$/),
+  section_type: z.enum(['字彙', '文法', '克漏字', '閱讀測驗', '段落排序/句子填空', '中譯英', '英譯中', '作文', '摘要', '其他']),
+  items: z.string().regex(/^\d+$/), points_each: z.string(), points_total: z.string().regex(/^(\d+)?$/), note: z.string(), checked: z.string(),
+});
+export type EnglishPaper = z.infer<typeof Row>;
+
+/** 輔導與諮商（含英文）: English sits inside a 輔諮 paper, so it has no sections to add up. */
+const WITHIN = '輔導與諮商';
+const pct = (p: EnglishPaper[]) => p.some(x => x.note.includes('卷面只印百分比'));
+
+/** Papers whose section points do not add up to 100 (the 輔諮 paper is skipped). */
+export function paperErrors(rows: EnglishPaper[]): string[] {
+  const sum = new Map<string, number>();
+  for (const r of rows) if (r.paper !== WITHIN) sum.set(`${r.code} ${r.year} ${r.paper}`, (sum.get(`${r.code} ${r.year} ${r.paper}`) || 0) + +r.points_total);
+  return [...sum].filter(([, v]) => v !== 100).map(([k, v]) => `${k}: ${v} ≠ 100`);
+}
+
+let cache: EnglishPaper[] | null = null;
+export function englishPapers(): EnglishPaper[] {
+  if (cache) return cache;
+  if (!existsSync(DATA_DIR + 'english_papers.csv')) return (cache = []);
+  const codes = new Set(loadData().schools.map(s => s.code));
+  const rows = read('english_papers.csv').map((r, i) => {
+    const v = Row.safeParse(r);
+    if (!v.success) throw new Error(`english_papers.csv row ${i + 2}: ${v.error.issues.map(x => `${x.path.join('.')} ${x.message}`).join(', ')}`);
+    if (!codes.has(v.data.code)) throw new Error(`english_papers.csv row ${i + 2}: school ${v.data.code} not in schools.csv`);
+    return v.data;
+  });
+  const bad = paperErrors(rows);
+  if (bad.length) throw new Error(`english_papers.csv: section points must add up to 100: ${bad.join('; ')}`);
+  return (cache = rows);
+}
+
+/** How English counts, per program (school code + part of the program name); `src` must appear in its exam_components row. */
+export const RULES: { c: string; p: RegExp; text: string; src: string[] }[] = [
+  { c: 'tku', p: /教育心理與諮商/, text: '計分 20%', src: ['英文(20%)'] },
+  { c: 'nccu', p: /實驗與發展/, text: '計分約 18%，另設門檻：全系到考生前 70%', src: ['英文B約佔18%', '前70%'] },
+  { c: 'nccu', p: /社會與人格|工業與組織/, text: '計分約 18%，另設門檻：全系到考生前 50%', src: ['英文B約佔18%', '前50%'] },
+  { c: 'nccu', p: /臨床組/, text: '門檻：全系到考生前 50%，不計分', src: ['前50%', '不列入總分'] },
+  { c: 'nccu', p: /輔導與諮商碩士學位學程/, text: '含在「輔導與諮商（含英文）」一科內，這科佔 17%', src: ['輔導與諮商（含英文）(17%)'] },
+  { c: 'nptu', p: /諮商與輔導組/, text: '計分約 16.7%', src: ['英文×0.5', '16.7%'] },
+  { c: 'nthu', p: /丙組/, text: '計分 12.5%（佔初試 25%）', src: ['英文12.5%', '英文(25%)'] },
+  { c: 'nthu', p: /甲組/, text: '計分 8%（佔初試 20%）', src: ['英文8%', '英文(20%)'] },
+  { c: 'ncnu', p: /輔導與諮商碩士班/, text: '計分 10%', src: ['英文(10%)'] },
+  { c: 'ntu', p: /心理學系/, text: '門檻：全系到考生前 50%，不計分', src: ['前50%', '不計入總分'] },
+  { c: 'ntnu', p: /教育心理與輔導/, text: '門檻：不低於全系平均減 1 個標準差，不計分', src: ['平均數以下1個標準差', '不計入總分'] },
+];
+/** One row per English paper, scored ones first (by share), then thresholds (stricter first). */
+const ORDER: { id: string; c: string; common?: boolean; closed?: boolean }[] = [
+  { id: 'tku', c: 'tku', common: true }, { id: 'nccu-psy', c: 'nccu', common: true }, { id: 'nccu-pcg', c: 'nccu' },
+  { id: 'nptu', c: 'nptu' }, { id: 'nthu', c: 'nthu', closed: true }, { id: 'ncnu', c: 'ncnu' },
+  { id: 'ntu', c: 'ntu', common: true }, { id: 'ntnu', c: 'ntnu', common: true },
+];
+const idOf = (code: string, paper: string) => (code === 'nccu' ? (paper.startsWith(WITHIN) ? 'nccu-pcg' : 'nccu-psy') : code);
+
+export interface EnglishRow {
+  id: string; c: string; s: string; paper: string; common: boolean; closed: boolean;
+  progs: { k: string; p: string }[];
+  /** How English counts; groups is empty when every group of the row counts it the same way. */
+  how: { groups: string[]; text: string }[];
+  time: string;
+  /** 政大輔諮 only: where English appears in each year's paper. */
+  within: EnglishPaper[];
+  pp?: Paper;
+}
+const group = (p: string) => p.replace(/^.*碩士(班|學位學程)/, '').replace(/^[(（](.*)[)）]$/, '$1') || p;
+const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+
+export function englishRows(): EnglishRow[] {
+  const data = loadData(), X = extrasOf() || {};
+  const school = Object.fromEntries(data.schools.map(s => [s.code, s.s]));
+  const out = new Map<string, EnglishRow>();
+  for (const p of data.P) {
+    const subs = (X[p.k]?.c || []).filter(c => c.cp.includes('筆試')).flatMap(c => c.sj.map(s => s.t)).filter(t => /英文/.test(t));
+    if (!subs.length) continue;
+    const id = idOf(p.c, subs[0]);
+    const o = ORDER.find(x => x.id === id);
+    if (!o) throw new Error(`english.ts: ${p.s} ${p.p} has a written English subject but no row`);
+    const rule = RULES.find(r => r.c === p.c && r.p.test(p.pr));
+    if (!rule) throw new Error(`english.ts: no rule for ${p.s} ${p.p}`);
+    const ses = data.T.filter(t => t.id === p.id && /英文/.test(t.sj));
+    const r = out.get(id) || {
+      id, c: p.c, s: school[p.c], paper: (ses[0]?.sj || subs[0]).replace(/（門檻）$/, '').replace(/\s+/g, ''),
+      common: !!o.common, closed: !!o.closed, progs: [], how: [], time: '', within: [], pp: papersOf()[p.c],
+    };
+    r.progs.push({ k: p.k, p: p.p });
+    const h = r.how.find(x => x.text === rule.text);
+    if (h) h.groups.push(group(p.p)); else r.how.push({ groups: [group(p.p)], text: rule.text });
+    const times = [...new Set(ses.map(t => `${md(t.d)} ${t.a}–${t.b}`))];
+    if (times.length) r.time = times.join('、');
+    out.set(id, r);
+  }
+  const P = englishPapers();
+  for (const r of out.values()) {
+    if (r.how.length === 1) r.how[0].groups = [];
+    if (r.id === 'nccu-pcg') r.within = P.filter(x => x.code === 'nccu' && x.paper === WITHIN);
+  }
+  return ORDER.map(o => out.get(o.id)).filter((r): r is EnglishRow => !!r);
+}
+
+const TYPES = ['字彙', '文法', '克漏字', '段落排序/句子填空', '閱讀測驗', '中譯英', '英譯中', '摘要', '作文', '其他'];
+export interface TypeCell { year: string; seq: string; items: number; pts: string }
+export interface TypeTable {
+  years: { year: string; url: string; zip: boolean; other: string; mode: string }[];
+  lines: { type: string; cells: (TypeCell | null)[] }[];
+  /** Every year has the same sections, items and points. */
+  same: boolean;
+}
+/** Section types by year for one row; null when the papers are not public or English sits inside another paper. */
+export function typeTable(r: EnglishRow, years = ['113', '114', '115']): TypeTable | null {
+  if (r.closed || r.id === 'nccu-pcg') return null;
+  const P = englishPapers().filter(x => idOf(x.code, x.paper) === r.id);
+  if (!P.length) return null;
+  const ys = years.filter(y => P.some(x => x.year === y));
+  const of = (y: string) => P.filter(x => x.year === y);
+  const lines = TYPES.filter(t => P.some(x => x.section_type === t)).map(type => ({
+    type,
+    cells: ys.map(y => {
+      const x = of(y).find(p => p.section_type === type);
+      return x ? { year: y, seq: x.seq, items: +x.items, pts: `${x.points_total}${pct(of(y)) ? '%' : ' 分'}` } : null;
+    }),
+  }));
+  const sig = (y: string) => of(y).map(x => `${x.section_type}/${x.items}/${x.points_total}`).join('|');
+  return {
+    years: ys.map(y => {
+      const x = of(y)[0];
+      return { year: y, url: x.source_url, zip: /\.(zip|7z)$/i.test(x.source_url), other: x.paper.replace(/\s+/g, '') === r.paper ? '' : x.paper, mode: x.answer_mode };
+    }),
+    lines,
+    same: ys.length > 1 && ys.every(y => sig(y) === sig(ys[0])),
+  };
+}
+
+export interface EnglishOther { k: string; c: string; s: string; p: string; how: string }
+/** Programs without a written English paper that still look at English: in the interview, the documents, or mixed-language questions. */
+export function englishOther(): EnglishOther[] {
+  const data = loadData(), X = extrasOf() || {};
+  const out: EnglishOther[] = [];
+  for (const p of data.P) {
+    const cs = X[p.k]?.c || [];
+    if (cs.some(c => c.cp.includes('筆試') && c.sj.some(s => /英文/.test(s.t)))) continue;
+    const how: string[] = [];
+    for (const c of cs) {
+      if (c.cp.includes('口試') && /英文自我介紹/.test(c.n)) how.push('口試要用英文自我介紹');
+      else if (c.cp.includes('口試') && /英文能力/.test(c.n)) how.push(`口試評英文能力${/英文能力\[0\.3\]/.test(c.n) ? '（佔口試 30%）' : ''}`);
+      if (c.cp.includes('書面審查') && /英文能力/.test(c.n)) how.push('書審要繳英文能力證明');
+      if (c.cp.includes('筆試') && /中英文混合/.test(c.n)) how.push('筆試題目中英文混合');
+    }
+    if (how.length) out.push({ k: p.k, c: p.c, s: p.s, p: p.p, how: how.join('，') });
+  }
+  return out;
+}
+
+/** Program keys with a written English subject (for the link from their pages). */
+export const englishKeys = () => new Set(englishRows().flatMap(r => r.progs.map(p => p.k)));

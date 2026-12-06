@@ -820,3 +820,15 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .sub-top+main h1{margin-top:4px}
 .outl-s{font-weight:900;color:var(--ink)}
 
+/* ---- /english ---- */
+.etbl th,.etbl td{text-align:left!important;vertical-align:top}
+.etype{padding-top:18px;margin-top:18px;border-top:1px solid var(--line)}
+.etype:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.etype h3{margin:0 0 8px}
+@media (max-width:700px){
+  .etbl thead{display:none}
+  .etbl tr{display:grid;grid-template-columns:3em 1fr;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line)}
+  .etbl td{border:0!important;padding:0!important}
+  .etbl td:first-child{grid-row:span 4;font-weight:700}
+  .etbl td:nth-child(4)::before{content:'116 考試 ';color:var(--mut)}
+}

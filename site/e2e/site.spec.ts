@@ -115,7 +115,7 @@ test('program pages are indexable with dates and structured data', async ({ page
 });
 
 test('no horizontal scroll on any main page', async ({ page }) => {
-  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/guide', '/compare?l=ntu0488c-ccu65b03', '/subjects?t=%E6%99%AE%E9%80%9A%E5%BF%83%E7%90%86%E5%AD%B8', '/p/ntu0488c', '/s/ntu']) {
+  for (const path of ['/', '/list', '/plan', '/careers', '/report', '/guide', '/compare?l=ntu0488c-ccu65b03', '/subjects?t=%E6%99%AE%E9%80%9A%E5%BF%83%E7%90%86%E5%AD%B8', '/p/ntu0488c', '/s/ntu', '/english']) {
     await page.goto(path);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, path).toBeLessThanOrEqual(0);
@@ -919,4 +919,13 @@ test('NAV-06 the 系所 tabs never widen a phone screen', async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
+});
+
+test('ENG-08 /subjects and an English-exam program page link to /english', async ({ page }) => {
+  await page.goto('/subjects');
+  await page.locator('a[href="/english"]').first().click();
+  await expect(page).toHaveURL(/\/english/);
+  await expect(page.locator('#r-ntu')).toContainText('全系到考生前 50%');
+  await page.goto('/p/ntu0488c');
+  await expect(page.locator('a[href="/english#r-ntu"]')).toBeVisible();
 });

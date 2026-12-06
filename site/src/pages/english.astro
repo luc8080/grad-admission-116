@@ -1,0 +1,76 @@
+---
+// specs/english.md: how each school counts English, when it is, and what past papers looked like.
+import SubNav from '../components/SubNav.astro';
+import Base from '../layouts/Base.astro';
+import { englishOther, englishRows, typeTable } from '../lib/english';
+import { HOST } from '../lib/papers';
+const rows = englishRows();
+const other = englishOther();
+const dept = (r: typeof rows[number]) => {
+  const ps = r.progs.map(p => p.p);
+  if (ps.length === 1) return ps[0];
+  const base = ps[0].replace(/(碩士班).*$/, '$1');
+  return ps.every(p => p.startsWith(base)) ? `${base}（${ps.length} 組）` : ps.join('、');
+};
+const nSchools = new Set(rows.map(r => r.c)).size;
+---
+<Base title="各校英文怎麼考" active="list" description={`${nSchools} 校心理、諮商碩士班的英文筆試：計分還是門檻、116 學年度考試時間，以及 113–115 年考古題的題型與配分。`}>
+  <section class="phero"><div class="wrap"><div class="ph-grid"><div>
+    <SubNav cur="subjects" />
+    <h1>各校英文怎麼考</h1>
+    <p class="ph-sub">{nSchools} 校筆試考英文：有的計分，有的只當門檻，題型也不同。</p>
+  </div></div></div></section>
+  <main class="wrap" id="main">
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#all">總表</a><a href="#types">各校題型</a><a href="#other">口試或書審看英文</a></div>
+
+    <section class="sec" id="all">
+      <h2>總表</h2>
+      <div class="tscroll"><table class="dtable etbl">
+        <thead><tr><th>學校</th><th>系所組</th><th>英文怎麼算</th><th>116 考試時間</th><th>考古題</th></tr></thead>
+        <tbody>{rows.map(r => <tr id={`r-${r.id}`}>
+          <td><a href={`/s/${r.c}`}>{r.s}</a></td>
+          <td>{r.progs.length === 1 ? <a href={`/p/${r.progs[0].k}`}>{dept(r)}</a> : dept(r)}{r.common && <div class="meta">全校共同考卷（{r.paper}）</div>}</td>
+          <td>{r.how.map(h => <div>{h.groups.length > 0 && <b>{h.groups.join('、')}：</b>}{h.text}</div>)}</td>
+          <td class="n">{r.time || '未公告'}</td>
+          <td>{r.closed ? '試題不公開' : <a href={`#t-${r.id}`}>看題型</a>}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <section class="sec" id="types">
+      <h2>各校題型（113–115 學年度）</h2>
+      {rows.filter(r => !r.closed).map(r => {
+        const t = typeTable(r);
+        return <div class="etype" id={`t-${r.id}`}>
+          <h3>{r.s} {r.id === 'nccu-pcg' ? '輔導與諮商碩士學位學程' : r.paper}</h3>
+          {r.id === 'nccu-pcg' && <>
+            <p>沒有獨立的英文大題，英文只出現在術語和引文裡。</p>
+            <ul class="plain-ul">{[...new Set(r.within.map(x => x.year))].map(y => {
+              const xs = r.within.filter(x => x.year === y);
+              return <li><a class="n" href={xs[0].source_url} target="_blank" rel="noopener">{y}</a> {xs.map(x => x.note).join('；')}</li>;
+            })}</ul>
+          </>}
+          {t && <>
+            <div class="tscroll"><table class="dtable">
+              <thead><tr><th>大題</th>{t.years.map(y => <th><a href={y.url} target="_blank" rel="noopener">{y.year}</a>{y.other && <div class="meta">{y.other}</div>}{y.zip && <div class="meta">全校壓縮檔</div>}</th>)}</tr></thead>
+              <tbody>
+                {t.lines.map(l => <tr><td>{l.type}</td>{l.cells.map(c => <td class="n">{c ? `${c.items} 題／${c.pts}` : '—'}</td>)}</tr>)}
+                <tr><td>作答方式</td>{t.years.map(y => <td class="n">{y.mode}</td>)}</tr>
+              </tbody>
+            </table></div>
+            {t.same && <p class="meta">{t.years[0].year}–{t.years[t.years.length - 1].year} 格式相同。</p>}
+            {t.years.some(y => y.other) && <p class="meta">116 學年度考{r.paper}，表中標示的年份考的是另一份卷。</p>}
+          </>}
+          {!r.common && r.pp?.status === 'ok' && <p class="meta"><a href={r.pp.url} target="_blank" rel="noopener">{r.s}{HOST[r.pp.host]}考古題</a>（{r.pp.years} 學年度）</p>}
+        </div>;
+      })}
+    </section>
+
+    <section class="sec" id="other">
+      <h2>不考英文筆試，但會看英文</h2>
+      <ul class="plist glist">{other.map(o => <li><a href={`/p/${o.k}`}>{o.s} {o.p}</a><div class="meta">{o.how}</div></li>)}</ul>
+    </section>
+
+    <p class="src-note">計分方式取自各校 116 學年度簡章；題型取自各校圖書館或招生單位公開的考古題，只列卷面印出的大題、題數與配分。配分只印百分比的以 % 表示。</p>
+  </main>
+</Base>

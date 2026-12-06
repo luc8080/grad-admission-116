@@ -7,6 +7,7 @@ import { extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
+import { englishRows } from '../../lib/english';
 import EnrolRules from '../../components/EnrolRules.astro';
 import { enrolmentsFor } from '../../lib/offers';
 import ShareBar from '../../components/ShareBar.tsx';
@@ -77,6 +78,8 @@ const ev = (name: string, v: string) => { const s = span(v); return s ? {
 } : null; };
 const jsonld = { '@context': 'https://schema.org', '@graph': [ev('碩士班筆試', p.we), ev('碩士班口試', p.iv)].filter(Boolean) };
 const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
+const ENID: Record<string, string> = Object.fromEntries(englishRows().flatMap(r => r.progs.map(x => [x.k, r.id])));
+const EN = new Set(Object.keys(ENID));
 ---
 <Base title={title} description={desc} active="list" jsonld={jsonld} og={`/og/${p.k}.png`}>
   <section class="phero" data-f={p.f} data-cd-root>
@@ -125,6 +128,7 @@ const myTopics = programTopics().find(r => r.k === p.k)?.topics ?? [];
           <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />
           <p class="more-row"><a href={`/compare#l=${p.k}`}>和其他系所組並排比較 →</a></p>
+          {EN.has(p.k) && <p class="more-row"><a href={`/english#r-${ENID[p.k]}`}>各校英文怎麼算、考哪些題型 →</a></p>}
           {myTopics.length > 0 && <p class="more-row"><a href={`/subjects?t=${myTopics.map(encodeURIComponent).join(',')}`}>準備同樣的科目，還能報考哪些組？ →</a></p>}
         </>}
         <h2 id="stats" style="margin-top:28px">歷年報名與錄取</h2>
