@@ -30,9 +30,12 @@ const FAQ = [
     </div>
   </section>
   <main class="wrap prose" id="main">
-    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#verify">核對方式</a><a href="#log">更正紀錄</a><a href="#faq">常見問題</a><a href="#schools">收錄學校</a></div>
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#faq">常見問題</a><a href="#verify">核對方式</a><a href="#log">更正紀錄</a><a href="#schools">收錄學校</a></div>
     <h2 id="what" style="margin-top:0">網站用途</h2>
     <p>報考心理、諮商、臨床心理相關碩士班者，通常同時報考多所學校。各校簡章篇幅從二十餘頁至兩百餘頁不等，報名、繳費、筆試、口試、放榜日期分散於不同章節，各科筆試時段另列於節次表。本站將上述資訊整合至同一條時間軸，並檢查跨校筆試是否撞期。</p>
+
+    <h2 id="faq">常見問題</h2>
+    {FAQ.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
 
     <h2 id="verify">資料來源與核對方式</h2>
     <div class="steps3">
@@ -50,9 +53,6 @@ const FAQ = [
     </table></div>
     <h2 id="updates">網站更新</h2>
     <ul class="plist">{LOG.filter(isNew).map(l => <li><b>{l.what.replace('（新增）', '')}</b> <span class="meta n">{l.d}</span><div class="meta">{l.fix}。{l.why}。</div></li>)}</ul>
-
-    <h2 id="faq">常見問題</h2>
-    {FAQ.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
 
     <h2 id="schools">收錄的學校</h2>
     <p class="meta">{schools.map((s, i) => <>{i ? '、' : ''}<a href={`/s/${s.code}`}>{s.sf}</a></>)}</p>

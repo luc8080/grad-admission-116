@@ -101,7 +101,7 @@ const EN = new Set(Object.keys(ENID));
     </div>
   </section>
   <main class="wrap" id="main">
-    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名與錄取</a>{pp && <a href="#papers">考古題</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#enrol">報到與遞補</a><a href="#note">考試方式與備註</a></div>
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a><a href="#note">考試方式與備註</a>{x?.r && <a href="#req">報考須知</a>}{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名與錄取</a>{pp && <a href="#papers">考古題</a>}<a href="#enrol">報到與遞補</a></div>
     <div class="psum">
       <a href="#timeline"><small>報名截止</small><b>{regEnd ? <><span class="n">{fd(regEnd)}</span>{tm(reg!.en) && <span class="n">{tm(reg!.en)}</span>}</> : '未載明'}</b><span>{span(p.we) ? <>筆試 <span class="n">{val(p.we)}</span></> : '免筆試'}</span></a>
       {scored.length > 0 && <a href="#score"><small>成績計算</small><b>{scored.map(c => `${c.cp} ${c.w}`).join('，')}</b><span>{(scored.find(c => c.cp === '筆試')?.sj || []).map(j => j.t).slice(0, 4).join('、') || '依簡章'}</span></a>}
@@ -123,6 +123,24 @@ const EN = new Set(Object.keys(ENID));
         {special.length > 0 && <details class="ch-table"><summary>依身分另需辦理（{special.length} 項）</summary>
           <ul class="plain-ul">{special.map(c => <li><span class="n">{fspan(`${c.st} ${c.en}`)}{c.en && tm(c.en) && ` ${tm(c.en)}`}</span> {c.step}<span class="meta">（{c.who}）</span></li>)}</ul>
           <p class="meta">只有符合身分的考生要辦，不列入我的清單與行事曆。</p></details>}
+        <h2 id="note" style="margin-top:28px">考試方式與備註</h2>
+        <p class="note">{p.n}</p>
+        {x?.r && <>
+          <h2 id="req" style="margin-top:28px">報考須知</h2>
+          <div class="reqs">
+            <div style="grid-column:1/-1"><small>口試資格</small>{x.r.el || '未載明'}</div>
+            <div><small>應繳資料</small>{x.r.docs || '未載明'}</div>
+            <div><small>推薦信</small>{letter ? <>{letterHint(letter)}{letter.due && <span style="display:block;margin-top:4px"><b class="n">{fspan(letter.due)}{tm(letter.due) && ` ${tm(letter.due)}`}</b> 前</span>}</> : (x.r.rec || '未載明')}</div>
+            <div><small>報名費</small>{x.r.fee || '未載明'}</div>
+            {span(p.we) && <div style="grid-column:1/-1"><small>筆試地點</small>{siteBase(p)}{siteNote(p) && <span class="meta">{siteNote(p)}</span>}</div>}
+            {el && <>
+              <div style="grid-column:1/-1"><small>跨考生</small>{BG_TEXT[el.bg]}{el.threshold_note && `：${el.threshold_note}`}{el.remedial_note && <span class="meta">（{el.remedial_note}）</span>}</div>
+              <div><small>同等學力</small>{EQUIV_TEXT[el.equiv]}{el.equiv_note && <span class="meta">（{el.equiv_note}）</span>}</div>
+              <div><small>在職生</small>{INSERV_TEXT[el.in_service]}{el.in_service_note && <span class="meta">（{el.in_service_note}）</span>}</div>
+            </>}
+          </div>
+          {el && <p class="meta" style="margin-top:8px">跨考或在職報考？<a href="/guide">看各校比較</a>。</p>}
+        </>}
         {x && x.c.length > 0 && <>
           <h2 id="score" style="margin-top:28px">成績計算</h2>
           <Weights comps={x.c} />
@@ -144,25 +162,7 @@ const EN = new Set(Object.keys(ENID));
           <details class="ch-table"><summary>各年度說明與出處</summary><ul class="plain-ul">{st.map(r => <li><b class="n">{r.year}</b> <a href={r.source_url} target="_blank" rel="noopener">{r.table}</a>{r.note && <div class="meta">{r.note}</div>}</li>)}</ul></details>
         </> : <p class="meta">沒有找到學校公布的報名與錄取統計。</p>}
         <PastPapers code={p.c} school={p.s} id="papers" style="margin-top:28px" />
-        {x?.r && <>
-          <h2 id="req" style="margin-top:28px">報考須知</h2>
-          <div class="reqs">
-            <div style="grid-column:1/-1"><small>口試資格</small>{x.r.el || '未載明'}</div>
-            <div><small>應繳資料</small>{x.r.docs || '未載明'}</div>
-            <div><small>推薦信</small>{letter ? <>{letterHint(letter)}{letter.due && <span style="display:block;margin-top:4px"><b class="n">{fspan(letter.due)}{tm(letter.due) && ` ${tm(letter.due)}`}</b> 前</span>}</> : (x.r.rec || '未載明')}</div>
-            <div><small>報名費</small>{x.r.fee || '未載明'}</div>
-            {span(p.we) && <div style="grid-column:1/-1"><small>筆試地點</small>{siteBase(p)}{siteNote(p) && <span class="meta">{siteNote(p)}</span>}</div>}
-            {el && <>
-              <div style="grid-column:1/-1"><small>跨考生</small>{BG_TEXT[el.bg]}{el.threshold_note && `：${el.threshold_note}`}{el.remedial_note && <span class="meta">（{el.remedial_note}）</span>}</div>
-              <div><small>同等學力</small>{EQUIV_TEXT[el.equiv]}{el.equiv_note && <span class="meta">（{el.equiv_note}）</span>}</div>
-              <div><small>在職生</small>{INSERV_TEXT[el.in_service]}{el.in_service_note && <span class="meta">（{el.in_service_note}）</span>}</div>
-            </>}
-          </div>
-          {el && <p class="meta" style="margin-top:8px">跨考或在職報考？<a href="/guide">看各校比較</a>。</p>}
-        </>}
         <EnrolRules code={p.c} school={p.s} program={p} style="margin-top:28px" />
-        <h2 id="note" style="margin-top:28px">考試方式與備註</h2>
-        <p class="note">{p.n}</p>
       </div>
       <aside>
         <div class="tile">

@@ -46,7 +46,7 @@ const regEnd = reg && pd(reg.en);
   <main class="wrap" id="main">
     <div class="dgrid">
       <div>
-        <h2>系所組</h2>
+        <h2>心理相關系所組</h2>
         <div class="scards">{ps.map(p => (
           <div class="scard" data-f={p.f}>
             <div class="pc-top"><FieldTag f={p.f} /><span class="meta">名額 <b class="n">{p.q.replace('公費', '公費 ')}</b></span>
@@ -55,6 +55,7 @@ const regEnd = reg && pd(reg.en);
             <Route stations={stationsOf(p, data)} today={today} compact />
           </div>
         ))}</div>
+        <PastPapers code={s.code} school={s.s} style="margin-top:28px" />
         <EnrolRules code={s.code} school={s.s} style="margin-top:28px" />
       </div>
       <aside class="tile s-dates" id="dates"><h2>全校重要日期</h2>
@@ -69,7 +70,6 @@ const regEnd = reg && pd(reg.en);
         <p class="src">資料來源：{s.sf} 116 學年度碩士班考試入學招生簡章（核對日期 {data.verified}），實際內容以學校最新公告為準。<a href="/about#verify">核對方式</a></p>
       </aside>
     </div>
-    <PastPapers code={s.code} school={s.s} style="margin-top:16px" />
     <Outcomes code={s.code} school={s.s} style="margin-top:16px" />
   </main>
 </Base>
