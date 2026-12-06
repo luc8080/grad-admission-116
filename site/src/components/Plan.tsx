@@ -1,8 +1,9 @@
 import ShareBar from './ShareBar';
 import SeasonChart from './SeasonChart';
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useCards, useNow, useSelection, useSites, useStatus, useToday } from '../lib/hooks';
-import { type Card, type Status, STATUS_LABEL, mergeSites, mergeStatus, readSelection, restore, snapshot, toggleKey, writeCard, writeSelection, writeSite, writeStatus } from '../lib/store';
+import { type Card, type Status, STATUS_LABEL, listId, mergeSites, mergeStatus, readSelection, readSubscribed, restore, snapshot, toggleKey, writeCard, writeSelection, writeSite, writeStatus, writeSubscribed } from '../lib/store';
 import { type Move, decodeMove, encodeMove } from '../lib/move';
 import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
 import type { Fee } from '../lib/fees';
@@ -12,7 +13,7 @@ import type { Region } from '../lib/model';
 import { buildIcs } from '../lib/ics';
 import { lastText, waitFor, waitLine } from '../lib/waitlist';
 import { type ModeStep, stepLink } from '../lib/modes';
-import { type Data, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, md, overlaps, ivClashes, phaseOf, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
+import { type Data, type FoldKey, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, foldedOf, listPhase, md, overlaps, ivClashes, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, mergeDone, migrateDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
@@ -43,7 +44,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   // 帶走這份清單: one panel for sharing, moving to another device and the calendar (opened by its button or #share/#move/#subscribe).
   const [take, setTake] = useState<'' | 'share' | 'move' | 'cal'>('');
   const [gNote, setGNote] = useState(false);
-  const [stMsg, setStMsg] = useState('');
+  const [stMsg, setStMsg] = useState<{ at: 'todo' | 'offers'; text: string }>({ at: 'offers', text: '' });
+  // The list the calendar subscription was made for; null when this browser never subscribed (specs/plan-phase.md PLAN-16).
+  const [subbed, setSubbed] = useState<string | null>(null);
+  useEffect(() => { setSubbed(readSubscribed()); }, []);
+  // The section in view, for the sticky section bar.
+  const [inView, setInView] = useState('');
   const done = useDone();
   const sites = useSites();
   const status0 = useStatus();
@@ -60,7 +66,13 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     const TAKE: Record<string, 'share' | 'move' | 'cal'> = { '#share': 'share', '#move': 'move', '#subscribe': 'cal' };
     if (TAKE[location.hash]) setTake(TAKE[location.hash]);
     readMove(); addEventListener('hashchange', readMove);
-    return () => removeEventListener('hashchange', readMove);
+    // A link to a folded section opens it first (capture phase, so the scroll that follows lands on the open section).
+    const reveal = (id: string) => { const el = id && document.getElementById(id); const d = el && el.closest('details');
+      if (d && !d.open) { d.open = true; return el; } return null; };
+    const onClick = (e: MouseEvent) => { const a = (e.target as HTMLElement).closest?.('a[href^="#"]'); if (a) reveal(a.getAttribute('href')!.slice(1)); };
+    const onHash = () => reveal(location.hash.slice(1))?.scrollIntoView();
+    document.addEventListener('click', onClick, true); addEventListener('hashchange', onHash);
+    return () => { removeEventListener('hashchange', readMove); removeEventListener('hashchange', onHash); document.removeEventListener('click', onClick, true); };
   }, []);
   const sess = useMemo(() => sessionsOf(data), [data]);
   const keys = shared ? shared.keys : sel.keys;
@@ -80,6 +92,19 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
       const el = document.getElementById(a.getAttribute('href')!.slice(1)); if (el) { e.preventDefault(); el.scrollIntoView(); } };
     document.addEventListener('click', h); return () => document.removeEventListener('click', h);
   }, [shared]);
+  // Once the sections are on the page: open a folded one the URL points to, and track which open section is in view.
+  useEffect(() => {
+    const h = location.hash.slice(1), el = h && document.getElementById(h), d = el && el.closest('details');
+    if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+    const secs = [...document.querySelectorAll<HTMLElement>('.a-main > .sec')];
+    if (!secs.length || typeof IntersectionObserver === 'undefined') return;
+    const vis = new Map<string, boolean>();
+    const io = new IntersectionObserver(es => { for (const e of es) vis.set(e.target.id, e.isIntersecting);
+      const top = secs.find(s => vis.get(s.id)); if (top) setInView(top.id); }, { rootMargin: '-120px 0px -55% 0px' });
+    secs.forEach(s => io.observe(s));
+    return () => io.disconnect();
+    // Sections come and go with the list, 考區, results and the day, so the observer is rebuilt on each of them.
+  }, [keys.join('-'), !!shared, !!move, JSON.stringify(sites), JSON.stringify(status0), +today]);
 
   const copy = (at: 'share' | 'sub' | 'move', text: string, ok: string) => {
     const fail = () => setMsg({ at, text: '無法自動複製，請手動選取網址後複製。' });
@@ -185,6 +210,9 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
       : <div class="task ro">{date}{body}<span class="task-b">{due(t)}{go(t)}</span></div>;
   };
   const ks = keys.join('-');
+  const printSheet = () => { setShowPast(true); setTimeout(() => print(), 50); };
+  // Remember which list the calendar was subscribed for (own list only), so a later change can be flagged.
+  const subbedNow = () => { if (own) { writeSubscribed(keys); setSubbed(listId(keys)); } };
   const shareUrl = `${site}/plan#l=${ks}`;
   // The one-off .ics is built here in the browser, so downloading it sends nothing anywhere.
   const download = () => {
@@ -201,17 +229,21 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const codes = [...new Set(ps.map(p => p.c))];
   const moveUrl = `${site}/plan#${encodeMove(keys, done, sites, [...done].filter(id => { const h = id.split('|')[0]; return keys.includes(h) || codes.includes(h); }), status)}`;
 
-  // Sections in the order the season makes them matter: during registration the checklist and clashes first,
-  // after the written exams interviews and enrolment move up.
-  const phase = phaseOf(data, now).phase;
+  // Sections in the order the season makes them matter for this list (specs/plan-phase.md): during registration the
+  // checklist and clashes first, after the written exams interviews and enrolment move up.
+  const phase = listPhase(data, ps.filter(p => !out(p)), now);
   const order = phase === 'result' ? ['season', 'offers', 'review', 'ivclash', 'progress', 'clash', 'travel', 'exams', 'cost']
     : phase === 'exam' ? ['season', 'clash', 'travel', 'progress', 'exams', 'ivclash', 'offers', 'review', 'cost']
     : ['season', 'clash', 'travel', 'progress', 'exams', 'cost', 'ivclash', 'offers', 'review'];
   const rv = ps.flatMap(p => (data.R || []).filter(r => r.k === p.k).map(r => ({ p, r })));
+  // Sections whose whole time is behind fold into one line after the open ones.
+  // A ranged interview clash lasts until the later of the two interview windows ends, not just its first shared day.
+  const ivEnd = (c: (typeof ivc)[number]) => c.kind !== 'range' ? c.d : c.ids.map(i => span(byId[i].iv)).filter((x): x is [Date, Date] => !!x).map(x => ymd(x[1])).sort().pop() ?? c.d;
+  const fold = foldedOf(data, ps, now, { examDays: days, ivDays: ivc.map(ivEnd), reviewEnds: rv.map(({ r }) => r.en) });
   // The window the visitor's marked result points to: 初試未通過 → 初試 review, 未錄取／備取 → 最終 review.
   const rvMine = (p: Program, stage: string) => (status[p.k] === 'out1' && stage === '初試') || ((status[p.k] === 'out' || status[p.k] === 'wait') && stage === '最終');
   const rvWhen = (st: string, en: string) => st ? `${rd(st)}–${rd(en)}`.replace(/^(\d+\/\d+)( [\d:]+)?–\1 /, '$1$2–') : `${rd(en)} 前`;
-  // Pressing the suggestion records the 考區 that avoids the trip; the select in 清單 undoes it.
+  // Pressing the suggestion (in 要處理的事 only) records the 考區 that avoids the trip; the select in 清單 undoes it.
   const fixBtn = (t: (typeof tr)[number]) => t.fix ? <button class="btn sm" onClick={() => t.fix!.forEach(f => writeSite(byId[f.id].k, f.city))}>{t.fix.map(f => `${nm(byId[f.id])}改選${f.city}考區`).join('、')}</button> : null;
   // After a result is marked, say once what changed in 備考進度 instead of explaining it in advance.
   const statusMsg = (p: Program, v: Status | '') => {
@@ -244,7 +276,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
               <p class="meta" style="margin:4px 0 0">{t.kind === 'same'
                 ? <>同一天上午、下午分在兩地，前一場結束到下一場開始只有 <b class="n">{dur(t.gap!)}</b>{t.gap! < 120 && !t.fix ? '，很可能來不及移動，可能需要擇一應考。' : '，請確認交通時間來得及。'}</>
                 : <>前一天在{t.cities[0]}考完，隔天要到{t.cities[1]}應考，請預留交通與住宿。</>}</p>
-              {tip && (own ? <div class="tools" style="margin-top:8px">{fixBtn(t)}</div> : <p class="meta" style="margin:4px 0 0">報名時{tip}就能避開。</p>)}
+              {tip && <p class="meta" style="margin:4px 0 0">報名時{tip}就能避開。</p>}
             </div>; })}
         </section>),
     ivclash: (ivc.length > 0 && <section class="sec" id="ivclash"><h2>口試撞期</h2>
@@ -263,7 +295,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
               <div class="meta">{a.p}{c.kind === 'exam' ? '（口試）' : ''}<br />{b.p}{c.kind === 'exam' ? '（筆試）' : ''}</div>
               <p class="meta" style="margin:6px 0 0">{what}</p></div>; })}
         </section>),
-    progress: (<section class="sec" id="progress"><div class="sec-h"><h2>備考進度</h2>
+    progress: (<section class="sec" id="progress"><div class="sec-h"><h2>備考進度{own && <span class="meta prog-n">已完成 <b class="n">{nDone}</b>／{tasks.length}</span>}</h2>
           {own && nDone > 0 && <label class="hide-done"><input type="checkbox" checked={hideDone} onChange={() => setHideDone(!hideDone)} />隱藏已完成</label>}</div>
           <div class="tasks">{(showAll || showPast ? shown : shown.slice(0, 8)).map(taskRow)}</div>
           {!showAll && !showPast && shown.length > 8 && <button class="btn" style="margin:10px 10px 0 0" onClick={() => setShowAll(true)}>顯示其餘 {shown.length - 8} 項</button>}
@@ -329,33 +361,58 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
                 {r.later.map(m => { const e = deadlineEnd(m.en || m.st)!; return <div class="meta">之後還要：<span class="n">{fd2(e)}{!(e.getHours() === 23 && e.getMinutes() === 59) && ` ${hhmm(e)}`}</span> {m.n}</div>; })}</> : <span class="meta">簡章未載明，依錄取通知</span>}
                 {!out(r.p) && (() => { const w = waitFor(r.p, data.W); const l = lastText(w.last); return <div class="meta">{waitLine(w)}{l && `；${l}`}</div>; })()}
                 {status[r.p.k] === 'wait' && <div class="meta">備取看「若備取」這一行。</div>}</td>
-              {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => { const v = (e.target as HTMLSelectElement).value as Status | ''; writeStatus(r.p.k, v); setStMsg(statusMsg(r.p, v)); }}>
+              {own && <td><select class="st-pick" aria-label={`${r.p.s} ${r.p.p} 的結果`} value={status[r.p.k] || ''} onChange={e => { const v = (e.target as HTMLSelectElement).value as Status | ''; writeStatus(r.p.k, v); setStMsg({ at: 'offers', text: statusMsg(r.p, v) }); }}>
                 <option value="">還沒放榜</option>{statusOpts(r.p).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select>
                 {status[r.p.k] === 'wait' && <div class="meta wait-tip">遞補上、報到後改標「已報到」</div>}</td>}</tr>)}</tbody></table></div>
-          {own && stMsg && <p class="meta" role="status">{stMsg}</p>}
+          {own && stMsg.at === 'offers' && stMsg.text && <p class="meta" role="status">{stMsg.text}</p>}
           {ps.some(p => rules[p.c]?.length) && <details class="ch-table"><summary>各校報到、遞補與放棄規定</summary>
             {[...new Set(ps.map(p => p.c))].filter(c => rules[c]?.length).map(c => <div class="rules"><h3>{ps.find(p => p.c === c)!.s}</h3>
               <ul class="plain-ul">{rules[c].map(r => <li><b>{RULE_LABEL[r.item]}</b>{r.stage !== '全部' && <span class="meta">（{r.stage}）</span>}：{r.value}{r.date && <span class="n">（{rd(r.date)}）</span>}</li>)}</ul></div>)}
 </details>}
         </section>),
   };
+  const openK = order.filter(k => S[k] && !fold.has(k as FoldKey)), foldK = order.filter(k => S[k] && fold.has(k as FoldKey));
+  const FOLD: Record<FoldKey, string> = { cost: `報名費合計 ${money(co.base)} 元`, clash: '筆試已結束', travel: '筆試已結束', exams: days.length ? `${days.length} 天筆試已結束` : '清單中的系所都不考筆試', ivclash: '口試已結束', review: '複查期限已過' };
   const LABEL: Record<string, string> = { season: '整季總覽', clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到', review: '成績複查' };
   const left = (t: Task) => { const n = daysBetween(today, t.d[1]); return n <= 14 ? (n === 0 ? '今天' : `剩 ${n} 天`) : ''; };
   // 要處理的事: what needs acting on, each with the one thing to do about it.
   const todo: preact.JSX.Element[] = [];
   if (own && nextTask) todo.push(<li><span class="k r">下一步</span><span><b class="n">{md(nextTask.d[1])}</b> 前，{nextTask.who}{nextTask.title}{dueTime(nextTask) && `，${dueTime(nextTask)} 截止`}{left(nextTask) && <span class="due">{left(nextTask)}</span>}</span><span class="todo-b">{go(nextTask)}</span></li>);
-  if (firm.length) todo.push(<li><span class="k r">撞期</span><span>筆試確認撞期 <b class="n">{firm.length}</b> 處</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
-  if (maybe.length) todo.push(<li><span class="k">撞期</span><span><b class="n">{maybe.length}</b> 處時段未公告，公告後重新檢查</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
-  for (const t of tr) { const [c0, c1] = t.cities;
+  // Letters due within 30 days and not yet ticked: the one step that depends on someone else.
+  for (const t of tasks.filter(t => t.id.endsWith('|rec') && t !== nextTask && !isDone(t) && endsAt(t) >= +now && daysBetween(today, t.d[1]) <= 30)) {
+    const n = daysBetween(today, t.d[1]);
+    todo.push(<li class="rec"><span class="k r">推薦信</span><span><span class="n">{md(t.d[1])}{dueTime(t) && ` ${dueTime(t)}`}</span> 前，{t.who} {t.sub.replace(/^截止 \d\d:\d\d，/, '')}：{t.hint}<span class={`due${n <= 3 ? '' : ' m'}`}>{n === 0 ? '今天截止' : `剩 ${n} 天`}</span></span><span class="todo-b" /></li>);
+  }
+  const exOn = !fold.has('clash');
+  if (exOn && firm.length) todo.push(<li><span class="k r">撞期</span><span>筆試確認撞期 <b class="n">{firm.length}</b> 處</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
+  if (exOn && maybe.length) todo.push(<li><span class="k">撞期</span><span><b class="n">{maybe.length}</b> 處時段未公告，公告後重新檢查</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
+  for (const t of exOn ? tr : []) { const [c0, c1] = t.cities;
     todo.push(<li><span class="k">交通</span><span>{t.kind === 'next' ? <><span class="n">{dd(t.d)}</span>{c0} → <span class="n">{dd(t.d2!)}</span>{c1}</> : <><span class="n">{dd(t.d)}</span>同日 {c0} → {c1}</>}</span><span class="todo-b">{own && t.fix ? fixBtn(t) : <a class="btn sm" href="#travel">看細節</a>}</span></li>); }
-  if (ivc.length) todo.push(<li><span class="k">口試</span><span>進入口試後有 <b class="n">{ivc.length}</b> 處要留意</span><span class="todo-b"><a class="btn sm" href="#ivclash">看細節</a></span></li>);
+  // 考區 not recorded yet, picked right here while exams are ahead; the select in 清單 stays for changing it.
+  for (const p of own && exOn ? raw.filter(p => p.ws?.length > 1 && !sites[p.k] && !out(p)) : []) todo.push(<li class="site-todo"><span class="k">考區</span><span>{p.s} {p.p}</span><span class="todo-b">
+    <select aria-label={`選擇 ${p.s} ${p.p} 的筆試考區`} value="" onChange={e => writeSite(p.k, (e.target as HTMLSelectElement).value)}>
+      <option value="">選筆試考區</option>{p.ws.map(w => <option value={w.city}>{w.city}</option>)}</select></span></li>);
+  if (ivc.length && !fold.has('ivclash')) todo.push(<li><span class="k">口試</span><span>進入口試後有 <b class="n">{ivc.length}</b> 處要留意</span><span class="todo-b"><a class="btn sm" href="#ivclash">看細節</a></span></li>);
+  // Results out but not marked: 初試 for two-stage groups, then the final list (also after 初試通過).
+  for (const p of own ? raw : []) {
+    const w = span(p.wr), f = span(p.fr), st = status[p.k], two = !!w && !!f && +w[0] !== +f[0];
+    const fin = !!f && daysBetween(today, f[0]) <= 0 && (!st || (two && st === 'pass1'));
+    const at = fin ? f![0] : two && !st && daysBetween(today, w![0]) <= 0 ? w![0] : null;
+    if (!at) continue;
+    todo.push(<li class="res-todo"><span class="k">結果</span><span>{p.s} {p.p}　<span class="n">{md(at)}</span> {fin ? '' : '初試'}已放榜</span><span class="todo-b">
+      <select aria-label={`標記 ${p.s} ${p.p} 的結果`} value="" onChange={e => { const v = (e.target as HTMLSelectElement).value as Status; writeStatus(p.k, v); setStMsg({ at: 'todo', text: statusMsg(p, v) }); }}>
+        <option value="">標記結果</option>{statusOpts(p).filter(x => !(fin && x === 'pass1')).map(x => <option value={x}>{STATUS_LABEL[x]}</option>)}</select></span></li>);
+  }
+  // The calendar subscription is built from the list: once the list changes, the old one no longer matches.
+  if (own && subbed && subbed !== listId(keys)) todo.push(<li class="sub-todo"><span class="k">行事曆</span><span>清單改過，行事曆訂閱還是舊的</span><span class="todo-b">
+    <button class="btn sm" onClick={() => { setTake('cal'); requestAnimationFrame(() => document.getElementById('take')?.scrollIntoView()); }}>重新訂閱</button></span></li>);
   return <main class="wrap" id="main">
     <div class="plan-head">
       <h1>{shared ? (shared.sample ? '撞期範例' : '分享的清單') : '我的清單'}</h1>
       <div class="tools ph-acts">
         {own && <a class="btn" href="/list">加入系所</a>}
         {own && ps.length > 1 && <a class="btn" href={`/compare#l=${ps.map(p => p.k).join('-')}`}>並排比較</a>}
-        {own && <button class="btn wide-only" onClick={() => { setShowPast(true); setTimeout(() => print(), 50); }}>列印考程表</button>}
+        {own && <button class="btn wide-only" onClick={printSheet}>列印考程表</button>}
         <button class={`btn${take ? ' pri' : ''}`} aria-expanded={!!take} aria-controls="take" onClick={() => setTake(take ? '' : 'share')}>帶走這份清單</button>
       </div>
     </div>
@@ -382,30 +439,20 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
         <p class="meta">清單只存在這個瀏覽器。這個連結連勾選、考區和結果一起帶走，只傳給自己。</p></div>}
       {take === 'cal' && <div id="subscribe">
         <input type="text" readOnly class="url" value={subUrl} aria-label="訂閱網址" onFocus={e => (e.target as HTMLInputElement).select()} />
-        <div class="tools"><button class="btn pri" onClick={() => copy('sub', subUrl, '已複製，貼到行事曆的「新增訂閱」。')}>複製訂閱網址</button>
-          <a class="btn" href={wc}>Apple 行事曆</a>
-          <a class="btn" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(wc)}`} target="_blank" rel="noopener" onClick={() => setGNote(true)}>Google 日曆</a>
-          <a class="btn" href={`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(subUrl)}&name=${encodeURIComponent('碩士班考試日程')}`} target="_blank" rel="noopener">Outlook</a></div>
+        <div class="tools"><button class="btn pri" onClick={() => { subbedNow(); copy('sub', subUrl, '已複製，貼到行事曆的「新增訂閱」。'); }}>複製訂閱網址</button>
+          <a class="btn" href={wc} onClick={subbedNow}>Apple 行事曆</a>
+          <a class="btn" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(wc)}`} target="_blank" rel="noopener" onClick={() => { subbedNow(); setGNote(true); }}>Google 日曆</a>
+          <a class="btn" href={`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(subUrl)}&name=${encodeURIComponent('碩士班考試日程')}`} target="_blank" rel="noopener" onClick={subbedNow}>Outlook</a></div>
         {msg?.at === 'sub' && <p class="meta" role="status">{msg.text}</p>}
         {gNote && <p class="meta" role="status">Google 日曆不會帶入提醒，請在該日曆設定預設通知。</p>}
         <p class="meta">截止前 3 天、考試前 2 天提醒，資料更正會自動更新。訂閱網址含你選的系所；清單改了要重新訂閱。</p>
         <p class="meta" style="margin-bottom:0">不想讓清單離開這台裝置：<button type="button" class="linkbtn" onClick={download}>下載一次性的 .ics 檔</button>（不會自動更新）</p></div>}
+      <div class="tools take-print"><button class="btn" onClick={printSheet}>列印考程表</button></div>
     </section>}
-    <nav class="jump pj" aria-label="本頁內容">{order.filter(k => S[k]).map(k => <a href={`#${k}`}>{LABEL[k]}</a>)}</nav>
-    <div class={`csum${firm.length ? ' bad' : ''}`} role="status">
-      <div><b class="n">{firm.length}</b><span>確認撞期</span></div>
-      <div><b class="n">{maybe.length}</b><span>可能撞期<span class="wide-only">（時段未公告）</span></span></div>
-      {own ? <div class="prog"><b class="n">{nDone}<small>／{tasks.length}</small></b><span>備考進度</span><i style={{ width: `${tasks.length ? nDone / tasks.length * 100 : 0}%` }} /></div>
-        : <div><b class="n">{ps.length}</b><span>系所組</span></div>}
-    </div>
-    {(() => { // Letters due within 30 days and not yet ticked: the one step that depends on someone else.
-      const soon = tasks.filter(t => t.id.endsWith('|rec') && !isDone(t) && endsAt(t) >= +now && daysBetween(today, t.d[1]) <= 30);
-      return soon.length > 0 && <div class="tile banner rec-alert" role="note"><b>推薦信要請別人寫，越早聯絡越好</b>
-        <ul class="plain-ul" style="margin:6px 0 0">{soon.map(t => { const n = daysBetween(today, t.d[1]); return <li><span class="n">{md(t.d[1])}{dueTime(t) && ` ${dueTime(t)}`}</span> 前　{t.who} {t.sub.replace(/^截止 \d\d:\d\d，/, '')}（{t.title}）：{t.hint}<span class={`badge ${n <= 3 ? 'b-red' : 'b-or'}`} style="margin-left:6px">{n === 0 ? '今天截止' : `剩 ${n} 天`}</span></li>; })}</ul>
-        <p class="meta" style="margin:6px 0 0">「推薦信截止」等推薦人送出後再勾。</p></div>;
-    })()}
+    <nav class="jump pj" aria-label="本頁內容">{openK.map(k => <a href={`#${k}`} aria-current={inView === k ? 'true' : undefined}>{LABEL[k]}</a>)}</nav>
     {own && justDone && <p class="cheer" role="status">「{justDone}」完成了。{nextTask ? '' : '清單上的步驟都完成了，祝考試順利。'}</p>}
     {todo.length > 0 && <ul class="todo" aria-label="要處理的事">{todo}</ul>}
+    {own && stMsg.at === 'todo' && stMsg.text && <p class="meta todo-msg" role="status">{stMsg.text}</p>}
     <div class="planx">
       <div class="a-list">
         <h2>清單</h2>
@@ -418,7 +465,9 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
               {p.ws.map(w => <option value={w.city}>{w.city}{p.wl === 'unclear' ? '' : '（報名時選定）'}</option>)}</select></label>}</li>)}</ul>
       </div>
       <div class="a-main">
-        {order.map(k => S[k])}
+        {openK.map(k => <Fragment key={k}>{S[k]}</Fragment>)}
+        {foldK.length > 0 && <p class="fold-h meta">已過去</p>}
+        {foldK.map(k => <details key={k} class="fold-d"><summary><b>{LABEL[k]}</b><span class="meta">{FOLD[k as FoldKey]}</span></summary>{S[k]}</details>)}
       </div>
     </div>
     {own && <ExamCard ps={ps} bl={bl} days={days} cards={cards} />}

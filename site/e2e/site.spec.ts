@@ -6,6 +6,9 @@ async function openTake(page: Page, tab: '傳給別人' | '我的其他裝置' |
   await page.getByRole('button', { name: tab, exact: true }).click();
 }
 
+// Every test runs on one fixed day unless it sets its own, so sections that fold by date (specs/plan-phase.md) stay put.
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date('2026-12-06T10:00:00+08:00')); });
+
 test('home shows a countdown and the season answer sheet', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.count .n')).toHaveText(/^\d+$/);
@@ -88,7 +91,8 @@ test('the clash sample opens as its own list', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: '查看撞期範例' }).click();
   await expect(page.getByRole('heading', { name: '撞期範例' })).toBeVisible();
-  await expect(page.locator('.csum div').first()).toContainText('2');
+  await expect(page.locator('.todo')).toContainText('筆試確認撞期 2 處');
+  await expect(page.locator('.csum')).toHaveCount(0);
   await expect(page.locator('nav .cnt')).toHaveCount(0);
 });
 
@@ -134,10 +138,10 @@ test('about page explains sources and corrections', async ({ page }) => {
   await expect(page.getByText('僅儲存在使用者瀏覽器')).toBeVisible();
 });
 
-test('progress checklist ticks persist and update the count', async ({ page }) => {
+test('PLAN-10 progress checklist ticks persist and update the count', async ({ page }) => {
   await page.goto('/plan?l=ntu0488c-ntunhs5cf99');
   await page.getByRole('button', { name: '採用這份清單' }).click();
-  const prog = page.locator('.csum .prog b');
+  const prog = page.locator('#progress .prog-n b');
   await expect(prog).toContainText(/^0/);
   await page.locator('.task input').first().check();
   await expect(prog).toContainText(/^1/);
@@ -300,10 +304,10 @@ test('choosing a 考區 in my list removes the travel warning it avoids', async 
   await page.evaluate(() => { localStorage.setItem('ga116.sel', JSON.stringify(['ncku08375', 'nthu6487f'])); localStorage.removeItem('ga116.site'); });
   await page.reload();
   await expect(page.locator('#travel')).toContainText('選台北考區');
-  await page.getByLabel('筆試考區').selectOption('台北');
+  await page.locator('.a-list').getByLabel('筆試考區').selectOption('台北');
   await expect(page.locator('#travel')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByLabel('筆試考區')).toHaveValue('台北');
+  await expect(page.locator('.a-list').getByLabel('筆試考區')).toHaveValue('台北');
 });
 
 test('two groups of one school with the same paper at one time are a clash', async ({ page }) => {
@@ -361,14 +365,16 @@ test('my list warns when one school wants an answer before another announces', a
   await expect(sec.locator('.rules h3')).toHaveCount(2);
 });
 
-test('letters due soon are flagged at the top of my list, and the list filters by letters', async ({ page }) => {
+test('PLAN-11 letters due soon are flagged in 要處理的事, and the list filters by letters', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-05T10:00:00+08:00'));
   await page.goto('/plan');
   const k = await page.evaluate(async () => ((await (await fetch('/data.json')).json()) as { P: any[] }).P.find((p: any) => p.c === 'nycu' && p.p.includes('神經')).k);
   await page.evaluate(k => localStorage.setItem('ga116.sel', JSON.stringify([k])), k);
   await page.reload();
-  await expect(page.locator('.rec-alert')).toContainText('12/16 17:00');
-  await expect(page.locator('.rec-alert')).toContainText('剩 11 天');
+  // PLAN-11: the letter is a row of 要處理的事, not a separate alert.
+  await expect(page.locator('.todo .rec')).toContainText('12/16 17:00');
+  await expect(page.locator('.todo .rec')).toContainText('剩 11 天');
+  await expect(page.locator('.rec-alert')).toHaveCount(0);
   await page.goto('/list?r=%E9%9C%80%E6%8E%A8%E8%96%A6%E4%BF%A1');
   await expect(page.locator('.lede b')).toHaveText('12');
 });
@@ -627,4 +633,105 @@ test('LINK-01 LINK-03 中原 marked 正取 links its 報到 system and says what
   await expect(cy.locator('a.go')).toHaveAttribute('href', 'https://icare.cycu.edu.tw');
   await expect(cy).toContainText('線上完成後仍要：');
   await expect(page.locator('#progress .task').filter({ hasText: '清大 完成錄取報到' }).locator('a.go')).toHaveCount(0);
+});
+
+/** Put these groups (and optionally results) on my list, at a given Taipei time. */
+async function myList(page: Page, keys: string[], when: string, status?: Record<string, string>) {
+  await page.clock.setFixedTime(new Date(`${when}+08:00`));
+  await page.goto('/plan');
+  await page.evaluate(([k, s]) => { localStorage.clear(); localStorage.setItem('ga116.sel', JSON.stringify(k)); if (s) localStorage.setItem('ga116.status', JSON.stringify(s)); }, [keys, status] as const);
+  await page.reload();
+}
+
+test('PLAN-08 PLAN-09 sections whose time is past fold after the others, and a link opens them', async ({ page }) => {
+  await myList(page, ['ntu0488c'], '2027-02-10T10:00:00');
+  const folded = page.locator('.fold-d summary');
+  await expect(folded.filter({ hasText: '報考花費' })).toContainText('報名費合計');
+  await expect(folded.filter({ hasText: '筆試時段' })).toContainText('筆試已結束');
+  await expect(page.locator('#cost')).toBeHidden();
+  await expect(page.locator('.pj')).not.toContainText('報考花費');
+  await expect(page.locator('.pj')).toContainText('備考進度');
+  // The marked link is the open section that sits at the top of the screen, under the sticky bar.
+  await page.evaluate(() => document.getElementById('progress')!.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.pj a[aria-current="true"]')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => { const id = document.querySelector('.pj a[aria-current="true"]')!.getAttribute('href')!.slice(1);
+    const r = document.getElementById(id)!.getBoundingClientRect(); return r.top < innerHeight * 0.45 && r.bottom > 120; })).toBe(true);
+  await page.goto('/plan#cost');
+  await expect(page.locator('#cost')).toBeVisible();
+  await expect(page.locator('#cost')).toBeInViewport();
+});
+
+test('PLAN-07 整季總覽、備考進度、放榜與報到 never fold', async ({ page }) => {
+  await myList(page, ['ntu0488c', 'ccu65b03'], '2027-06-30T10:00:00');
+  for (const id of ['season', 'progress', 'offers']) await expect(page.locator(`.a-main > #${id}`)).toBeVisible();
+});
+
+test('PLAN-12 the travel fix button is only in 要處理的事', async ({ page }) => {
+  await myList(page, ['ncku08375', 'nthu6487f'], '2026-12-06T10:00:00');
+  await expect(page.locator('#travel')).toContainText('選台北考區就能避開');
+  await expect(page.locator('#travel button')).toHaveCount(0);
+  await expect(page.locator('.todo button', { hasText: '改選台北考區' })).toBeVisible();
+});
+
+test('PLAN-13 a group with two 考區 and none chosen gets a row to pick it', async ({ page }) => {
+  await myList(page, ['ntu0488c'], '2026-12-06T10:00:00');
+  await expect(page.locator('.site-todo')).toContainText('台大');
+  await page.getByLabel(/^選擇 台大 .*的筆試考區$/).selectOption('台南');
+  await expect(page.locator('.site-todo')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('ga116.site'))).toContain('台南');
+  await myList(page, ['ntu0488c'], '2027-02-10T10:00:00');
+  await expect(page.locator('.site-todo')).toHaveCount(0);
+});
+
+test('PLAN-14 once results are out, an unmarked group gets a row to mark it', async ({ page }) => {
+  await myList(page, ['ccu65b03'], '2027-03-11T10:00:00');
+  await expect(page.locator('.res-todo')).toHaveCount(0);
+  await myList(page, ['ccu65b03'], '2027-03-12T10:00:00');
+  await expect(page.locator('.res-todo')).toContainText('3/12');
+  await page.getByLabel(/^標記 中正 .*的結果$/).selectOption({ label: '正取' });
+  await expect(page.locator('.res-todo')).toHaveCount(0);
+  await expect(page.locator('.todo-msg')).toContainText('報到步驟已加進備考進度');
+  expect(await page.evaluate(() => localStorage.getItem('ga116.status'))).toContain('admit');
+});
+
+test('PLAN-15 a two-stage group marked 初試通過 comes back once the final list is out', async ({ page }) => {
+  await myList(page, ['nthu6487f'], '2027-03-05T10:00:00');
+  await expect(page.locator('.res-todo')).toContainText('初試已放榜');
+  await myList(page, ['nthu6487f'], '2027-04-01T10:00:00', { nthu6487f: 'pass1' });
+  await expect(page.locator('.res-todo')).toHaveCount(0);
+  await myList(page, ['nthu6487f'], '2027-04-02T10:00:00', { nthu6487f: 'pass1' });
+  await expect(page.locator('.res-todo')).toContainText('4/2');
+  await expect(page.locator('.res-todo option', { hasText: '初試通過' })).toHaveCount(0);
+});
+
+test('PLAN-16 a calendar subscribed before the list changed is flagged until subscribed again', async ({ page }) => {
+  await myList(page, ['ntu0488c'], '2026-12-06T10:00:00');
+  await expect(page.locator('.sub-todo')).toHaveCount(0);
+  await openTake(page, '行事曆');
+  await page.getByRole('button', { name: '複製訂閱網址' }).click();
+  await expect(page.locator('.sub-todo')).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem('ga116.sel', JSON.stringify(['ntu0488c', 'ccu65b03'])));
+  await page.reload();
+  await page.getByRole('button', { name: '重新訂閱' }).click();
+  await expect(page.locator('#subscribe')).toBeVisible();
+  await page.getByRole('button', { name: '複製訂閱網址' }).click();
+  await expect(page.locator('.sub-todo')).toHaveCount(0);
+});
+
+test('PLAN-17 a shared list has no 考區, result or calendar rows', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-10T10:00:00+08:00'));
+  await page.goto('/plan');
+  await page.evaluate(() => localStorage.setItem('ga116.subscribed', 'x'));
+  await page.goto('/plan#l=ntu0488c-ccu65b03');
+  await expect(page.getByText('分享的清單（2 組）')).toBeVisible();
+  await expect(page.locator('.site-todo, .res-todo, .sub-todo')).toHaveCount(0);
+});
+
+test('PLAN-18 PLAN-19 on a phone the list comes after the sections, and the schedule prints from 帶走這份清單', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await myList(page, ['ntu0488c', 'ccu65b03'], '2026-12-06T10:00:00');
+  const list = await page.locator('.a-list').boundingBox(), main = await page.locator('.a-main').boundingBox();
+  expect(list!.y).toBeGreaterThan(main!.y);
+  await page.getByRole('button', { name: '帶走這份清單' }).click();
+  await expect(page.locator('#take').getByRole('button', { name: '列印考程表' })).toBeVisible();
 });

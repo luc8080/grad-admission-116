@@ -322,6 +322,32 @@ export function phaseOf(data: Data, now: Date): { phase: Phase; open: number; op
   return { phase, open, openNow, soon: open - openNow, examsAhead: ahead.length, firstExam };
 }
 
+/**
+ * Where this list stands (specs/plan-phase.md): registration while any of its groups still takes applications,
+ * then exams while any written exam or interview is ahead, then results. Pass the groups still in play.
+ */
+export function listPhase(data: Data, ps: Program[], now: Date): Phase {
+  const reg = registrationOf(data);
+  if (ps.some(p => { const s = regState(reg[p.c], now); return s === 'open' || s === 'soon'; })) return 'reg';
+  const day0 = startOfDay(now);
+  return ps.some(p => [p.we, p.iv].some(v => { const s = span(v); return !!s && s[1] >= day0; })) ? 'exam' : 'result';
+}
+
+export type FoldKey = 'cost' | 'clash' | 'travel' | 'exams' | 'ivclash' | 'review';
+/**
+ * The /plan sections whose whole time is behind (specs/plan-phase.md). Days are yyyy-mm-dd; today itself is not past.
+ * examDays: every written exam day of the list; ivDays: the dates of its interview clashes; reviewEnds: each review window's end.
+ */
+export function foldedOf(data: Data, ps: Program[], now: Date, x: { examDays: string[]; ivDays: string[]; reviewEnds: string[] }): Set<FoldKey> {
+  const today = ymd(now), f = new Set<FoldKey>();
+  const reg = registrationOf(data);
+  if (ps.length && ps.every(p => { const s = regState(reg[p.c], now); return s === 'closed' || s === 'none'; })) f.add('cost');
+  if (!x.examDays.some(d => d >= today)) { f.add('clash'); f.add('travel'); f.add('exams'); }
+  if (x.ivDays.length && x.ivDays.every(d => d < today)) f.add('ivclash');
+  if (x.reviewEnds.length && x.reviewEnds.every(en => { const e = deadlineEnd(en); return !!e && e < now; })) f.add('review');
+  return f;
+}
+
 /** End of a deadline: the stated time if there is one (local time), otherwise the end of that day. */
 /** When a window opens: its stated time, else the start of that day. */
 export const windowStart = (st: string) => { const d = pd(st); if (!d) return null; const t = hm(st); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t ?? 0); };

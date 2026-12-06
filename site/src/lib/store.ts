@@ -108,3 +108,12 @@ export const readCards = () => readMap('ga116.card', isCard);
 export function writeCard(k: string, c: Card) { const m = readCards(); const v = { room: c.room?.trim() || undefined, no: c.no?.trim() || undefined };
   if (v.room || v.no) m[k] = JSON.parse(JSON.stringify(v)); else delete m[k]; return writeMap('ga116.card', 'ga116:card', m); }
 export const onCards = (fn: () => void) => onMap('ga116:card', fn);
+
+/**
+ * The list a calendar subscription was made for (sorted keys joined by "-"), so /plan can say when the list has changed since
+ * (specs/plan-phase.md PLAN-16). The subscription URL itself is built from the list and never updates on its own.
+ */
+const SUBKEY = 'ga116.subscribed';
+export const listId = (keys: string[]) => [...keys].sort().join('-');
+export function readSubscribed(): string | null { try { return localStorage.getItem(SUBKEY); } catch { return null; } }
+export function writeSubscribed(keys: string[]) { try { localStorage.setItem(SUBKEY, listId(keys)); } catch { /* private mode */ } }
