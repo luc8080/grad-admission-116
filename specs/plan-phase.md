@@ -1,6 +1,6 @@
 # 我的清單依時期收合，要處理的事作為唯一行動入口
 
-狀態：approved｜前綴：PLAN｜對應程式：`site/src/components/Plan.tsx`、`site/src/lib/model.ts`（新增 `listPhase`、`foldedOf`）、`site/src/lib/store.ts`（新增 `ga116.subscribed`）、`site/src/styles/global.css`
+狀態：done｜前綴：PLAN｜對應程式：`site/src/components/Plan.tsx`、`site/src/lib/model.ts`（新增 `listPhase`、`foldedOf`）、`site/src/lib/store.ts`（新增 `ga116.subscribed`）、`site/src/styles/global.css`
 
 ## 問題
 /plan 一頁有 12–16 個區塊。考季只改變段落順序，不會收合，報名截止後「報考花費」、筆試考完後「撞期明細」都還佔著位置。同一份撞期資訊出現 5 次：計數卡、要處理的事、整季總覽、撞期明細、筆試時段。交通修正按鈕出現兩次，推薦信也出現兩次。放榜後要標記結果，得捲到「放榜與報到」表格的第 4 欄，手機上還要橫向捲動，而且頁面上沒有任何提示。
