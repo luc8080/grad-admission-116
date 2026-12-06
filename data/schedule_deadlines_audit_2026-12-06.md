@@ -1,6 +1,6 @@
 # 報名、繳費、上傳截止：獨立核對（2026-12-06）
 
-範圍：schedule.csv 中 event 為 registration、payment、document_upload 的 73 列（31 校）。2026-12-04 的 Codex 核對（new_data_audit_codex_2026-12-04.md）只涵蓋 cgu、fgu、mcu、ndhu、ntu，其餘 26 校這三類截止從未獨立核對。來源為各校簡章文字檔（text/，不入庫）。
+範圍：schedule.csv 中 event 為 registration、payment、document_upload 的 75 列（31 校）。2026-12-04 的 Codex 核對（new_data_audit_codex_2026-12-04.md）只涵蓋 cgu、fgu、mcu、ndhu、ntu，其餘 26 校這三類截止從未獨立核對。來源為各校簡章文字檔（text/，不入庫）。
 
 ## 流程
 1. 核對：兩個 subagent 分組（A：ccu cycu fju nccu nchu ncku ncnu ncu ncue ncyu nhu nknu nptu；B：其餘 18 校），只拿 CSV 與原文，不看先前紀錄，逐列查日期、時刻、事件類型、附註，並找出簡章有寫但 CSV 沒有的截止。
