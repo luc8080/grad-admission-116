@@ -1,5 +1,5 @@
 // iCalendar builder shared by the site (copy .ics) and functions/ics.ts (subscription URL).
-import { type Data, type Milestone, type Program, type Session, type WStep, SHARED_OK, dLabel, isConditional, letterHint, letterTitle, msWhen, siteText, ticketDesc, ticketWin, isQuery } from './model';
+import { type Data, type Milestone, type Program, type Session, type WStep, SHARED_OK, dLabel, isConditional, letterHint, letterTitle, msWhen, siteText, ticketDesc, ticketWin, isQuery, roomFor } from './model';
 import { enrolmentsFor } from './offers';
 import type { Status } from './store';
 import { waitFor } from './waitlist';
@@ -68,7 +68,7 @@ export function buildIcs(data: Pick<Data, 'P' | 'D' | 'T' | 'verified'> & Partia
   const hhmm = (v: string) => (v.match(/\d\d:\d\d/) || [''])[0];
   for (const p of ps) {
     const r = reg[p.c];
-    for (const m of (data.M || []).filter(m => m.c === p.c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice')))
+    for (const m of (data.M || []).filter(m => m.c === p.c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice') && roomFor(m, ps.filter(q => q.c === p.c))))
       ev(idOf(m, `${m.ev}|${p.c}`, m.n), `【${m.ev === 'admission_ticket' ? (isQuery(ticketWin(data.TW, m)) ? '查詢應考號碼' : '准考證') : '試場公告'}】${p.s} 碩士班`, msWhen(m),
         m.ev === 'admission_ticket' ? ticketDesc(m, ps.filter(q => q.c === p.c), data.TW?.[p.c]) : m.n, 0, true);
     // Payment and document cutoffs can fall on other days than registration (even before it), so each gets its own event.

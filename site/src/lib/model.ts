@@ -394,6 +394,10 @@ export const ticketDesc = (m: Pick<Milestone, 'st' | 'en' | 'n'>, ps: Pick<Progr
 export type UpKind = 'deadline' | 'ticket' | 'exam' | 'result' | 'after';
 export interface Upcoming { c: string; s: string; day: Date; until: Date; time: string; label: string; note: string; kind: UpKind }
 const endOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
+/** A written-exam room notice matters only if one of these groups sits a written exam; a 複試 one is for interviews (TICKET-11). */
+export const roomFor = (m: { ev: string; n?: string }, ps: Program[]) =>
+  m.ev !== 'exam_room_notice' || /複試/.test(m.n || '') || ps.some(p => span(p.we));
+
 /**
  * Everything still ahead at `now`, school by school: registration steps, admission tickets and exam-room notices,
  * written exams and results (for the given programs only), then score review and enrolment.
@@ -405,7 +409,7 @@ export function upcomingEvents(data: Data, now: Date, keys?: Set<string>): Upcom
   const out: Upcoming[] = [];
   for (const d of data.D) { const day = pd(d.en); if (day && codes.has(d.c)) out.push({ c: d.c, s: d.s, day, until: deadlineEnd(d.en)!, time: tm(d.en), label: dLabel(d), note: d.n, kind: 'deadline' }); }
   for (const m of data.M) {
-    const w = msWhen(m), day = pd(w); if (!day || !codes.has(m.c)) continue;
+    const w = msWhen(m), day = pd(w); if (!day || !codes.has(m.c) || !roomFor(m, ps.filter(p => p.c === m.c))) continue;
     const cut = m.ev === 'score_review' || m.ev === 'enrollment';
     const until = cut ? deadlineEnd(w)! : m.ev === 'admission_ticket' ? ticketEnd(m, ps.filter(p => p.c === m.c)).last : endOfDay(day);
     out.push({ c: m.c, s: m.s, day, until, time: tm(w), label: (m.ev === 'admission_ticket' ? ticketTitle(ticketWin(data.TW, m)) : MSN[m.ev]) + (cut ? '截止' : ''), note: m.n, kind: cut ? 'after' : 'ticket' });

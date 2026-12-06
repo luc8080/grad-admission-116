@@ -67,3 +67,17 @@ describe('admission ticket window', () => {
       expect(data.TW?.[m.c]?.some(t => t.st === m.st && t.en === m.en), m.c).toBe(true);
   });
 });
+
+describe('exam-room notices only for groups with a written exam', () => {
+  const iv = pick('ncku', '心理學系碩士班甲組'), we = pick('ncku', '行為醫學');
+  const room = (ps: ReturnType<typeof pick>[]) => ({
+    task: tasksOf(data, ps).some(t => t.id.startsWith('ncku|exam_room_notice')),
+    home: upcomingEvents(data, new Date('2027-01-05T10:00:00+08:00'), new Set(ps.map(p => p.k))).some(e => e.c === 'ncku' && e.label === '試場公告'),
+    ics: buildIcs(data, ps.map(p => p.k), new Date('2026-12-06T10:00:00+08:00')).includes('【試場公告】成大'),
+  });
+  it('TICKET-11 成大 心理系甲組 alone (no written exam) has no 試場公告 anywhere; adding 行為醫學所 brings it', () => {
+    expect(iv.we).toBe('無');
+    expect(room([iv])).toEqual({ task: false, home: false, ics: false });
+    expect(room([iv, we])).toEqual({ task: true, home: true, ics: true });
+  });
+});

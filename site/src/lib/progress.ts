@@ -4,7 +4,7 @@ import { enrolmentsFor } from './offers';
 import { waitFor, waitId } from './waitlist';
 import { modeFor, modeHint } from './modes';
 import type { Status } from './store';
-import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, ticketEnd, ticketHint, ticketTitle, ticketWin, tm, ymd } from './model';
+import { type Data, type Program, type Review, accountNote, deadlineEnd, isAccountStep, isConditional, letterHint, letterTitle, msWhen, span, ticketEnd, ticketHint, ticketTitle, ticketWin, tm, ymd, roomFor } from './model';
 export { letterHint };
 
 /** Per program, whether the brochure asks for documents / recommendation letters (from program_requirements.csv). */
@@ -92,7 +92,7 @@ export function tasksOf(data: Data, ps: Program[], hints: ReqHints = {}, status:
     // school states before that, so the step and its link do not vanish the day printing opens (specs/ticket-window.md).
     data.M.filter(m => m.c === c && (m.ev === 'admission_ticket' || m.ev === 'exam_room_notice')).forEach((m, i) => {
       const id = `${c}|${m.ev}|${i}`;
-      if (m.ev !== 'admission_ticket') return push(id, msWhen(m), m.ev, m.s, m.n);
+      if (m.ev !== 'admission_ticket') return roomFor(m, mine) ? push(id, msWhen(m), m.ev, m.s, m.n) : undefined;
       const t = ticketEnd(m, mine), st = m.st || m.en;
       const w = ticketWin(data.TW, m);
       if (t.stated) return push(id, `${st}~${m.en}`, 'admission_ticket_cut', m.s, [tm(m.en) && `截止 ${tm(m.en)}`, m.n].filter(Boolean).join('，'), ticketHint(t, w) || undefined, ticketTitle(w));
