@@ -827,6 +827,58 @@ test('TOAST-07 when the browser will not save, adding says so and offers no undo
   await expect(page.locator('.toast').getByRole('button', { name: '復原' })).toHaveCount(0);
 });
 
+test('TOAST-09 closing the toast from the keyboard puts focus back on the button, not the top of the page', async ({ page }) => {
+  await page.goto('/list?q=嘉義');
+  const add = page.locator('.iadd').first();
+  // A key press before the island hydrates does nothing.
+  await expect(page.locator('astro-island:has(.iadd)')).not.toHaveAttribute('ssr');
+  await add.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.toast').getByRole('button', { name: '復原' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(add).toBeFocused();
+  // × after adding: the toggle renamed itself to 移出 and is still where focus goes back.
+  await page.keyboard.press('Enter');
+  await page.locator('.toast').getByRole('button', { name: '關閉提示' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(add).toBeFocused();
+
+  await myList(page, ['ccu65b03', 'ntu0488c', 'nthu6487f'], '2026-12-06T10:00:00');
+  const rm = page.getByRole('button', { name: /^將 台大 .*移出清單$/ });
+  await expect(page.locator('astro-island:has(.mine)')).not.toHaveAttribute('ssr');
+  await rm.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.toast').getByRole('button', { name: '復原' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(rm).toBeFocused();
+
+  await rm.focus();
+  await page.keyboard.press('Enter');
+  const y = await page.evaluate(() => scrollY);
+  await page.locator('.toast').getByRole('button', { name: '關閉提示' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+});
+
+test('TOAST-10 the same message twice is a new text node, so screen readers say it again', async ({ page }) => {
+  await page.goto('/list?q=嘉義');
+  await page.locator('.iadd').first().click();
+  const t = page.locator('.toast .toast-t');
+  await expect(t).toContainText('清單共 1 組');
+  await t.evaluate(el => el.setAttribute('data-old', '1'));
+  await page.locator('.toast').getByRole('button', { name: '復原' }).click();
+  await page.locator('.iadd').first().click();
+  await expect(t).toContainText('清單共 1 組');
+  await expect(page.locator('.toast .toast-t[data-old]')).toHaveCount(0);
+  // Same text again while the first is still on screen (e.g. the same status mark twice).
+  await t.evaluate(el => el.setAttribute('data-old', '1'));
+  await page.evaluate(() => { const text = document.querySelector('.toast .toast-t')!.textContent!;
+    window.dispatchEvent(new CustomEvent('ga116:toast', { detail: { text } })); });
+  await expect(t).toContainText('清單共 1 組');
+  await expect(page.locator('.toast .toast-t[data-old]')).toHaveCount(0);
+});
+
 test('ADD-01 school page cards are shown, each adds its group without leaving, and the name opens the program', async ({ page }) => {
   await page.goto('/s/ntu');
   const cards = page.locator('.scard');
