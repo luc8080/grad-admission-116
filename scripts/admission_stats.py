@@ -148,6 +148,8 @@ NTNU = [
 
 # ---------------------------------------------------------------- NDHU
 NDHU_URL = {
+    111: ("https://exam.ndhu.edu.tw/var/file/104/1104/img/4047/111mas_count.pdf", "c111.txt"),
+    112: ("https://exam.ndhu.edu.tw/var/file/104/1104/img/4047/112mas_count.pdf", "c112.txt"),
     113: ("https://exam.ndhu.edu.tw/var/file/104/1104/img/4047/113mas_count.pdf", "c113.txt"),
     114: ("https://exam.ndhu.edu.tw/var/file/104/1104/attach/74/pta_146041_321093_66633.pdf", "c114.txt"),
     115: ("https://exam.ndhu.edu.tw/var/file/104/1104/attach/51/pta_150350_5111645_80171.pdf", "c115.txt"),
@@ -156,7 +158,7 @@ NDHU_P = ["諮商與臨床心理學系碩士班諮商心理學組",
           "諮商與臨床心理學系碩士班臨床心理學組",
           "諮商與臨床心理學系碩士班心理科學研究與應用組"]
 # year: (甲, 乙, 丙) 一般生 counts; 在職生 all 0
-NDHU = {113: (96, 55, 4), 114: (64, 43, 8), 115: (73, 38, 4)}
+NDHU = {111: (115, 62, 1), 112: (141, 63, 4), 113: (96, 55, 4), 114: (64, 43, 8), 115: (73, 38, 4)}
 
 # ---------------------------------------------------------------- NCNU
 NCNU_SRC = {
@@ -171,6 +173,7 @@ NCNU = {111: (14, 137), 112: (12, 121), 113: (10, 91), 114: (8, 140), 115: (9, 1
 # ---------------------------------------------------------------- CCU
 CCU_BASE = "https://exams.ccu.edu.tw/var/file/32/1032/img/1131/signup_no_gs{}.pdf"
 CCU_TITLE = {
+    111: "國立中正大學111學年度碩士班招生各系所報名人數統計表",
     112: "國立中正大學112學年度碩士班招生各系所報名人數統計表",
     113: "國立中正大學113學年度碩士班招生各系所報名人數統計表",
     114: "國立中正大學114學年度碩士班招生 - 報名人數一覽表",
@@ -178,6 +181,9 @@ CCU_TITLE = {
 }
 # year, program, regex, 一般生, 在職生, 小計, verify-tokens
 CCU = [
+    # 111 is a scanned image with no text layer: read by eye from a 150 dpi render on 2026-12-06, twice independently.
+    (111, "心理學系碩士班", None, 33, 1, 34, [15, 1, 16, 18, 0, 18, 33, 1, 34]),
+    (111, "心理學系臨床心理學碩士班", None, 220, 0, 220, [83, 0, 83, 137, 0, 137, 220, 0, 220]),
     (112, "心理學系碩士班", r"^心理學系 ", 26, 0, 26, [11, 0, 11, 15, 0, 15, 26, 0, 26]),
     (112, "心理學系臨床心理學碩士班", r"^心理學系臨床心理學", 173, 2, 175, [67, 1, 68, 106, 1, 107, 173, 2, 175]),
     (113, "心理學系碩士班", r"^心理學系 ", 29, 1, 30, [18, 0, 18, 11, 1, 12, 29, 1, 30]),
@@ -273,8 +279,12 @@ def build():
         url, txt = NDHU_URL[y]
         for i, prog in enumerate(NDHU_P):
             letter = "甲乙丙"[i]
-            note = (f"一般生報名人數(在職生0)；表中該系欄位為[{letter}組]，依簡章組別排序對應"
-                    "(114、115簡章分則已核對順序為諮商心理學組、臨床心理學組、心理科學研究與應用組)；僅報名統計")
+            if y in (111, 112):  # added 2026-12-06: the table's own footnote plus that year's brochure (mas_reg.pdf)
+                note = (f"一般生報名人數(在職生0)；表中該系欄位為[{letter}組]；表註「組別名稱若非為甲、乙、丙組者，則依當年度招生簡章出現之組別順序」，"
+                        f"{y}簡章({y}mas_reg.pdf)分則順序為諮商心理學組、臨床心理學組、心理科學研究與應用組；僅報名統計")
+            else:
+                note = (f"一般生報名人數(在職生0)；表中該系欄位為[{letter}組]，依簡章組別排序對應"
+                        "(114、115簡章分則已核對順序為諮商心理學組、臨床心理學組、心理科學研究與應用組)；僅報名統計")
             if y == 113:
                 note += "；113簡章分則下載失敗(連線被重設)，組別對應依114/115順序推定"
             row = dict(code="ndhu", program=prog, year=y, quota="", applicants=vals[i], admitted="",
@@ -292,14 +302,16 @@ def build():
         out.append((row, ("admstats_ncnu", txt, r"輔導與諮商碩", [q, app], 3)))
 
     for (y, prog, rx, gen, job, tot, toks) in CCU:
-        if y in (112, 113):
+        if y in (111, 112, 113):
             n = f"一般生報名人數(表列合計欄一般生)；另在職生{job}人，含在職生小計{tot}"
+            if rx is None:
+                n += f"；原檔為掃描影像無文字層，2026-12-06 依圖片人工判讀(嘉義{toks[0]}、臺北{toks[3]})並經第二次獨立判讀"
         else:
             n = f"一般生報名人數=嘉義+臺北考區一般生相加(表未印一般生合計)；另在職生{job}人，含在職生小計{tot}"
         n += "；在職生為同一碩士班之另一名額別；僅報名統計，未公布名額/錄取"
         row = dict(code="ccu", program=prog, year=y, quota="", applicants=gen, admitted="",
                    admit_rate="", min_score="", source_url=CCU_BASE.format(y), table=CCU_TITLE[y], note=n)
-        out.append((row, ("admstats_ccu", f"gs{y}.txt", rx, toks, 0)))
+        out.append((row, ("admstats_ccu", f"gs{y}.txt", rx, toks, 0) if rx else None))
 
     for (y, g, gen, job, tot) in NTHU:
         path, title, txt = NTHU_SRC[y]
@@ -333,7 +345,11 @@ def num_tokens(line):
 
 def verify(root):
     bad = 0
-    for row, (d, txt, rx, toks, window) in build():
+    for row, spec in build():
+        if spec is None:
+            print("SKIP (scanned, read by eye)", row["code"], row["year"], row["program"])
+            continue
+        d, txt, rx, toks, window = spec
         text = open(os.path.join(root, d, txt), encoding="utf-8").read()
         lines = unicodedata.normalize("NFKC", text).splitlines()  # PDFs use CJK compatibility ideographs
         hits = [i for i, l in enumerate(lines) if re.search(rx, l)]
