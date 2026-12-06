@@ -1,6 +1,6 @@
 # 英文出題趨勢
 
-狀態：approved｜前綴：TREND｜對應程式：`site/src/lib/english.ts`、`site/src/pages/english.astro`、`load.ts`（新資料檔）
+狀態：done｜前綴：TREND｜對應程式：`site/src/lib/english.ts`、`site/src/pages/english.astro`、`load.ts`（新資料檔）
 
 使用者 2026-12-06 看過私人頁 https://claude.ai/artifact/4zMnrWdqjpnV5V9ZppKCkw（當作 mock），要求「補核對後放上網站」。
 
