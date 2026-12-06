@@ -47,7 +47,7 @@ const pay = sal(`經常性薪資｜${ALL}`, salY)[0], inc = sal(`全年薪資所
 const salTiles = [
   pay && { label: `${salY} 年 7 月經常性薪資`, v: `${n(+pay.value)} 元`, sub: '社工師、心理專業人員｜每月平均，全體行業' },
   inc && { label: `${incY} 年全年薪資所得`, v: `${inc.value} 萬元`, sub: '社工師、心理專業人員｜全年在職者平均，含獎金' },
-  emp && { label: `${salY} 年 7 月受僱人數`, v: n(+emp.value), sub: '社工師、心理專業人員｜全時受僱者推估' },
+  emp && { label: `${salY} 年 7 月受僱人數`, v: `${n(+emp.value)} 人`, sub: '社工師、心理專業人員｜全時受僱者推估' },
 ];
 // Openings: only cited as a caveat (the government job bank carries very few psychologist postings).
 const openNat = C.openings.filter(r => r.region === '全國');
@@ -113,7 +113,7 @@ const LEVEL = { department: '系所', university: '全校', career_center: '職�
       <h2>薪資</h2>
       <p class="lede" style="margin-bottom:14px">勞動部職類別薪資調查沒有單獨列出心理師。最接近的職類是「社工師、心理專業人員」，數字是社工師與心理師合併的平均。</p>
       <div class="stat-row">{salTiles.map(t => t && <div class="stile"><small>{t.label}</small><b class="n">{t.v}</b><span>{t.sub}</span></div>)}</div>
-      <table class="dtable" style="margin-top:16px"><caption class="ch-title" style="text-align:left">{salY} 年 7 月經常性薪資，依行業</caption><thead><tr><th>行業範圍</th><th>經常性薪資（元／月）</th><th>受僱人數</th></tr></thead>
+      <table class="dtable" style="margin-top:16px"><caption class="ch-title" style="text-align:left">{salY} 年 7 月經常性薪資，依行業</caption><thead><tr><th>行業範圍</th><th>經常性薪資（元／月）</th><th>受僱人數（人）</th></tr></thead>
         <tbody>{salInd.map(r => <tr><td>{r.ind}</td><td class="n">{n(r.pay)}</td><td class="n">{r.emp ? n(r.emp) : '—'}</td></tr>)}</tbody></table>
       <p class="src-note">經常性薪資不含加班費與非按月發給的獎金。調查對象是工業及服務業的全時受僱者，不含公部門、各級學校（專任輔導教師、大學諮商中心等），也不含自行開業者與兼職者。細職類樣本較少，請把數字當作參考範圍。</p>
     </section>}

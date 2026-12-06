@@ -11,7 +11,7 @@ const by = (g: string) => rows.filter(r => r.g === g);
 const ID = { 不限科系: 'open', 入學後補修: 'remedial', 報考前有條件: 'threshold' } as const;
 const LEAD = {
   不限科系: '簡章沒有限制科系，也沒有要求錄取後補修。其他報考資格仍依簡章規定。',
-  入學後補修: '不限科系報考，但非本科系的錄取者要補修大學部課程；有些依修課紀錄個別認定。',
+  入學後補修: '不限科系報考，但跨考生錄取後要補修大學部課程；有些依修課紀錄個別認定。',
   報考前有條件: '報考前就要符合特定條件，例如證照或工作年資。',
 } as const;
 const equivSpecial = rows.filter(r => !['moe_default', 'no_art7'].includes(r.e.equiv));
@@ -23,7 +23,7 @@ const note = (r: typeof rows[number]) => [r.e.threshold_note, r.e.remedial_note]
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
     <SubNav cur="guide" />
     <h1>跨考生與在職者</h1>
-    <p class="ph-sub">非心理系畢業、以同等學力報考，或一邊工作一邊準備？這裡整理各系所簡章對背景的規定。</p>
+    <p class="ph-sub">跨考生（非心理系）、同等學力與在職者的報考規定。</p>
   </div></div></div></section>
   <main class="wrap" id="main">
     <div class="jump" role="navigation" aria-label="本頁內容">{GROUPS.map(g => <a href={`#${ID[g]}`}>{g}</a>)}<a href="#equiv">同等學力</a><a href="#inservice">在職生</a></div>

@@ -10,7 +10,7 @@ import type { Field } from '../lib/model';
 const MAX = 4;
 const ROWS: [keyof CompareRow, string][] = [
   ['q', '一般生名額'], ['reg', '網路報名截止'], ['we', '筆試'], ['wr', '初試放榜'], ['iv', '口試'], ['fr', '放榜'],
-  ['subjects', '筆試科目'], ['weights', '成績比重'], ['bg', '非本科系背景'], ['apps', '最近報名人數'], ['papers', '考古題'],
+  ['subjects', '筆試科目'], ['weights', '成績比重'], ['bg', '跨考生'], ['apps', '最近報名人數'], ['papers', '考古題'],
 ];
 
 export default function Compare({ rows, sampleKeys }: { rows: CompareRow[]; sampleKeys: string[] }) {

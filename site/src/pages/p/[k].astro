@@ -38,7 +38,6 @@ const appSeries = [{ name: '報名人數', cls: 'one', shape: 'circle' as const,
 const rateSeries = [{ name: '錄取率', cls: 'one', shape: 'circle' as const, points: [...st].reverse().map(r => ({ x: +r.year, y: r.admit_rate ? +r.admit_rate : null, note: r.admitted ? `錄取 ${r.admitted} 人` : undefined })) }];
 const stCols = { quota: st.some(r => r.quota), admitted: st.some(r => r.admitted), rate: st.some(r => r.admit_rate), min: st.some(r => r.min_score) };
 // 「約幾人取一人」only from figures that count this group's applicants.
-const ratio = st.find(r => r.applicants && r.admitted && +r.admitted > 0 && !r.whole && !r.passed);
 const pp = papersOf()[p.c];
 const regEnd = reg && pd(reg.en);
 const latest = st.find(r => r.applicants);
@@ -102,11 +101,11 @@ const EN = new Set(Object.keys(ENID));
     </div>
   </section>
   <main class="wrap" id="main">
-    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名</a>{pp && <a href="#papers">考古題</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#enrol">報到與遞補</a><a href="#note">備註</a></div>
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#timeline">完整時程</a>{x && x.c.length > 0 && <a href="#score">成績計算</a>}<a href="#stats">歷年報名與錄取</a>{pp && <a href="#papers">考古題</a>}{x?.r && <a href="#req">報考須知</a>}<a href="#enrol">報到與遞補</a><a href="#note">考試方式與備註</a></div>
     <div class="psum">
       <a href="#timeline"><small>報名截止</small><b>{regEnd ? <><span class="n">{fd(regEnd)}</span>{tm(reg!.en) && <span class="n">{tm(reg!.en)}</span>}</> : '未載明'}</b><span>{span(p.we) ? <>筆試 <span class="n">{val(p.we)}</span></> : '免筆試'}</span></a>
       {scored.length > 0 && <a href="#score"><small>成績計算</small><b>{scored.map(c => `${c.cp} ${c.w}`).join('，')}</b><span>{(scored.find(c => c.cp === '筆試')?.sj || []).map(j => j.t).slice(0, 4).join('、') || '依簡章'}</span></a>}
-      {el && <a href="#req"><small>非本科系背景</small><b>{groupOf(el.bg)}</b><span>{el.threshold_note || el.remedial_note || '其他資格依簡章規定'}</span></a>}
+      {el && <a href="#req"><small>跨考生</small><b>{groupOf(el.bg)}</b>{(el.threshold_note || el.remedial_note) && <span>{el.threshold_note || el.remedial_note}</span>}</a>}
       <a href="#stats"><small>歷年報名</small><b>{latest ? <>{latest.year} 學年度 <span class="n">{fmtN(latest.applicants)}</span> 人{latest.passed ? '通過資審' : '報名'}</> : '學校未公布'}</b><span>{latest?.admitted ? `錄取 ${latest.admitted} 人${latest.admit_rate ? `（${latest.admit_rate}%）` : ''}` : pp?.status === 'ok' ? '另有官方考古題' : ' '}</span></a>
     </div>
     <div class="dgrid">
@@ -133,7 +132,6 @@ const EN = new Set(Object.keys(ENID));
         </>}
         <h2 id="stats" style="margin-top:28px">歷年報名與錄取</h2>
         {st.length > 0 ? <>
-          {ratio && <p class="lede" style="margin:0 0 10px">{ratio.year} 學年度一般生 <b class="n">{fmtN(ratio.applicants)}</b> 人報名、錄取 <b class="n">{ratio.admitted}</b> 人{ratio.admit_rate && `（${ratio.admit_rate}%）`}，約 {Math.round(+ratio.applicants / +ratio.admitted)} 人取 1 人。</p>}
           {stN.length >= 3 && <div class="st-charts">
             <LineChart client:visible title={`報名人數，${st[st.length - 1].year}–${st[0].year} 學年度`} series={appSeries} unit=" 人" />
             {st.filter(r => r.admit_rate).length >= 3 && <LineChart client:visible title="錄取率（%）" series={rateSeries} unit="%" dp={2} />}
@@ -149,14 +147,13 @@ const EN = new Set(Object.keys(ENID));
         {x?.r && <>
           <h2 id="req" style="margin-top:28px">報考須知</h2>
           <div class="reqs">
-            <div style="grid-column:1/-1"><small>口試（複試）資格</small>{x.r.el || '未載明'}</div>
+            <div style="grid-column:1/-1"><small>口試資格</small>{x.r.el || '未載明'}</div>
             <div><small>應繳資料</small>{x.r.docs || '未載明'}</div>
             <div><small>推薦信</small>{letter ? <>{letterHint(letter)}{letter.due && <span style="display:block;margin-top:4px"><b class="n">{fspan(letter.due)}{tm(letter.due) && ` ${tm(letter.due)}`}</b> 前</span>}</> : (x.r.rec || '未載明')}</div>
             <div><small>報名費</small>{x.r.fee || '未載明'}</div>
-            <div><small>簡章頁碼</small>{x.r.pages ? `第 ${x.r.pages} 頁` : '未載明'}</div>
             {span(p.we) && <div style="grid-column:1/-1"><small>筆試地點</small>{siteBase(p)}{siteNote(p) && <span class="meta">{siteNote(p)}</span>}</div>}
             {el && <>
-              <div style="grid-column:1/-1"><small>非本科系背景</small>{BG_TEXT[el.bg]}{el.threshold_note && `：${el.threshold_note}`}{el.remedial_note && <span class="meta">（{el.remedial_note}）</span>}</div>
+              <div style="grid-column:1/-1"><small>跨考生</small>{BG_TEXT[el.bg]}{el.threshold_note && `：${el.threshold_note}`}{el.remedial_note && <span class="meta">（{el.remedial_note}）</span>}</div>
               <div><small>同等學力</small>{EQUIV_TEXT[el.equiv]}{el.equiv_note && <span class="meta">（{el.equiv_note}）</span>}</div>
               <div><small>在職生</small>{INSERV_TEXT[el.in_service]}{el.in_service_note && <span class="meta">（{el.in_service_note}）</span>}</div>
             </>}

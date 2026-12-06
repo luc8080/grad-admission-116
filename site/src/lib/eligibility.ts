@@ -24,7 +24,7 @@ export const groupOf = (bg: Elig['bg']): Group => bg === 'none' ? '不限科系'
 
 export const BG_TEXT: Record<Elig['bg'], string> = {
   none: '簡章未設背景限制，也未要求補修',
-  remedial_non_major: '不限科系；非本科系錄取者須補修',
+  remedial_non_major: '不限科系；跨考生錄取後須補修',
   remedial_all: '錄取者一律須補修',
   remedial_case: '不限科系；是否補修依修課紀錄個別認定',
   threshold: '報考前須符合特定條件',

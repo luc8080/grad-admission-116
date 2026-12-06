@@ -76,7 +76,6 @@ export default function ReportForm({ options, siteKey, ghUrl }: { options: Opt[]
       <span class="ferr" id="rf-e-source">{err('source')}</span>
     </label>
     <label class="hp" aria-hidden="true">網站<input tabIndex={-1} autoComplete="off" value={website} onInput={e => setWebsite((e.target as HTMLInputElement).value)} /></label>
-    {!armed && <p class="meta">開始填寫後會載入 Cloudflare 人機驗證。</p>}
     <div ref={box} class="ts" />
     <p class="meta">請勿填寫姓名、電話、Email 等個人資料。送出的內容會公開在 GitHub。</p>
     {st.kind === 'error' && !st.field && <p class="ferr" role="alert">{st.text}</p>}

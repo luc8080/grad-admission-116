@@ -7,5 +7,5 @@ const { link, school } = Astro.props;
 {link && <a class="official" href={link.url} target="_blank" rel="noopener">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /></svg>
   <span><b>{link.kind === 'office_index' ? `${school}招生公告` : `${school}官方招生簡章`}</b>
-    <small>{link.kind === 'office_index' ? '116 學年度簡章列於公告清單中' : link.kind === 'pdf' ? '學校網站 PDF' : '學校招生網頁'}，連結確認於 {link.checked}</small></span>
+    <small>{link.kind === 'office_index' ? '116 學年度簡章列於公告清單中' : link.kind === 'pdf' ? '學校網站 PDF' : '學校招生網頁'}</small></span>
 </a>}

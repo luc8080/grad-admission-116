@@ -20,7 +20,7 @@ const ghUrl = 'https://github.com/luc8080/grad-admission-116/issues/new?template
       {formOn ? <ReportForm client:load options={options} siteKey={siteKey || '1x00000000000000000000AA'} ghUrl={ghUrl} />
         : <div class="tile report-off">
           <h2>線上表單準備中</h2>
-          <p>免帳號的回報表單還沒開放。目前請在 GitHub 開 Issue 回報，需要 GitHub 帳號；表單會帶出要填的欄位。</p>
+          <p>免帳號的回報表單還沒開放。目前請在 GitHub 開 Issue 回報，需要 GitHub 帳號。</p>
           <p class="meta">請附上官方來源網址（.edu.tw 或 .gov.tw），簡章 PDF 請註明頁碼。請勿填寫姓名、電話、Email 等個人資料，內容會公開。</p>
           <div class="tools"><a class="btn pri" href={ghUrl}>在 GitHub 回報</a></div>
         </div>}
@@ -29,7 +29,6 @@ const ghUrl = 'https://github.com/luc8080/grad-admission-116/issues/new?template
         <ol class="plain">
           <li>收到回報後，對照你提供的官方來源。</li>
           <li>確認有誤就更新網站，並寫進<a href="/about#log">更正紀錄</a>。</li>
-          <li>回報內容會公開在 GitHub，方便大家追蹤進度。</li>
         </ol>
         <p class="meta">有 GitHub 帳號也可以<a href={ghUrl}>直接開 Issue</a>。</p>
       </aside>

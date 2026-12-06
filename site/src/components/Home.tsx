@@ -108,7 +108,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           <div class="stats">
             <a class="stat" href="/list"><b class="n">{data.P.length}</b><span>系所組</span></a>
             <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
-            {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>清單撞期</span></a>
+            {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>筆試撞期</span></a>
               : ph.phase === 'reg' ? <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{ph.openNow}</b><span>組現在可報名{ph.soon > 0 && <small class="stat-sub">另 {ph.soon} 組尚未開放</small>}</span></a>
               : <a class="stat" href="/list"><b class="n">{ph.examsAhead}</b><span>組筆試未考</span></a>}
           </div>

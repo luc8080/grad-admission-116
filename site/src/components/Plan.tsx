@@ -320,15 +320,15 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
                     <span class="full">{b.sj}</span><span class="short n">{b.u ? '?' : i + 1}</span></div>)}</div>
                   <ol class="subj">{bs.map((b, i) => <li>{b.u ? '各科時段尚未公告' : <><span class="short n">{i + 1}</span><span class="n">{b.ta}–{b.tb}</span> {b.sj}</>}</li>)}</ol></div>; })}
             </div></div>;
-          }) : <p>清單中的系所都不考筆試。</p>}
+          }) : <p>清單中的系所都免筆試。</p>}
           {own && days.length > 0 && <div class="ecard" id="card"><h3>應試卡</h3>
             {ps.filter(p => bl.some(b => b.id === p.id)).map(p => <fieldset class="ec-row"><legend>{p.s} {p.p}</legend>
               <label>試場<input maxLength={60} placeholder="例：綜合大樓 302" value={cards[p.k]?.room || ''} onInput={e => writeCard(p.k, { ...cards[p.k], room: (e.target as HTMLInputElement).value })} /></label>
               <label>准考證號<input maxLength={30} inputMode="text" value={cards[p.k]?.no || ''} onInput={e => writeCard(p.k, { ...cards[p.k], no: (e.target as HTMLInputElement).value })} /></label></fieldset>)}
-            <div class="tools"><button class="btn" onClick={() => { document.body.classList.add('print-card'); addEventListener('afterprint', () => document.body.classList.remove('print-card'), { once: true }); setTimeout(() => print(), 50); }}>列印應試卡</button><span class="meta tools-note">只存在這台裝置</span></div></div>}
+            <div class="tools"><button class="btn" onClick={() => { document.body.classList.add('print-card'); addEventListener('afterprint', () => document.body.classList.remove('print-card'), { once: true }); setTimeout(() => print(), 50); }}>列印應試卡</button><span class="meta tools-note">只存在這個瀏覽器</span></div></div>}
         </section>),
     cost: (<section class="sec" id="cost"><h2>報考花費</h2>
-          <div class="tscroll"><table class="dtable cost-t"><thead><tr><th>系所組</th><th>報名費</th><th>若進口試另繳</th></tr></thead>
+          <div class="tscroll"><table class="dtable cost-t"><thead><tr><th>系所組</th><th>報名費（元）</th><th>若進口試另繳（元）</th></tr></thead>
             <tbody>{co.fees.map(({ p, f }) => <tr><td>{p.s} {p.p}{f.note && <div class="meta">減免：{f.note}</div>}</td><td class="n">{money(f.base)}</td><td class="n">{f.second ? money(f.second) : '—'}</td></tr>)}</tbody>
             <tfoot><tr><th>合計</th><th class="n">{money(co.base)} 元</th><th class="n">{co.second ? `${money(co.second)} 元` : '—'}</th></tr></tfoot></table></div>
           {co.missing.length > 0 && <p class="meta">{co.missing.map(p => p.s).join('、')}的報名費未載明，未計入。</p>}
@@ -350,7 +350,6 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
     review: (rv.length > 0 && <section class="sec" id="review"><h2>成績複查</h2>
           <div class="tscroll"><table class="dtable offers-t"><thead><tr><th>系所組</th><th class="nw">階段</th><th>申請期間</th><th>方式</th></tr></thead>
             <tbody>{rv.map(({ p, r }) => <tr class={rvMine(p, r.stage) ? 'hit' : out(p) && !rvMine(p, r.stage) ? 'gone' : ''}><td>{p.s} {p.p}{rvMine(p, r.stage) && <span class="badge b-or" style="margin-left:6px">適用</span>}</td><td class="nw">{r.stage}</td><td class="n">{rvWhen(r.st, r.en)}</td><td>{r.how}{r.fee && <div class="meta">{r.fee}</div>}</td></tr>)}</tbody></table></div>
-          <p class="meta">沒有列初試的組，簡章沒有另訂或沒寫明初試能否複查。</p>
         </section>),
     offers: (<section class="sec" id="offers"><h2>放榜與報到</h2>
           {of.squeezes.map(q => { const by = new Map<string, Date>(); for (const w of q.waiting) if (!by.has(w.p.s)) by.set(w.p.s, w.fr);
@@ -377,7 +376,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
         </section>),
   };
   const openK = order.filter(k => S[k] && !fold.has(k as FoldKey)), foldK = order.filter(k => S[k] && fold.has(k as FoldKey));
-  const FOLD: Record<FoldKey, string> = { cost: `報名費合計 ${money(co.base)} 元`, clash: '筆試已結束', travel: '筆試已結束', exams: days.length ? `${days.length} 天筆試已結束` : '清單中的系所都不考筆試', ivclash: '口試已結束', review: '複查期限已過' };
+  const FOLD: Record<FoldKey, string> = { cost: `報名費合計 ${money(co.base)} 元`, clash: '筆試已結束', travel: '筆試已結束', exams: days.length ? `${days.length} 天筆試已結束` : '清單中的系所都免筆試', ivclash: '口試已結束', review: '複查期限已過' };
   const LABEL: Record<string, string> = { season: '整季總覽', clash: '撞期明細', travel: '交通提醒', ivclash: '口試撞期', progress: '備考進度', exams: '筆試時段', cost: '報考花費', offers: '放榜與報到', review: '成績複查' };
   const left = (t: Task) => { const n = daysBetween(today, t.d[1]); return n <= 14 ? (n === 0 ? '今天' : `剩 ${n} 天`) : ''; };
   // 要處理的事: what needs acting on, each with the one thing to do about it.
@@ -451,7 +450,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
         {msg?.at === 'sub' && <p class="meta" role="status">{msg.text}</p>}
         {gNote && <p class="meta" role="status">Google 日曆不會帶入提醒，請在該日曆設定預設通知。</p>}
         <p class="meta">截止前 3 天、考試前 2 天提醒，資料更正會自動更新。訂閱網址含你選的系所；清單改了要重新訂閱。</p>
-        <p class="meta" style="margin-bottom:0">不想讓清單離開這台裝置：<button type="button" class="linkbtn" onClick={download}>下載一次性的 .ics 檔</button>（不會自動更新）</p></div>}
+        <p class="meta" style="margin-bottom:0">不想讓清單離開這個瀏覽器：<button type="button" class="linkbtn" onClick={download}>下載一次性的 .ics 檔</button>（不會自動更新）</p></div>}
       <div class="tools take-print"><button class="btn" onClick={printSheet}>列印考程表</button></div>
     </section>}
     <nav class="jump pj" aria-label="本頁內容">{openK.map(k => <a href={`#${k}`} aria-current={inView === k ? 'true' : undefined}>{LABEL[k]}</a>)}</nav>

@@ -135,7 +135,7 @@ test('about page explains sources and corrections', async ({ page }) => {
   await page.goto('/about');
   await expect(page.getByRole('heading', { name: '更正紀錄' })).toBeVisible();
   await page.getByText('「我的清單」與備考進度儲存在哪裡').click();
-  await expect(page.getByText('僅儲存在使用者瀏覽器')).toBeVisible();
+  await expect(page.getByText('只存在你的瀏覽器，不需註冊')).toBeVisible();
 });
 
 test('PLAN-10 progress checklist ticks persist and update the count', async ({ page }) => {
@@ -213,7 +213,7 @@ test('guide groups programs by background requirement and the list can filter by
   const [a, b, c] = [await n('open'), await n('remedial'), await n('threshold')];
   expect(a + b + c).toBe(62);
   await page.goto('/p/ntu0488c');
-  await expect(page.locator('.reqs')).toContainText('非本科系背景');
+  await expect(page.locator('.reqs')).toContainText('跨考生');
   await page.goto('/list');
   if (isMobile) await page.getByRole('button', { name: /^篩選/ }).click();
   await page.getByRole('button', { name: '報考前有條件' }).click();

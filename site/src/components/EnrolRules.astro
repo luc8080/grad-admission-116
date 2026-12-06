@@ -15,7 +15,7 @@ const order: EnrolRule['item'][] = ['confirm', 'no_confirm', 'waitlist', 'withdr
 const rd = (v: string) => v.replace(/\d{4}-0?(\d+)-0?(\d+)/g, '$1/$2').replace('~', '–');
 ---
 {(rules.length > 0 || wait) && <section id={id} style={style}>
-  <h2>錄取後：報到、遞補與放棄</h2>
+  <h2>報到與遞補</h2>
   <dl class="rules-dl">{wait && <>
     <dt>備取登記</dt>
     <dd><ul class="plain-ul">{wait.reg.length ? wait.reg.map(r => <li>{r.st ? <><span class="n">{whenText(r.st)}–{whenText(r.en)}</span> {r.step}</> : <><span class="n">{whenText(r.en)}</span> 前{r.step}</>}{r.how && <span class="meta">（{r.how}）</span>}{r.n && <div class="meta">{r.n}</div>}</li>)

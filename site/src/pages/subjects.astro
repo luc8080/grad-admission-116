@@ -19,7 +19,7 @@ const none = rows.filter(r => !r.topics.length);
     <Subjects client:load rows={rows} topics={[...TOPICS]} notes={TOPIC_NOTE} sampleKeys={sampleKeysOf(loadData())} />
     <p class="more-row"><a href="/english">英文各校怎麼算、考哪些題型 →</a></p>
     <section class="sec" id="no-exam">
-      <h2>不考筆試<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{none.length} 組</span></h2>
+      <h2>免筆試<span class="meta" style="font-size:16px;font-weight:400;margin-left:12px">{none.length} 組</span></h2>
       <ul class="plist glist">{none.map(r => <li><a href={`/p/${r.k}`}>{r.s} {r.p}</a></li>)}</ul>
     </section>
     <details class="sec prose ch-table" id="how">
