@@ -4,7 +4,7 @@
    COLOUR warm paper #fbf9f5, warm graphite #2b2825, vermilion #c8432b kept for what needs attention; night #1a1816 with #f07a5f
    TYPE Ming serif (Songti TC / Noto Serif TC) for titles, Noto Sans TC for text, Archivo condensed for every number and date
    LAYOUT ruled, not boxed: sections open with an ink rule, label/value pairs sit behind a thin beige rule; phone: one column, bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#fbf9f5,#1a1816);--ink:light-dark(#2b2825,#ece7e1);--mut:light-dark(#6b655e,#a9a29a);--line:light-dark(#e8e2d9,#34302b);--soft:light-dark(#f3efe8,#23201d);--rule:light-dark(#d9c8b0,#544839);--brand:var(--ink);--brand2:var(--ink);--on:var(--bg);--tl2:light-dark(#a39a8e,#8c857c);--coral:light-dark(#c8432b,#f07a5f);--coral-bg:light-dark(#c0412a,#d9583e);--coral-ink:light-dark(#b83c26,#f58a70);--amb:light-dark(#8f5a0a,#e0a040);--red:light-dark(#c8432b,#f07a5f);--gry:light-dark(#aaa298,#5f5a53);--g1:light-dark(#dcd5ca,#4a453f);--g2:light-dark(#a39a8e,#8c857c);--g3:var(--ink);--num:"Archivo Variable","Archivo",-apple-system,"PingFang TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--cjk:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f5,#1a1816);--ink:light-dark(#2b2825,#ece7e1);--mut:light-dark(#6b655e,#a9a29a);--line:light-dark(#e8e2d9,#34302b);--soft:light-dark(#f3efe8,#23201d);--rule:light-dark(#d9c8b0,#544839);--brand:var(--ink);--brand2:var(--ink);--on:var(--bg);--tl2:light-dark(#8f8579,#8c857c);--coral:light-dark(#c8432b,#f07a5f);--coral-bg:light-dark(#c0412a,#bf4730);--coral-ink:light-dark(#b83c26,#f58a70);--amb:light-dark(#8f5a0a,#e0a040);--red:light-dark(#c8432b,#f07a5f);--gry:light-dark(#aaa298,#5f5a53);--g1:light-dark(#dcd5ca,#4a453f);--g2:light-dark(#a39a8e,#8c857c);--g3:var(--ink);--num:"Archivo Variable","Archivo",-apple-system,"PingFang TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--cjk:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Noto Sans TC Variable","Microsoft JhengHei",sans-serif;--serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-padding-bottom:96px}
@@ -76,7 +76,8 @@ a.stat:hover span{text-decoration:underline}
 main.wrap{padding-block:32px 96px}
 h1{font-family:var(--serif);font-size:clamp(30px,4.2vw,46px);line-height:1.18;margin:8px 0 6px;font-weight:700;text-wrap:balance}
 h2{font-family:var(--serif);font-size:21px;line-height:1.35;margin:0 0 12px;font-weight:700}
-.lede{color:var(--mut);margin:0 0 22px}
+.lede{color:var(--mut);margin:0 0 22px;max-width:42em}
+.sec>p:not([class]),.rules-dl dd,.rules li,p.meta{max-width:42em}
 .bento{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 56px;align-items:start}
 .col{display:grid;gap:40px;align-content:start}
 .tile{border-top:2px solid var(--ink);padding:14px 0 6px}
@@ -87,9 +88,10 @@ h2{font-family:var(--serif);font-size:21px;line-height:1.35;margin:0 0 12px;font
 .gaxis span{position:absolute;top:0;padding-left:5px;border-left:1px solid var(--line);height:20px;white-space:nowrap}
 .grow{padding:10px 0;border-bottom:1px solid var(--line)}
 .grow:hover{background:var(--soft)}
+.item:hover .dates small{color:var(--coral-ink)}
 .gname{all:unset;cursor:pointer;font-weight:900;line-height:1.35;display:block}
 .gname:hover{text-decoration:underline;text-underline-offset:3px}
-.gd{font-size:13px;color:var(--mut);margin-top:2px;white-space:normal}
+.gd{font-size:14px;color:var(--mut);margin-top:2px;white-space:normal}
 .gd b{color:var(--ink);font-weight:700}
 .gq{font-size:22px;font-weight:800;text-align:right}
 .gt{position:relative;height:30px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--m) - 1px),var(--line) calc(var(--m) - 1px) var(--m))}
@@ -150,7 +152,7 @@ input[type=search]{flex:1 1 240px}
 .dates small{display:block;font-size:13px;color:var(--red)}
 .dates b{font-size:22px;font-weight:800;line-height:1.1}
 .past{opacity:.4;text-decoration:line-through}
-.none{color:var(--gry)}
+.none{color:var(--mut)}
 .dates b.none{font:500 16px/1.6 var(--cjk)}
 .add{border:1.3px solid var(--ink);background:var(--bg);border-radius:4px;min-height:44px;cursor:pointer;font-weight:700;transition:transform .1s,background .2s}
 .add:active{transform:scale(.97)}
@@ -190,7 +192,7 @@ dialog::backdrop{background:rgba(20,20,22,.5)}
 .tl li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .tl li.done{opacity:.45}
 .tl .n{font-size:20px;font-weight:800}
-.src{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding:12px 0 0}
+.src{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding:12px max(0px,calc(100% - 42em)) 0 0}
 .empty{padding:40px 20px;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 footer{font-size:14px;color:var(--mut);padding-block:24px 110px;border-top:1px solid var(--ink)}
 @media(max-width:900px){.h-top{grid-template-columns:minmax(0,1fr)}.bento{grid-template-columns:minmax(0,1fr)}.planx{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "list"}}
@@ -279,7 +281,7 @@ main.wrap{padding-bottom:40px}
 .route .is-next .lab{font-weight:800}
 .route .dt{font-size:22px;font-weight:800;line-height:1}
 .route .is-past .dt,.route .is-past .lab{opacity:.5}
-.route.compact .lab{font-size:12px;height:18px;line-height:18px}
+.route.compact .lab{font-size:13px;height:18px;line-height:18px}
 .route.compact .dt{font-size:16px}
 .route.compact .dot{width:14px;height:14px;border-width:2px}
 .route.compact .st::before{top:30px;border-top-width:2px}
@@ -533,7 +535,7 @@ details p{margin:8px 0 0;color:var(--mut)}
 .ch-table table{border-collapse:collapse;width:100%}
 .ch-table th,.ch-table td{text-align:right;padding:6px 8px;border-top:1px solid var(--line)}
 .ch-table th:first-child,.ch-table td:first-child{text-align:left}
-.ch-table td small{color:var(--mut)}
+.ch-table td small{color:var(--mut);font-size:13px}
 /* ranked bar list */
 .blist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .blist li{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
@@ -544,7 +546,7 @@ details p{margin:8px 0 0;color:var(--mut)}
 .stile small{display:block;color:var(--mut);font-size:13px}
 .stile b{display:block;font-size:34px;font-weight:800;line-height:1.1;margin:4px 0;font-variant-numeric:normal}
 .stile span{font-size:13px;color:var(--mut)}
-.src-note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.src-note{font-size:13px;color:var(--mut);margin:8px 0 0;max-width:42em}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:800px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 .chart .annot line{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}.chart .annot text{fill:var(--mut);font:500 12px var(--cjk)}
@@ -718,7 +720,7 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 @media(min-width:701px){.blk .full{display:block;overflow:hidden;text-overflow:ellipsis}}
 .st-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px;margin:0 0 12px}
 .sc-axis .cx{color:var(--coral-ink);font-weight:700;font-size:12px;top:auto;bottom:-1px;transform:translateX(-50%);padding:0 2px;background:var(--bg)}
-.stat-sub{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+.stat-sub{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:2px}
 .offers-t tr.gone td:not(:last-child){color:var(--mut)}.offers-t tr.gone td:first-child{text-decoration:line-through;text-decoration-color:var(--line)}
 .st-pick{font:inherit;font-size:14px;padding:4px 6px;max-width:9em}
 /* ---- 應試卡 ---- */
@@ -834,7 +836,7 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 }
 .et-sub{margin:14px 0 6px;font-size:16px}
 /* /english 出題趨勢: section colours (vermilion stays for deadlines only) */
-:root{--e1:var(--ink);--e2:var(--g2);--e3:var(--g1);--e4:light-dark(#4f6b6a,#7fa3a1);--e5:light-dark(#9a6c22,#d6a24c)}
+:root{--e1:var(--ink);--e2:var(--g2);--e3:var(--g1);--e4:light-dark(#4f6b6a,#7fa3a1);--e5:light-dark(#8f641f,#d6a24c)}
 .wlegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;font-size:14px}
 .wlegend span{display:inline-flex;align-items:center;gap:6px}
 .wlegend i{width:14px;height:14px;display:inline-block;border-radius:2px}
@@ -845,8 +847,8 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
 .wyr{display:grid;grid-template-columns:2.6em minmax(0,1fr);align-items:center;gap:10px;margin-top:8px}
 .wyr>b{font-size:13px;color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
 .wbar{display:flex;height:24px;border-radius:2px;overflow:hidden}
-.wbar span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--bg);white-space:nowrap;overflow:hidden}
-.wbar .e2,.wbar .e3{color:var(--ink)}
+.wbar span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--bg);white-space:nowrap;overflow:hidden}
+.wbar .e3{color:var(--ink)}.wbar .e2{color:light-dark(var(--ink),var(--bg))}
 .wbar.est span{background-image:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--bg) 40%,transparent) 5px 8px)}
 .wclosed{height:24px;border:1px dashed var(--line);display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--mut)}
 .wnote{font-size:14px;color:var(--mut);margin:8px 0 0}

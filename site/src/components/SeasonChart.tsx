@@ -41,7 +41,7 @@ export default function SeasonChart({ data, ps, clashes, rows, squeezes, today }
     </div>
     <div class="sc-scroll"><div class="sc-plot">
       <div class="sc-axis" aria-hidden="true">{months.map(m => <span style={{ left: pct(m) }}>{m.getMonth() + 1} 月</span>)}
-        {cgroups.map(g => <span class="cx" style={{ left: pct(g[0]) }}>{g.map(d => md(d)).join('・')}</span>)}</div>
+        {cgroups.map(g => <span class="cx" style={{ left: pct(g[0]) }}>{g.map(d => md(d)).join('、')}</span>)}</div>
       <div class="sc-body">
         {Object.entries(cday).map(([d, k]) => <i class={`sc-band ${k}`} style={{ left: pct(new Date(d + 'T00:00:00')), width: `max(${width}%, 4px)` }} title={`${md(new Date(d + 'T00:00:00'))} ${k === 'x' ? '筆試撞期' : '可能撞期'}`} />)}
         {months.slice(1).map(m => <i class="sc-ml" style={{ left: pct(m) }} />)}
