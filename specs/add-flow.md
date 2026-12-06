@@ -1,6 +1,6 @@
 # 加入清單的入口
 
-狀態：approved｜前綴：ADD｜對應程式：`site/src/components/AddButton.tsx`、`site/src/pages/s/[code].astro`、`site/src/pages/p/[k].astro`、`site/src/components/Subjects.tsx`、`site/src/components/Compare.tsx`、`site/src/components/List.tsx`、`site/src/styles/global.css`
+狀態：done｜前綴：ADD｜對應程式：`site/src/components/AddButton.tsx`、`site/src/pages/s/[code].astro`、`site/src/pages/p/[k].astro`、`site/src/components/Subjects.tsx`、`site/src/components/Compare.tsx`、`site/src/components/List.tsx`、`site/src/styles/global.css`
 
 ## 問題
 目前只有兩個地方能加入清單：系所列表，以及系所頁頂端的按鈕。學校頁、依考科找系所、比較頁、系所頁的同校系所都會列出系所，卻都要先點進系所頁才能加入。

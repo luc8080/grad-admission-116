@@ -1,6 +1,6 @@
 # 操作後的提示與復原
 
-狀態：approved｜前綴：TOAST｜對應程式：新檔 `site/src/lib/toast.ts`、新檔 `site/src/components/Toast.tsx`、`site/src/layouts/Base.astro`、`site/src/lib/store.ts` 的 `toggleKey`、`site/src/components/Plan.tsx`
+狀態：done｜前綴：TOAST｜對應程式：新檔 `site/src/lib/toast.ts`、新檔 `site/src/components/Toast.tsx`、`site/src/layouts/Base.astro`、`site/src/lib/store.ts` 的 `toggleKey`、`site/src/components/Plan.tsx`
 
 ## 問題
 有三個操作按了就生效，事後也沒有說明：
