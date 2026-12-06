@@ -122,3 +122,9 @@ const SUBKEY = 'ga116.subscribed';
 export const listId = (keys: string[]) => [...keys].sort().join('-');
 export function readSubscribed(): string | null { try { return localStorage.getItem(SUBKEY); } catch { return null; } }
 export function writeSubscribed(keys: string[]) { try { localStorage.setItem(SUBKEY, listId(keys)); } catch { /* private mode */ } }
+/** Another tab subscribed (or its marker changed): the storage event only fires in the other tabs (PLAN-20). */
+export function onSubscribed(fn: (v: string | null) => void) {
+  const h = (e: StorageEvent) => { if (e.key === SUBKEY || e.key === null) fn(readSubscribed()); };
+  window.addEventListener('storage', h);
+  return () => window.removeEventListener('storage', h);
+}

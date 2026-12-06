@@ -723,6 +723,21 @@ test('PLAN-16 a calendar subscribed before the list changed is flagged until sub
   await expect(page.locator('.sub-todo')).toHaveCount(0);
 });
 
+test('PLAN-20 subscribing again in another tab clears the calendar row here without a reload', async ({ page, context }) => {
+  await myList(page, ['ntu0488c', 'ccu65b03'], '2026-12-06T10:00:00');
+  await page.evaluate(() => localStorage.setItem('ga116.subscribed', 'ntu0488c'));
+  await page.reload();
+  await expect(page.locator('.sub-todo')).toHaveCount(1);
+  const other = await context.newPage();
+  await other.goto('/plan');
+  await openTake(other, '行事曆');
+  await other.getByRole('button', { name: '複製訂閱網址' }).click();
+  await expect(page.locator('.sub-todo')).toHaveCount(0);
+  // And back: the other tab's list changes, so this one's subscription is old again.
+  await other.evaluate(() => localStorage.setItem('ga116.subscribed', 'ntu0488c'));
+  await expect(page.locator('.sub-todo')).toHaveCount(1);
+});
+
 test('PLAN-17 a shared list has no 考區, result or calendar rows', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-03-10T10:00:00+08:00'));
   await page.goto('/plan');

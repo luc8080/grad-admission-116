@@ -3,7 +3,7 @@ import SeasonChart from './SeasonChart';
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useCards, useNow, useSelection, useSites, useStatus, useToday } from '../lib/hooks';
-import { type Card, type Status, STATUS_LABEL, listId, mergeSites, mergeStatus, readSelection, readSubscribed, restore, snapshot, writeCard, writeSelection, writeSite, writeStatus, writeSubscribed } from '../lib/store';
+import { type Card, type Status, STATUS_LABEL, listId, mergeSites, mergeStatus, readSelection, readSubscribed, onSubscribed, restore, snapshot, writeCard, writeSelection, writeSite, writeStatus, writeSubscribed } from '../lib/store';
 import { type Move, decodeMove, encodeMove } from '../lib/move';
 import { type EnrolRule, RULE_LABEL, offersOf } from '../lib/offers';
 import type { Fee } from '../lib/fees';
@@ -47,7 +47,7 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   const [gNote, setGNote] = useState(false);
   // The list the calendar subscription was made for; null when this browser never subscribed (specs/plan-phase.md PLAN-16).
   const [subbed, setSubbed] = useState<string | null>(null);
-  useEffect(() => { setSubbed(readSubscribed()); }, []);
+  useEffect(() => { setSubbed(readSubscribed()); return onSubscribed(setSubbed); }, []);
   // The section in view, for the sticky section bar.
   const [inView, setInView] = useState('');
   const done = useDone();
