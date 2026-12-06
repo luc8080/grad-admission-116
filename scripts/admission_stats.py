@@ -213,6 +213,17 @@ NTHU = [
     (114, "甲", 227, None, 227), (114, "乙", 9, None, 9), (114, "丙", 37, None, 37),
     (115, "甲", 296, None, 296), (115, "乙", 8, None, 8), (115, "丙", 27, None, 27),
 ]
+# 考試入學名額 (一般生, 在職生) from the department's admissions table, second
+# column of each year (first column is 甄試); cross-checked with each year's brochure.
+NTHU_QUOTA_URL = "https://psy.site.nthu.edu.tw/p/412-1135-29.php"
+NTHU_QUOTA_NAME = {"甲": "諮商心理組", "乙": "基礎心理組", "丙": "工商心理組"}
+NTHU_QUOTA = {
+    (111, "甲"): (8, 1), (111, "乙"): (2, None), (111, "丙"): (5, None),
+    (112, "甲"): (8, 1), (112, "乙"): (2, None), (112, "丙"): (5, None),
+    (113, "甲"): (8, 1), (113, "乙"): (3, None), (113, "丙"): (4, None),
+    (114, "甲"): (9, None), (114, "乙"): (3, None), (114, "丙"): (4, None),
+    (115, "甲"): (9, None), (115, "乙"): (3, None), (115, "丙"): (3, None),
+}
 
 # ---------------------------------------------------------------- UTaipei
 UTAIPEI_URL = "https://admission.utaipei.edu.tw/var/file/33/1033/img/1874/130147285.pdf"
@@ -320,8 +331,12 @@ def build():
             n += f"；另在職生{job}人，小計{tot}"
         if y == 111:
             n += "；111年表為「合格人數」(資格審查合格)而非報名人數"
-        n += "；僅報名統計，未公布名額/錄取"
-        row = dict(code="nthu", program=NTHU_P[g], year=y, quota="", applicants=gen, admitted="",
+        q, qj = NTHU_QUOTA[(y, g)]
+        n += f"；quota=心諮系網站考試入學招生資料一般生名額({NTHU_QUOTA_URL})，與當年簡章名額相同(簡章名額為暫列，考前可能另公告增額)"
+        if qj:
+            n += f"；另在職生名額{qj}名"
+        n += "；統計表未公布錄取"
+        row = dict(code="nthu", program=NTHU_P[g], year=y, quota=q, applicants=gen, admitted="",
                    admit_rate="", min_score="", source_url="https://adms.site.nthu.edu.tw/var/file/207/1207/img/" + path,
                    table=title, note=n)
         toks = [gen] + ([job] if job else []) + [tot]
@@ -366,7 +381,23 @@ def verify(root):
         if not ok:
             bad += 1
             print("MISMATCH", row["code"], row["year"], row["program"], toks, "hits:", len(hits))
+    bad += verify_nthu_quota(root)
     print("verify:", "OK" if bad == 0 else f"{bad} mismatches")
+    return bad
+
+
+def verify_nthu_quota(root):
+    """Each year block on the dept page: 甄試 column, 招生簡章, 考試 column, 招生簡章."""
+    lines = open(os.path.join(root, "quota_nthu_dept", "p29.txt"), encoding="utf-8").read().splitlines()
+    bad = 0
+    for (y, g), (q, qj) in NTHU_QUOTA.items():
+        start = next(i for i, l in enumerate(lines) if l.startswith(f"{y}學年度"))
+        cuts = [i for i in range(start, len(lines)) if lines[i].startswith("招生簡章")][:2]
+        exam = lines[cuts[0] + 1:cuts[1]]
+        want = f"{NTHU_QUOTA_NAME[g]}：一般生{q}名" + (f"、在職生{qj}名" if qj else "")
+        if want not in exam:
+            bad += 1
+            print("MISMATCH nthu quota", y, g, want, exam)
     return bad
 
 
