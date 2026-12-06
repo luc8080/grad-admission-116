@@ -833,3 +833,22 @@ ul.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
   .etbl td:nth-child(4)::before{content:'116 考試 ';color:var(--mut)}
 }
 .et-sub{margin:14px 0 6px;font-size:16px}
+/* /english 出題趨勢: section colours (vermilion stays for deadlines only) */
+:root{--e1:var(--ink);--e2:var(--g2);--e3:var(--g1);--e4:light-dark(#4f6b6a,#7fa3a1);--e5:light-dark(#9a6c22,#d6a24c)}
+.wlegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;font-size:14px}
+.wlegend span{display:inline-flex;align-items:center;gap:6px}
+.wlegend i{width:14px;height:14px;display:inline-block;border-radius:2px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px}
+.wch{border-top:1px solid var(--ink);padding-top:10px}
+.wch h3{margin:0;font-size:17px}
+.wch h3 small{font-weight:400;font-size:13px;color:var(--mut);margin-left:8px}
+.wyr{display:grid;grid-template-columns:2.6em minmax(0,1fr);align-items:center;gap:10px;margin-top:8px}
+.wyr>b{font-size:13px;color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
+.wbar{display:flex;height:24px;border-radius:2px;overflow:hidden}
+.wbar span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--bg);white-space:nowrap;overflow:hidden}
+.wbar .e2,.wbar .e3{color:var(--ink)}
+.wbar.est span{background-image:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--bg) 40%,transparent) 5px 8px)}
+.wclosed{height:24px;border:1px dashed var(--line);display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--mut)}
+.wnote{font-size:14px;color:var(--mut);margin:8px 0 0}
+.trends{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 40px}
+.trends li{border-top:1px solid var(--line);padding-top:10px}

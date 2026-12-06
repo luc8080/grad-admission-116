@@ -940,3 +940,11 @@ test('ENG-07 past-paper box says the English paper is a common paper and links i
   await expect(page.locator('#papers')).toContainText('英文(A)是全校共同考卷');
   await expect(page.locator('#papers a[href="/english#t-ntu"]')).toBeVisible();
 });
+
+test('TREND-06 /english links its trend section and draws the 台大英文(A) bars', async ({ page }) => {
+  await page.goto('/english');
+  await page.locator('.jump a[href="#trend"]').click();
+  await expect(page.locator('#trend .wch').filter({ hasText: '台大 英文(A)' }).locator('.wbar')).toHaveCount(3);
+  await expect(page.locator('#trend .wbar.est')).toHaveCount(1);
+  await expect(page.locator('#trend .trends li')).toHaveCount(6);
+});

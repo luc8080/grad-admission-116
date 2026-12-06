@@ -21,6 +21,7 @@ data/      結構化資料（網站與 Excel 都從這裡產生）
            admission_stats.csv：歷年報名、錄取人數（只收學校公布的統計表，不從榜單計算；見 SOURCES_admission_stats.md）
            past_papers.csv：各校官方考古題頁面（只放連結，不收錄試題；`url2`／`label2` 是同校另一個相關系所的考古題頁，有 `url2` 時用 `label` 寫明主連結是哪個系所）
            english_papers.csv：113–115 學年度英文筆試考古題的結構（台大英文(A)、(B) 都收）（每列一個大題：類型、題數、配分、作答方式；只記卷面印出的，不收題目；考卷只在本機 `raw/papers_en/`）
+           english_trends.csv：英文出題趨勢的文字說法（跨校 `all` 或某校某卷 `code|卷名`），每句附考卷頁碼並經獨立核對
            program_eligibility.csv：跨考生與在職者規定（背景要求、補修、同等學力、在職生），每列附簡章行號
            school_links.csv：各校 116 學年度簡章的官方網頁（僅 *.edu.tw，附查證日期與頁面摘錄）
            waitlist_steps.csv：備取生遞補意願登記（register，附截止時間）、簡章明寫免登記（none）、遞補作業最後一天（last），每列附簡章行號；核對紀錄見 waitlist_steps_audit_*.md

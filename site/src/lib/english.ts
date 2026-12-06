@@ -196,3 +196,62 @@ export function englishOther(): EnglishOther[] {
 
 /** Program keys with a written English subject (for the link from their pages). */
 export const englishKeys = () => new Set(englishRows().flatMap(r => r.progs.map(p => p.k)));
+
+// ---- Trends (specs/english-trends.md) ----
+export interface WeightYear { year: string; paper: string; est: boolean; segs: { type: string; pct: number }[] }
+export interface WeightChart { c: string; s: string; paper: string; title: string; closed: boolean; years: WeightYear[] }
+/**
+ * One chart per type table: each year's sections as shares of the paper. Printed points when the paper has them,
+ * else item shares (every item equal), marked est. Shares are whole numbers that add up to 100.
+ */
+export function weightCharts(years = ['113', '114', '115']): WeightChart[] {
+  const P = englishPapers();
+  const out: WeightChart[] = [];
+  for (const r of englishRows()) {
+    if (r.id === 'nccu-pcg') continue;
+    if (r.closed) { out.push({ c: r.c, s: r.s, paper: r.paper, title: '', closed: true, years: [] }); continue; }
+    for (const t of typeTables(r, years)) {
+      const ys = t.years.map(y => {
+        const xs = P.filter(x => idOf(x.code, x.paper) === r.id && x.year === y.year && (t.title ? x.paper === t.paper : true));
+        const est = xs.some(x => !x.points_total);
+        const w = (x: EnglishPaper) => (est ? +x.items : +x.points_total);
+        const total = xs.reduce((n, x) => n + w(x), 0);
+        const raw = TYPES.map(type => ({ type, v: xs.filter(x => x.section_type === type).reduce((n, x) => n + w(x), 0) / total * 100 })).filter(x => x.v > 0);
+        // Largest remainder, so the rounded shares still add up to 100.
+        const segs = raw.map(x => ({ type: x.type, pct: Math.floor(x.v) }));
+        let left = 100 - segs.reduce((n, x) => n + x.pct, 0);
+        for (const i of raw.map((x, i) => [x.v - Math.floor(x.v), i]).sort((a, b) => b[0] - a[0]).map(x => x[1])) { if (left-- <= 0) break; segs[i].pct++; }
+        return { year: y.year, paper: xs[0].paper, est, segs };
+      });
+      out.push({ c: r.c, s: r.s, paper: t.paper.replace(/\s+/g, ''), title: t.title, closed: false, years: ys });
+    }
+  }
+  return out;
+}
+
+const TrendRow = z.object({ id: z.string().min(1), scope: z.string().min(1), claim: z.string().min(1), evidence: z.string(), checked: z.string() });
+export type Trend = z.infer<typeof TrendRow>;
+/** Claims that lack evidence or a check date, or name a paper english_papers.csv does not have. */
+export function trendErrors(rows: Trend[], papers: EnglishPaper[]): string[] {
+  const keys = new Set(papers.map(p => `${p.code}|${p.paper.replace(/\s+/g, '')}`));
+  return rows.flatMap(r => [
+    ...(!r.evidence ? [`${r.id}: no evidence`] : []),
+    ...(!r.checked ? [`${r.id}: not checked`] : []),
+    ...(r.scope !== 'all' && !keys.has(r.scope) ? [`${r.id}: no paper ${r.scope}`] : []),
+  ]);
+}
+let tcache: { all: Trend[]; by: Record<string, Trend[]> } | null = null;
+/** Verified trend claims (data/english_trends.csv): cross-school ones, and per paper keyed `${code}|${paper}`. */
+export function trendsOf() {
+  if (tcache) return tcache;
+  const rows = existsSync(DATA_DIR + 'english_trends.csv') ? read('english_trends.csv').map((r, i) => {
+    const v = TrendRow.safeParse(r);
+    if (!v.success) throw new Error(`english_trends.csv row ${i + 2}: ${v.error.issues.map(x => `${x.path.join('.')} ${x.message}`).join(', ')}`);
+    return v.data;
+  }) : [];
+  const bad = trendErrors(rows, englishPapers());
+  if (bad.length) throw new Error(`english_trends.csv: ${bad.join('; ')}`);
+  const by: Record<string, Trend[]> = {};
+  for (const r of rows) if (r.scope !== 'all') (by[r.scope] ||= []).push(r);
+  return (tcache = { all: rows.filter(r => r.scope === 'all'), by });
+}

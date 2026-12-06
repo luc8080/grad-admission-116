@@ -2,7 +2,7 @@
 // specs/english.md: how each school counts English, when it is, and what past papers looked like.
 import SubNav from '../components/SubNav.astro';
 import Base from '../layouts/Base.astro';
-import { englishOther, englishRows, typeTables } from '../lib/english';
+import { englishOther, englishRows, trendsOf, typeTables, weightCharts } from '../lib/english';
 import { HOST } from '../lib/papers';
 const rows = englishRows();
 const other = englishOther();
@@ -13,6 +13,10 @@ const dept = (r: typeof rows[number]) => {
   return ps.every(p => p.startsWith(base)) ? `${base}（${ps.length} 組）` : ps.join('、');
 };
 const nSchools = new Set(rows.map(r => r.c)).size;
+const charts = weightCharts();
+const trends = trendsOf();
+const SEG: Record<string, string> = { 字彙: 'e1', 文法: 'e2', 克漏字: 'e3', 閱讀測驗: 'e4', 作文: 'e5' };
+const segName = (t: string) => (t === '閱讀測驗' ? '閱讀' : t);
 ---
 <Base title="各校英文怎麼考" active="list" description={`${nSchools} 校心理、諮商碩士班的英文筆試：計分還是門檻、116 學年度考試時間，以及 113–115 年考古題的題型與配分。`}>
   <section class="phero"><div class="wrap"><div class="ph-grid"><div>
@@ -21,7 +25,7 @@ const nSchools = new Set(rows.map(r => r.c)).size;
     <p class="ph-sub">{nSchools} 校筆試考英文：有的計分，有的只當門檻，題型也不同。</p>
   </div></div></div></section>
   <main class="wrap" id="main">
-    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#all">總表</a><a href="#types">各校題型</a><a href="#other">口試或書審看英文</a></div>
+    <div class="jump" role="navigation" aria-label="本頁內容"><a href="#all">總表</a><a href="#trend">出題趨勢</a><a href="#types">各校題型</a><a href="#other">口試或書審看英文</a></div>
 
     <section class="sec" id="all">
       <h2>總表</h2>
@@ -35,6 +39,22 @@ const nSchools = new Set(rows.map(r => r.c)).size;
           <td>{r.closed ? '試題不公開' : <a href={`#t-${r.id}`}>看題型</a>}</td>
         </tr>)}</tbody>
       </table></div>
+    </section>
+
+    <section class="sec" id="trend">
+      <h2>出題趨勢（113–115 學年度）</h2>
+      {trends.all.length > 0 && <ol class="trends">{trends.all.map(t => <li>{t.claim}</li>)}</ol>}
+      <h3 class="et-sub" style="margin-top:28px">各校配分</h3>
+      <div class="wlegend">{Object.entries(SEG).map(([t, c]) => <span><i style={`background:var(--${c})`}></i>{segName(t)}</span>)}<span><i style="background:repeating-linear-gradient(135deg,var(--e1) 0 4px,var(--e3) 4px 7px)"></i>依題數推算</span></div>
+      <div class="wgrid">{charts.map(c => <div class="wch">
+        <h3>{c.s} {c.paper}{c.title && <small>{c.title}</small>}</h3>
+        {c.closed ? <div class="wyr"><b></b><div class="wclosed">試題不公開</div></div> : c.years.map(y =>
+          <div class="wyr"><b>{y.year}</b><div class={`wbar${y.est ? ' est' : ''}`} role="img" aria-label={`${y.year} ${y.paper}：${y.segs.map(s => `${segName(s.type)} ${s.pct}%`).join('，')}${y.est ? '（依題數推算）' : ''}`}>
+            {y.segs.map(s => <span class={SEG[s.type] || 'e3'} style={`width:${s.pct}%;background:var(--${SEG[s.type] || 'e3'})`}>{s.pct >= 12 ? `${s.pct}%` : ''}</span>)}
+          </div></div>)}
+        {c.years.some(y => y.paper.replace(/\s+/g, '') !== c.paper) && <p class="wnote">{c.years.filter(y => y.paper.replace(/\s+/g, '') !== c.paper).map(y => y.year).join('、')} 年考{c.years.find(y => y.paper.replace(/\s+/g, '') !== c.paper)!.paper}，結構相同。</p>}
+        {(trends.by[`${c.c}|${c.paper}`] || []).map(t => <p class="wnote">{t.claim}</p>)}
+      </div>)}</div>
     </section>
 
     <section class="sec" id="types">
@@ -73,6 +93,6 @@ const nSchools = new Set(rows.map(r => r.c)).size;
       <ul class="plist glist">{other.map(o => <li><a href={`/p/${o.k}`}>{o.s} {o.p}</a><div class="meta">{o.how}</div></li>)}</ul>
     </section>
 
-    <p class="src-note">計分方式取自各校 116 學年度簡章；題型取自各校圖書館或招生單位公開的考古題，只列卷面印出的大題、題數與配分。配分只印百分比的以 % 表示。</p>
+    <p class="src-note">計分方式取自各校 116 學年度簡章；題型取自各校圖書館或招生單位公開的考古題，只列卷面印出的大題、題數與配分。配分只印百分比的以 % 表示；出題趨勢的配分圖中，卷面沒有印配分的年份依題數換算。</p>
   </main>
 </Base>
