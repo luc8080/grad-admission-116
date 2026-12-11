@@ -29,11 +29,11 @@ test('home shows a countdown and the season answer sheet', async ({ page }) => {
 test('list filters by field and keeps the filter in the URL', async ({ page, isMobile }) => {
   await page.goto('/list');
   const items = page.locator('.item');
-  await expect(items).toHaveCount(62);
+  await expect(items).toHaveCount(64);
   if (isMobile) await page.getByRole('button', { name: '篩選' }).click();
   await page.getByRole('button', { name: '臨床', exact: true }).click();
   await expect(page).toHaveURL(/f=%E8%87%A8%E5%BA%8A/);
-  expect(await items.count()).toBeLessThan(62);
+  expect(await items.count()).toBeLessThan(64);
   for (const t of await items.locator('.tag').allTextContents()) expect(t).toBe('臨床');
 });
 
@@ -51,10 +51,10 @@ test('list can show only programs still open for registration, soonest cutoff fi
   await expect(page).toHaveURL(/o=/);
   const subs = await page.locator('.item .i-sub').allTextContents();
   expect(subs.length).toBeGreaterThan(0);
-  expect(subs.length).toBeLessThan(62);
+  expect(subs.length).toBeLessThan(64);
   for (const t of subs) expect(t).not.toContain('截止');
   await page.getByRole('button', { name: '全部清除' }).click();
-  await expect(page.locator('.item')).toHaveCount(62);
+  await expect(page.locator('.item')).toHaveCount(64);
 });
 
 test('list sorts by exam date once registration is mostly over', async ({ page }) => {
@@ -72,7 +72,7 @@ test('Back undoes the last list filter, typing does not add history', async ({ p
   await expect(page).toHaveURL(/q=/);
   await page.goBack();
   await expect(page).not.toHaveURL(/f=/);
-  await expect(page.locator('.item')).toHaveCount(62);
+  await expect(page.locator('.item')).toHaveCount(64);
   await expect(page.locator('#q')).toHaveValue('');
 });
 
@@ -211,7 +211,7 @@ test('guide groups programs by background requirement and the list can filter by
   await page.goto('/guide');
   const n = async (id: string) => page.locator(`#${id} .glist li`).count();
   const [a, b, c] = [await n('open'), await n('remedial'), await n('threshold')];
-  expect(a + b + c).toBe(62);
+  expect(a + b + c).toBe(64);
   await page.goto('/p/ntu0488c');
   await expect(page.locator('.reqs')).toContainText('跨考生');
   await page.goto('/list');
@@ -339,6 +339,7 @@ test('a move link carries the list, ticks and 考區 to another browser', async 
   expect(url).toMatch(/\/plan#move=[A-Za-z0-9_-]+$/);
 
   const other = await (await browser.newContext()).newPage();
+  await other.clock.setFixedTime(new Date('2026-12-06T10:00:00+08:00'));
   await other.goto(url.replace(/^https?:\/\/[^/]+/, ''));
   await expect(other.getByRole('heading', { name: '匯入清單' })).toBeVisible();
   await expect(other.locator('.banner b')).toContainText('2 組系所、1 項已完成的步驟、1 個考區選擇');

@@ -3,7 +3,7 @@ import { programTopics } from '../../lib/subjects';
 import Base from '../../layouts/Base.astro';
 import AddButton from '../../components/AddButton.tsx';
 import StickyAdd from '../../components/StickyAdd.tsx';
-import { extrasOf, linksOf, loadData } from '../../lib/load';
+import { VERIFIED_BY, extrasOf, linksOf, loadData } from '../../lib/load';
 import OfficialLink from '../../components/OfficialLink.astro';
 import Outcomes from '../../components/Outcomes.astro';
 import PastPapers from '../../components/PastPapers.astro';
@@ -174,7 +174,7 @@ const EN = new Set(Object.keys(ENID));
         <Outcomes code={p.c} school={p.s} style="margin-top:16px" />
         {siblings.length > 0 && <div class="tile" style="margin-top:16px"><h2>{p.s}其他心理相關系所組</h2>
           <ul class="plist sib">{siblings.map(x => <li><AddButton client:idle k={x.k} name={`${x.s} ${x.p}`} sampleKeys={sampleKeysOf(data)} variant="round" /><a href={`/p/${x.k}`}>{x.p}</a><FieldTag f={x.f} /><div class="meta">{span(x.we) ? <>筆試 {val(x.we)}</> : '免筆試'}，放榜 {val(x.fr)}</div></li>)}</ul></div>}
-        <p class="src" style="margin-top:16px">資料來源：{p.sf} 116 學年度碩士班考試入學招生簡章{x?.r?.pages ? `（第 ${x.r.pages} 頁）` : ''}。經兩道獨立核對（{data.verified}），實際內容以學校最新公告為準。
+        <p class="src" style="margin-top:16px">資料來源：{p.sf} 116 學年度碩士班考試入學招生簡章{x?.r?.pages ? `（第 ${x.r.pages} 頁）` : ''}。{VERIFIED_BY[p.c] ? `經獨立核對（${VERIFIED_BY[p.c]}）` : `經兩道獨立核對（${data.verified}）`}，實際內容以學校最新公告為準。
           <a href="/about#verify">核對方式</a>　<a href={`/report?k=${p.k}`}>回報錯誤</a></p>
       </aside>
     </div>

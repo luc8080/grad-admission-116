@@ -77,3 +77,6 @@ ntcu,ticket,https://mdpt.ntcu.edu.tw/recruit/signup/,system,ok,2026-12-05,text/n
 ntnu,ticket,https://enroll.itc.ntnu.edu.tw/Enroll/MsEntry,system,ok,2026-12-05,text/ntnu.txt:636-638,准考證 A4 print after login on 碩士班招生專區
 ntu,ticket,https://exam.aca.ntu.edu.tw/grab/,system,ok,2026-12-05,text/ntu.txt:304-305,開放列印准考證 from 116/1/13
 ntunhs,results,https://system8.ntunhs.edu.tw/estq/,query,ok,2026-12-05,text/ntunhs.txt:480-483,考生查詢系統 shows 個人成績及錄取情形 (public list on homepage→招生資訊)
+kmu,registration,https://enr.kmu.edu.tw/inext.php?ppno=grd,portal,ok,2026-12-11,text/kmu.txt:235-236,招生入學資訊網；登入後選「研究所碩士考試」之「網路報名」；准考證在同系統「網路列印准考證」(text/kmu.txt:373-374)
+kmu,results,https://enr.kmu.edu.tw/inext.php?ppno=grd,portal,ok,2026-12-11,text/kmu.txt:426-428,網路公告榜單
+kmu,enrol,https://enr.kmu.edu.tw/inext.php?ppno=grd,portal,ok,2026-12-11,text/kmu.txt:440-441,登入系統→研究所碩士考試→網路報到

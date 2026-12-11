@@ -11,19 +11,21 @@ import { type CStep, type Component, type Data, type Extras, type Field, type Le
 // Builds run from site/; the CSVs live in the repository's data/ folder.
 export const DATA_DIR = resolve(process.env.DATA_DIR || resolve(process.cwd(), '../data')) + '/';
 export const VERIFIED = '2026-12-04';
+/** Schools added after the first full check: date of their own (single) independent check. Build-time only. */
+export const VERIFIED_BY: Record<string, string> = { kmu: '2026-12-11' };
 
 const CITY: Record<string, string> = {
   ccu: '嘉義', cgu: '桃園', cycu: '桃園', fgu: '宜蘭', fju: '新北', mcu: '桃園', nccu: '台北', ncku: '台南',
   ncnu: '南投', ncu: '桃園', ncue: '彰化', ncyu: '嘉義', ndhu: '花蓮', nhu: '嘉義', nknu: '高雄', nptu: '屏東',
   ntcu: '台中', nthu: '新竹', ntnu: '台北', ntu: '台北', ntue: '台北', ntunhs: '台北', nutn: '台南', nycu: '新竹',
-  tcu: '花蓮', tku: '新北', utaipei: '台北', ntpu: '新北', ntust: '台北', ust: '桃園', nchu: '台中',
+  tcu: '花蓮', tku: '新北', utaipei: '台北', ntpu: '新北', ntust: '台北', ust: '桃園', nchu: '台中', kmu: '高雄',
 };
 const REGION: Record<string, Region> = {
   台北: '北', 新北: '北', 桃園: '北', 新竹: '北', 宜蘭: '北', 台中: '中', 彰化: '中', 南投: '中',
   嘉義: '南', 台南: '南', 高雄: '南', 屏東: '南', 花蓮: '東',
 };
 const UNPUBLISHED: [string, string][] = [
-  ['高醫', '預計 12 月中'], ['文化', '預計 12 月下旬'], ['中山醫', '預計 12 月下旬'],
+  ['文化', '預計 12 月下旬'], ['中山醫', '預計 12 月下旬'],
   ['亞洲', '預計 1 月初'], ['東吳', '報名時程調整，另行公告'], ['玄奘', '預計 2 月'],
 ];
 

@@ -61,3 +61,5 @@ mcu,諮商臨床與工商心理學系碩士班臨床心理學組,none,,,,moe_def
 fgu,心理學系碩士班一般心理學組,none,,,,no_art7,不受理第7條,welcome,名額列一般生；校FAQ稱在職者能配合平日上課即可報考,text/fgu.txt:124;text/fgu.txt:507;text/fgu.txt:1530
 fgu,心理學系碩士班臨床心理學組,remedial_non_major,,非心理學系畢業者入學後須依規定補修學分,,no_art7,不受理第7條,welcome,名額列一般生；校FAQ稱在職者能配合平日上課即可報考,text/fgu.txt:124;506;508;542;543;1530
 fgu,心理學系碩士班諮商心理學組,remedial_non_major,,非心理學系畢業者入學後須依規定補修學分,,no_art7,不受理第7條,welcome,名額列一般生；校FAQ稱在職者能配合平日上課即可報考,text/fgu.txt:124;506;508;542;543;1530
+kmu,心理學系碩士班臨床心理學組,remedial_non_major,,非心理學相關科系畢業者補修大學部科目：心理與教育統計學、性格心理學、社會心理學，另心理實驗法與實驗／心理測驗擇一、認知心理學／生理心理學擇一（不計研究所學分）,21,moe_default,須符合教育部大學同等學力認定標準,zero,僅列一般生8名（在職生名額在應用心理學組）,text/kmu.txt:1728;text/kmu.txt:1730;text/kmu.txt:1732;text/kmu.txt:1763;text/kmu.txt:1767
+kmu,心理學系碩士班應用心理學組,remedial_non_major,,非心理學相關科系畢業者至少補修心理及教育統計學（6學分）；其他大學部必修由指導教授與學生決定是否選修,,moe_default,須符合教育部大學同等學力認定標準,separate,在職生2名；報名時上傳服務機關同意報考或進修證明，錄取註冊時繳進修同意書,text/kmu.txt:1728;text/kmu.txt:1730;text/kmu.txt:1732;text/kmu.txt:1768;text/kmu.txt:1770;text/kmu.txt:472

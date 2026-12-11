@@ -8,7 +8,7 @@ const find = (c: string, part: string) => data.P.find(p => p.c === c && p.p.incl
 
 describe('data', () => {
   it('loads every program with a unique stable key', () => {
-    expect(data.P.length).toBe(62);
+    expect(data.P.length).toBe(64);
     expect(new Set(data.P.map(p => p.k)).size).toBe(data.P.length);
     for (const p of data.P) expect(p.k).toMatch(/^[a-z]+[0-9a-f]{5}$/);
   });

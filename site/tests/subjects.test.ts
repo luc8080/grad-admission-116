@@ -7,7 +7,7 @@ describe('subject topics', () => {
   const pt = programTopics();
   const P = Object.fromEntries(loadData().P.map(p => [p.k, p]));
   it('covers every program, and only programs with a written exam have topics', () => {
-    expect(pt).toHaveLength(62);
+    expect(pt).toHaveLength(64);
     for (const x of pt) expect(x.topics.length > 0, `${x.s} ${x.p}`).toBe(!!span(P[x.k].we));
   });
   it('groups subject names by what they say they cover', () => {

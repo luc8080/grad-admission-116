@@ -39,7 +39,10 @@ describe('results status', () => {
 
 describe('score review windows', () => {
   it('STATUS-03 every listed program has one, and a 初試未通過 mark adds the 初試 window as a step', () => {
-    expect(new Set(data.R!.map(r => r.k)).size).toBe(data.P.length);
+    // 高醫應用心理學組：簡章只寫「心理系筆試」與「其餘系所」的複查時段，本組（無筆試）屬哪一種未明寫，不收（data/kmu_audit_2026-12-11.md）。
+    const UNCLEAR = data.P.filter(p => p.c === 'kmu' && p.p.includes('應用')).map(p => p.k);
+    expect(UNCLEAR).toHaveLength(1);
+    expect(new Set(data.R!.map(r => r.k)).size).toBe(data.P.length - UNCLEAR.length);
     const ntu = data.P.find(p => p.c === 'ntu' && p.p.includes('臨床'))!;
     const t = tasksOf(data, [ntu], {}, { [ntu.k]: 'out1' }).find(x => x.id.startsWith(`${ntu.k}|review|初試`))!;
     expect(t.d[1].getDate()).toBe(12);

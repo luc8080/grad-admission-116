@@ -54,3 +54,5 @@ mcu,全部,review,offline,,"text/mcu.txt:1195–1203, text/mcu.txt:1785–1790",
 nhu,全部,review,offline,,text/nhu.txt:658–666,上網下載申請暨回覆表後連同郵政匯票、成績單正本、掛號回郵信封郵寄招生委員會（郵戳為憑）
 fgu,全部,review,offline,,"text/fgu.txt:798–809, text/fgu.txt:1691–1695",以通訊方式辦理，申請表、郵政匯票、成績單、回郵信封以限時專送寄招生委員會（郵戳為憑）
 fgu,全部,enrol,offline,,text/fgu.txt:823–825,116年4月12日到校辦理報到手續，繳驗學歷(力)證書正本
+kmu,全部,review,offline,,text/kmu.txt:394–398,申請表E-mail至enr@kmu.edu.tw（主旨「查分函件」）或連同規費限時掛號郵寄
+kmu,全部,enrol,online+,另須繳交報到確認書及學位（畢業）證書影本或切結書（繳交方式未載明）,"text/kmu.txt:437–441, text/kmu.txt:431–434",招生網頁登入→研究所碩士考試→網路報到

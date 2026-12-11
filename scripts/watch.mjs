@@ -14,7 +14,6 @@ const WRITE = process.argv.includes('--write');
 
 /** Admission pages of schools with psychology master's programmes whose 116 brochure has not been published. */
 const PENDING = [
-  ['高醫', 'https://enr.kmu.edu.tw/inext.php?ppno=grd'],
   ['文化', 'https://futurestudent.pccu.edu.tw/p/404-1312-137687.php?Lang=zh-tw'],
   ['中山醫', 'https://recruit.csmu.edu.tw/p/412-1019-133.php?Lang=zh-tw'],
   ['亞洲', 'https://rd.asia.edu.tw/p/412-1002-90.php?Lang=zh-tw'],
@@ -49,7 +48,14 @@ async function get(url, { method = 'GET', ms = 20000 } = {}) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(url, { method, redirect: 'follow', signal: ctl.signal, headers: { 'user-agent': 'grad-admission-116-linkcheck', accept: 'text/html,*/*' } });
-    return { status: r.status, body: method === 'GET' && /html|text/.test(r.headers.get('content-type') || '') ? await r.text() : '' };
+    const type = r.headers.get('content-type') || '';
+    if (method !== 'GET' || !/html|text/.test(type)) return { status: r.status, body: '' };
+    // Some school sites (e.g. 高醫) still serve Big5: decode with the declared charset, from the header or the page's <meta>.
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const head = new TextDecoder('latin1').decode(buf.slice(0, 2048));
+    const cs = (/charset=["']?([\w-]+)/i.exec(type) || /<meta[^>]+charset=["']?([\w-]+)/i.exec(head) || [])[1] || 'utf-8';
+    let body; try { body = new TextDecoder(cs).decode(buf); } catch { body = new TextDecoder('utf-8').decode(buf); }
+    return { status: r.status, body };
   } catch (e) {
     const c = e.cause?.code || e.name;
     return { status: 0, error: /CERT|SSL|TLS|SELF_SIGNED|UNABLE_TO/.test(String(c)) ? `TLS 憑證錯誤（${c}）` : e.name === 'AbortError' ? '逾時' : `連線失敗（${c}）` };
