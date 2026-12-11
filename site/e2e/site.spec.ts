@@ -689,6 +689,19 @@ test('PLAN-13 a group with two 考區 and none chosen gets a row to pick it', as
   await expect(page.locator('.site-todo')).toHaveCount(0);
 });
 
+test('PLAN-21 once registration has closed, 考區 can only be recorded, not changed', async ({ page }) => {
+  const keys = ['ccu65b03', 'ntu0488c', 'nthu6487f', 'ncku08375'];
+  await myList(page, keys, '2026-12-06T10:00:00');
+  await expect(page.locator('.todo')).toContainText('成大改選台北考區');
+  await expect(page.locator('#travel')).toContainText('就能避開');
+  await myList(page, keys, '2027-01-21T10:00:00');
+  await expect(page.locator('.todo')).not.toContainText('改選');
+  await expect(page.locator('#travel')).not.toContainText('就能避開');
+  await expect(page.locator('.todo li').filter({ hasText: '交通' }).getByRole('link', { name: '看細節' })).toBeVisible();
+  await expect(page.getByLabel(/^記下 中正 .*的筆試考區$/)).toBeVisible();
+  await expect(page.locator('.site-todo').first()).toContainText('記下報名時選的考區');
+});
+
 test('PLAN-14 once results are out, an unmarked group gets a row to mark it', async ({ page }) => {
   await myList(page, ['ccu65b03'], '2027-03-11T10:00:00');
   await expect(page.locator('.res-todo')).toHaveCount(0);

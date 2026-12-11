@@ -14,7 +14,7 @@ import { buildIcs } from '../lib/ics';
 import { SAVE_FAIL, notify, toggleWithToast } from '../lib/toast';
 import { lastText, waitFor, waitLine } from '../lib/waitlist';
 import { type ModeStep, stepLink } from '../lib/modes';
-import { type Data, type FoldKey, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, foldedOf, listPhase, md, overlaps, ivClashes, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
+import { type Data, type FoldKey, type Program, type Session, SEASON_END, SEASON_START, WK, blocks, clashes, daysBetween, deadlineEnd, foldedOf, listPhase, regState, registrationOf, md, overlaps, ivClashes, sessionsOf, siteText, trips, withSite, ymd, span, fspan } from '../lib/model';
 import { type ReqHints, type Task, dueTime, endsAt, mergeDone, migrateDone, nextOf, tasksOf, toggleDone, useDone } from '../lib/progress';
 
 const KEYRE = /^[a-z]+[0-9a-f]{5}$/;
@@ -243,6 +243,10 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   // The window the visitor's marked result points to: 初試未通過 → 初試 review, 未錄取／備取 → 最終 review.
   const rvMine = (p: Program, stage: string) => (status[p.k] === 'out1' && stage === '初試') || ((status[p.k] === 'out' || status[p.k] === 'wait') && stage === '最終');
   const rvWhen = (st: string, en: string) => st ? `${rd(st)}–${rd(en)}`.replace(/^(\d+\/\d+)( [\d:]+)?–\1 /, '$1$2–') : `${rd(en)} 前`;
+  // 考區 is chosen at registration: once a group's registration has closed it can only be recorded, not changed (PLAN-21).
+  const regs = registrationOf(data);
+  const siteLocked = (p: Program) => regState(regs[p.c], now) === 'closed';
+  const canFix = (t: (typeof tr)[number]) => !!t.fix && !t.fix.some(f => siteLocked(byId[f.id]));
   // Pressing the suggestion (in 要處理的事 only) records the 考區 that avoids the trip; the select in 清單 undoes it.
   const fixBtn = (t: (typeof tr)[number]) => t.fix ? <button class="btn sm" onClick={() => { const before = t.fix!.map(f => [byId[f.id].k, sites[byId[f.id].k] || ''] as const);
     if (!t.fix!.map(f => writeSite(byId[f.id].k, f.city)).every(Boolean)) { notify({ text: SAVE_FAIL }); return; }
@@ -275,12 +279,12 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
         </section>),
     travel: (tr.length > 0 && <section class="sec" id="travel"><h2>交通提醒</h2>
           {tr.map(t => { const [a, b] = t.ids.map(i => byId[i]); const [first, second] = t.kind === 'same' && t.cities[0] !== siteText(a).split('、')[0] && t.cities[0] === (b.ws[0]?.city || b.city) ? [b, a] : t.kind === 'next' && t.cities[0] !== (a.ws[0]?.city || a.city) ? [b, a] : [a, b];
-            const tip = t.fix?.map(f => `${nm(byId[f.id])}選${f.city}考區`).join('、');
-            return <div class={`clash trip${t.fix ? ' maybe' : ''}`}>
+            const tip = canFix(t) && t.fix!.map(f => `${nm(byId[f.id])}選${f.city}考區`).join('、');
+            return <div class={`clash trip${canFix(t) ? ' maybe' : ''}`}>
               <div class="ch"><span class="n">{dd(t.d)}</span>{t.kind === 'next' && <>→<span class="n">{dd(t.d2!)}</span></>}<b>{nm(first)}（{t.cities[0]}）→ {nm(second)}（{t.cities[1]}）</b>
-                <span class={`badge ${t.fix ? 'b-mut' : t.kind === 'same' && t.gap! < 120 ? 'b-red' : 'b-or'}`}>{t.kind === 'same' ? '同日兩地' : '隔天換地'}</span></div>
+                <span class={`badge ${canFix(t) ? 'b-mut' : t.kind === 'same' && t.gap! < 120 ? 'b-red' : 'b-or'}`}>{t.kind === 'same' ? '同日兩地' : '隔天換地'}</span></div>
               <p class="meta" style="margin:4px 0 0">{t.kind === 'same'
-                ? <>同一天上午、下午分在兩地，前一場結束到下一場開始只有 <b class="n">{dur(t.gap!)}</b>{t.gap! < 120 && !t.fix ? '，很可能來不及移動，可能需要擇一應考。' : '，請確認交通時間來得及。'}</>
+                ? <>同一天上午、下午分在兩地，前一場結束到下一場開始只有 <b class="n">{dur(t.gap!)}</b>{t.gap! < 120 && !canFix(t) ? '，很可能來不及移動，可能需要擇一應考。' : '，請確認交通時間來得及。'}</>
                 : <>前一天在{t.cities[0]}考完，隔天要到{t.cities[1]}應考，請預留交通與住宿。</>}</p>
               {tip && <p class="meta" style="margin:4px 0 0">報名時{tip}就能避開。</p>}
             </div>; })}
@@ -391,11 +395,11 @@ export default function Plan({ data, buildDate, sampleKeys, site, hints, rules =
   if (exOn && firm.length) todo.push(<li><span class="k r">撞期</span><span>筆試確認撞期 <b class="n">{firm.length}</b> 處</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
   if (exOn && maybe.length) todo.push(<li><span class="k">撞期</span><span><b class="n">{maybe.length}</b> 處時段未公告，公告後重新檢查</span><span class="todo-b"><a class="btn sm" href="#clash">看明細</a></span></li>);
   for (const t of exOn ? tr : []) { const [c0, c1] = t.cities;
-    todo.push(<li><span class="k">交通</span><span>{t.kind === 'next' ? <><span class="n">{dd(t.d)}</span>{c0} → <span class="n">{dd(t.d2!)}</span>{c1}</> : <><span class="n">{dd(t.d)}</span>同日 {c0} → {c1}</>}</span><span class="todo-b">{own && t.fix ? fixBtn(t) : <a class="btn sm" href="#travel">看細節</a>}</span></li>); }
+    todo.push(<li><span class="k">交通</span><span>{t.kind === 'next' ? <><span class="n">{dd(t.d)}</span>{c0} → <span class="n">{dd(t.d2!)}</span>{c1}</> : <><span class="n">{dd(t.d)}</span>同日 {c0} → {c1}</>}</span><span class="todo-b">{own && canFix(t) ? fixBtn(t) : <a class="btn sm" href="#travel">看細節</a>}</span></li>); }
   // 考區 not recorded yet, picked right here while exams are ahead; the select in 清單 stays for changing it.
   for (const p of own && exOn ? raw.filter(p => p.ws?.length > 1 && !sites[p.k] && !out(p)) : []) todo.push(<li class="site-todo"><span class="k">考區</span><span>{p.s} {p.p}</span><span class="todo-b">
-    <select aria-label={`選擇 ${p.s} ${p.p} 的筆試考區`} value="" onChange={e => writeSite(p.k, (e.target as HTMLSelectElement).value)}>
-      <option value="">選筆試考區</option>{p.ws.map(w => <option value={w.city}>{w.city}</option>)}</select></span></li>);
+    <select aria-label={`${siteLocked(p) ? '記下' : '選擇'} ${p.s} ${p.p} 的筆試考區`} value="" onChange={e => writeSite(p.k, (e.target as HTMLSelectElement).value)}>
+      <option value="">{siteLocked(p) ? '記下報名時選的考區' : '選筆試考區'}</option>{p.ws.map(w => <option value={w.city}>{w.city}</option>)}</select></span></li>);
   if (ivc.length && !fold.has('ivclash')) todo.push(<li><span class="k">口試</span><span>進入口試後有 <b class="n">{ivc.length}</b> 處要留意</span><span class="todo-b"><a class="btn sm" href="#ivclash">看細節</a></span></li>);
   // Results out but not marked: 初試 for two-stage groups, then the final list (also after 初試通過).
   for (const p of own ? raw : []) {
