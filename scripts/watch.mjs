@@ -64,7 +64,7 @@ async function get(url, { method = 'GET', ms = 20000 } = {}) {
 async function pool(items, n, fn) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } })); return out; }
 
 const state = existsSync(STATE) ? JSON.parse(readFileSync(STATE, 'utf8')) : { pending: {}, notices: {}, links: {} };
-const next = { checked: new Date().toISOString().slice(0, 10), pending: {}, notices: {}, links: {} };
+const next = { checked: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date()), pending: {}, notices: {}, links: {} };
 const report = [`# 每週檢查 ${next.checked}`, ''];
 
 // 1. Pending brochures: a line mentioning 116 together with 簡章／碩士班 that was not there last time.
