@@ -1023,3 +1023,15 @@ test('HOME-01 an open ticket window never shows a negative countdown on the home
   await expect(page.locator('.h-next .count .n')).toHaveText(/^\d+$/);
   await expect(page.locator('.hang .badge').filter({ hasText: /-\d/ })).toHaveCount(0);
 });
+
+test('HOME-02 open ticket windows fold into one 進行中 row above the dated items', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-20T10:00:00+08:00'));
+  await page.goto('/');
+  const sec = page.locator('section.tile').filter({ has: page.getByRole('heading', { name: '接下來' }) });
+  const now = sec.locator('.hang.now-row');
+  await expect(now).toHaveCount(1);
+  await expect(now.locator('.t')).toContainText('列印准考證');
+  await expect(now.locator('a[href="/s/ntu"]')).toHaveCount(1);
+  await expect(sec.locator('.hang:not(.now-row)')).toHaveCount(5);
+  await expect(sec.locator('.hang:not(.now-row) .badge').filter({ hasText: '進行中' })).toHaveCount(0);
+});

@@ -53,8 +53,11 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const nx = myUp.find(ahead) || allUp.find(ahead);
   // One row per school and day: a school's registration, payment and upload cutoffs on the same day read as one errand.
   const dlg: { e: Date; c: string; s: string; items: Upcoming[] }[] = [];
-  for (const d of onMine ? myUp : allUp) { const g = dlg.find(g => ymd(g.e) === ymd(d.day) && g.c === d.c); if (g) g.items.push(d); else dlg.push({ e: d.day, c: d.c, s: d.s, items: [d] }); }
-  const dl = dlg.slice(0, 6);
+  // Ticket windows already open fold into one 進行中 row at the top, so they don't push the dated items off the list.
+  const upList = onMine ? myUp : allUp;
+  const openTickets = upList.filter(d => d.kind === 'ticket' && daysBetween(today, d.day) < 0);
+  for (const d of upList) { if (openTickets.includes(d)) continue; const g = dlg.find(g => ymd(g.e) === ymd(d.day) && g.c === d.c); if (g) g.items.push(d); else dlg.push({ e: d.day, c: d.c, s: d.s, items: [d] }); }
+  const dl = dlg.slice(0, openTickets.length ? 5 : 6);
   const status = useStatus();
   const tasks = tasksOf(data, mine, {}, status);
   const nDone = tasks.filter(t => done.has(t.id)).length;
@@ -146,6 +149,12 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
       <div class="col">
       <section class="tile"><div class="sec-h"><h2>接下來</h2>
         {mine.length > 0 && <div class="seg" role="group" aria-label="範圍"><button class="chip" aria-pressed={onMine} onClick={() => setScope('mine')}>我的清單</button><button class="chip" aria-pressed={!onMine} onClick={() => setScope('all')}>全部</button></div>}</div>
+        {openTickets.length > 0 && <div class="hang now-row">
+          <span class="d">進行中</span>
+          <span class="t">{[...new Set(openTickets.map(d => d.label))].join('、')}
+            <small>{openTickets.map((d, i) => <>{i > 0 && '、'}<a href={`/s/${d.c}`} class="hl">{d.s}</a></>)}</small></span>
+          <span class="badge b-mut"><span class="n">{openTickets.length}</span> 校</span>
+        </div>}
         {dl.map(g => <div class="hang">
           <span class="d n">{md(g.e)}<small>週{WK[g.e.getDay()]}</small></span>
           <span class="t"><a href={`/s/${g.c}`} class="hl">{g.s}</a>
