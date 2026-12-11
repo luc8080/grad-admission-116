@@ -1016,3 +1016,10 @@ test('TREND-06 /english links its trend section and draws the 台大英文(A) ba
   await expect(page.locator('#trend .wbar.est')).toHaveCount(1);
   await expect(page.locator('#trend .trends li')).toHaveCount(6);
 });
+
+test('HOME-01 an open ticket window never shows a negative countdown on the home page', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-20T10:00:00+08:00'));
+  await page.goto('/');
+  await expect(page.locator('.h-next .count .n')).toHaveText(/^\d+$/);
+  await expect(page.locator('.hang .badge').filter({ hasText: /-\d/ })).toHaveCount(0);
+});

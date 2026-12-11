@@ -48,7 +48,9 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const allUp = useMemo(() => upcomingEvents(data, now), [data, now]);
   // The countdown shows the next thing to act on (a cutoff, a ticket to print, an exam), not a result to wait for.
   const act = (u: Upcoming) => u.kind === 'deadline' || u.kind === 'ticket' || u.kind === 'exam';
-  const nx = myUp.find(act) || allUp.find(act);
+  // HOME-01: the countdown picks something starting today or later; a window already open (e.g. ticket printing) never shows negative days.
+  const ahead = (u: Upcoming) => act(u) && daysBetween(today, u.day) >= 0;
+  const nx = myUp.find(ahead) || allUp.find(ahead);
   // One row per school and day: a school's registration, payment and upload cutoffs on the same day read as one errand.
   const dlg: { e: Date; c: string; s: string; items: Upcoming[] }[] = [];
   for (const d of onMine ? myUp : allUp) { const g = dlg.find(g => ymd(g.e) === ymd(d.day) && g.c === d.c); if (g) g.items.push(d); else dlg.push({ e: d.day, c: d.c, s: d.s, items: [d] }); }
@@ -61,7 +63,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
   const grp: Record<string, { s: string; label: string; n: number }> = {};
   for (const e of by[ymd(pickedDate)] || []) (grp[e.type + e.s] ||= { s: e.s, label: e.label, n: 0 }).n++;
   const badge = (n: number) => n === 0 ? <span class="badge b-red">今天截止</span> : n <= 3 ? <span class="badge b-red">剩 {n} 天</span> : n <= 14 ? <span class="badge b-or">剩 {n} 天</span> : <span class="badge b-mut">{n} 天後</span>;
-  const soon = (n: number) => <span class="badge b-mut">{n === 0 ? '今天' : `${n} 天後`}</span>;
+  const soon = (n: number) => <span class="badge b-mut">{n < 0 ? '進行中' : n === 0 ? '今天' : `${n} 天後`}</span>;
   const rel = (d: Date) => { const n = daysBetween(today, d); return n === 0 ? '今天' : n > 0 ? `${n} 天後` : `${-n} 天前`; };
   const tipOf = (d: Date) => {
     const c: Partial<Record<EvType, number>> = {};
