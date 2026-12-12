@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { useNow, useSelection, useStatus, useToday } from '../lib/hooks';
 import {
-  type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, md, phaseOf,
+  type Data, EVN, FIELDS, SEASON_END, SEASON_START, WK, clashes, daysBetween, md, phaseOf, unpubNote,
   type Upcoming, sessionsOf, span, tm, upcomingEvents, wk, ymd,
 } from '../lib/model';
 import { Route, stationsOf } from './Visual';
@@ -101,6 +101,7 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           <h1><span class="nb">116 學年度</span><span class="nb">心理、諮商、臨床</span><span class="nb">碩士班考季</span></h1>
           {ph.phase === 'reg' ? <p><span class="n">{data.P.length}</span> 個系所組的報名、筆試、放榜日期與考科配分，整理自 <span class="n">{data.schools.length}</span> 校官方簡章並逐筆核對。免費、免註冊。</p>
             : ph.phase === 'exam' ? <p>報名大多已截止，接下來是列印准考證、查看試場與筆試。還有 <span class="n">{ph.examsAhead}</span> 組的筆試沒考完{ph.firstExam && <>，最近一場在 <span class="n">{md(ph.firstExam)}</span></>}。把要考的系所加入清單，就能看到自己的考程與撞期。</p>
+            : ph.examsAhead ? <p>筆試大多已結束，還有 <span class="n">{ph.examsAhead}</span> 組沒考{ph.firstExam && <>，最近一場在 <span class="n">{md(ph.firstExam)}</span></>}。接下來是初試放榜、口試、正式放榜與報到。加入清單的系所會依日期列出每一步。</p>
             : <p>筆試已經結束，接下來是初試放榜、口試、正式放榜與報到。加入清單的系所會依日期列出每一步。</p>}
           <div class="h-cta">{ph.phase === 'reg' || !mine.length ? <a class="btn pri" href={ph.phase === 'reg' ? '/list?sort=reg' : '/list'}>找系所</a> : <a class="btn pri" href="/plan#progress">看我的清單</a>}
             {!mine.length ? <a class="btn" href={`/plan?l=${sampleKeys.join('-')}&sample=1`}>看範例</a> : ph.phase === 'reg' && <a class="btn" href="/plan#progress">看我的清單</a>}</div>
@@ -115,7 +116,8 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
             <a class="stat" href="/about#schools"><b class="n">{data.schools.length}</b><span>所學校</span></a>
             {mine.length ? <a class={`stat${cl.length ? ' alert' : ''}`} href="/plan"><b class="n">{cl.length}</b><span>筆試撞期</span></a>
               : ph.phase === 'reg' ? <a class="stat" href="/list?sort=reg&o=%E5%B0%9A%E5%8F%AF%E5%A0%B1%E5%90%8D"><b class="n">{ph.openNow}</b><span>組現在可報名{ph.soon > 0 && <small class="stat-sub">另 {ph.soon} 組尚未開放</small>}</span></a>
-              : <a class="stat" href="/list"><b class="n">{ph.examsAhead}</b><span>組筆試未考</span></a>}
+              : ph.phase === 'exam' ? <a class="stat" href="/list"><b class="n">{ph.examsAhead}</b><span>組筆試未考</span></a>
+              : <a class="stat" href="/list"><b class="n">{ph.released}</b><span>組已放榜</span></a>}
           </div>
         </div>
       </div>
@@ -185,15 +187,25 @@ export default function Home({ data, buildDate, sampleKeys }: { data: Data; buil
           </>}
         </section>
         <section class="tile"><h2>加入清單後，會幫你檢查</h2>
-          <ul class="checks">
+          <ul class="checks">{ph.phase === 'reg' ? <>
             <li><b>筆試與口試撞期</b><span class="meta">同一時段、同日兩地，連換城市應考的交通也會提醒</span></li>
             <li><b>推薦信截止</b><span class="meta">{nLetters} 組要推薦信，列出封數、誰送出與截止日；簡章有載截止日的，行事曆提前 3 週提醒</span></li>
             <li><b>放榜與報到</b><span class="meta">哪間要先報到、那時哪間還沒放榜，附各校遞補與放棄規定</span></li>
             <li><b>報考花費</b><span class="meta">報名費合計，依出發地算要跑幾趟、住幾晚</span></li>
-          </ul></section>
+          </> : ph.phase === 'exam' ? <>
+            <li><b>筆試撞期與交通</b><span class="meta">同一時段、同日兩地，連換城市應考的交通也會提醒</span></li>
+            <li><b>應試卡</b><span class="meta">記下各校試場與准考證號，印成一張帶去考場</span></li>
+            <li><b>口試撞期</b><span class="meta">同一天兩地口試，或系所排日可能撞到的日子</span></li>
+            <li><b>放榜與報到</b><span class="meta">哪間要先報到、那時哪間還沒放榜，附各校遞補與放棄規定</span></li>
+          </> : <>
+            <li><b>標記放榜結果</b><span class="meta">放榜後標記正取、備取或未錄取，備考進度跟著換成下一步</span></li>
+            <li><b>放榜與報到</b><span class="meta">哪間要先報到、那時哪間還沒放榜，附各校遞補與放棄規定</span></li>
+            <li><b>成績複查</b><span class="meta">各校複查的期限、方式與費用</span></li>
+            <li><b>備取遞補</b><span class="meta">備取後要查詢、登記或回覆的步驟與期限</span></li>
+          </>}</ul></section>
         <a class="tile tlink" href="/subjects"><h2>準備同一套科目，能報哪幾組？</h2><p class="meta" style="margin:0">選你準備的筆試科目，看哪些組的考科都在範圍內。</p><span class="more">依考科找系所 →</span></a>
         <a class="tile tlink" href="/guide"><h2>非心理系也能報考嗎？</h2><p class="meta" style="margin:0">沒有一組限定相關科系。哪些要補修，同等學力與在職生規定。</p><span class="more">跨考生與在職者 →</span></a>
-        <section class="tile"><h2>尚未公告 116 學年度簡章</h2><div class="unp">{data.unpub.map(([s, n]) => <span>{s}<small>{n}</small></span>)}</div></section>
+        <section class="tile"><h2>尚未公告 116 學年度簡章</h2><div class="unp">{data.unpub.map(u => <span>{u[0]}<small>{unpubNote(u, now)}</small></span>)}</div></section>
       </div>
     </div></main>
   </>);

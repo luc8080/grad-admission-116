@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/lib/load';
-import { blocks, clashes, ivClashes, withSite, taipeiNow, deadlineEnd, fspan, phaseOf, seasonPos, sessionsOf, span, trips, type Program } from '../src/lib/model';
+import { blocks, clashes, ivClashes, withSite, taipeiNow, deadlineEnd, fspan, phaseOf, seasonPos, unpubNote, sessionsOf, span, trips, type Program } from '../src/lib/model';
 
 const data = loadData();
 const sess = sessionsOf(data);
@@ -135,6 +135,18 @@ describe('phaseOf', () => {
   it('ends with results after the last written exam', () => {
     expect(phaseOf(data, new Date(2027, 3, 1, 9)).phase).toBe('result');
   });
+  it('HOME-03 exams lead only while 10 or more groups still sit them', () => {
+    expect(phaseOf(data, new Date(2027, 2, 6, 10)).phase).toBe('exam');
+    const r = phaseOf(data, new Date(2027, 2, 7, 10));
+    expect(r.phase).toBe('result');
+    expect(r.examsAhead).toBe(4);
+  });
+  it('HOME-05 counts the groups whose final results are out', () => {
+    const r = phaseOf(data, new Date(2027, 2, 20, 10));
+    expect(r.released).toBeGreaterThan(0);
+    expect(r.released).toBeLessThan(data.P.length);
+    expect(phaseOf(data, new Date(2026, 11, 12, 10)).released).toBe(0);
+  });
 });
 
 describe('trips', () => {
@@ -258,5 +270,15 @@ describe('registration state', () => {
     const ph = phaseOf(data, new Date(2026, 11, 5, 12));
     expect(ph.soon).toBeGreaterThan(0);
     expect(ph.openNow + ph.soon).toBe(ph.open);
+  });
+});
+
+describe('unpubNote', () => {
+  it('HOME-07 says 仍未公告 once the estimated month is over, and keeps notes without an estimate', () => {
+    const at = new Date(2027, 0, 1, 10);
+    expect(unpubNote(['文化', '預計 12 月下旬', '2026-12'], at)).toBe('仍未公告');
+    expect(unpubNote(['亞洲', '預計 1 月初', '2027-01'], at)).toBe('預計 1 月初');
+    expect(unpubNote(['東吳', '報名時程調整，另行公告', ''], at)).toBe('報名時程調整，另行公告');
+    expect(unpubNote(['文化', '預計 12 月下旬', '2026-12'], new Date(2026, 11, 31, 23, 59))).toBe('預計 12 月下旬');
   });
 });

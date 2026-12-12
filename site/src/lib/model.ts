@@ -86,7 +86,7 @@ export interface Data {
   T: Session[];
   schools: School[];
   verified: string;
-  unpub: [string, string][];
+  unpub: [string, string, string][]; // school, estimate, month the estimate runs out (yyyy-mm, '' for none)
   /** Letters by program key; only programs that ask for them. */
   L?: Record<string, Letter>;
   /** Candidate steps per program (only programs with any). */
@@ -311,16 +311,21 @@ export function trips(ps: Program[], sess: Record<number, Session[]>): Trip[] {
  * then exams while any written exam is ahead, then results.
  */
 export type Phase = 'reg' | 'exam' | 'result';
-export function phaseOf(data: Data, now: Date): { phase: Phase; open: number; openNow: number; soon: number; examsAhead: number; firstExam?: Date } {
+export function phaseOf(data: Data, now: Date): { phase: Phase; open: number; openNow: number; soon: number; examsAhead: number; firstExam?: Date; released: number } {
   const reg = registrationOf(data);
   const st = data.P.map(p => regState(reg[p.c], now));
   const open = st.filter(s => s === 'open' || s === 'soon').length, openNow = st.filter(s => s === 'open').length;
   const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const ahead = data.P.map(p => span(p.we)).filter((s): s is [Date, Date] => !!s && s[1] >= day0);
   const firstExam = ahead.map(s => (s[0] >= day0 ? s[0] : day0)).sort((a, b) => +a - +b)[0];
-  const phase: Phase = open >= 10 ? 'reg' : ahead.length ? 'exam' : 'result';
-  return { phase, open, openNow, soon: open - openNow, examsAhead: ahead.length, firstExam };
+  // Like registration, exams lead only while 10 or more groups still sit them: a few late schools do not hold the page (HOME-03).
+  const phase: Phase = open >= 10 ? 'reg' : ahead.length >= 10 ? 'exam' : 'result';
+  const released = data.P.filter(p => { const s = span(p.fr); return !!s && s[0] <= day0; }).length;
+  return { phase, open, openNow, soon: open - openNow, examsAhead: ahead.length, firstExam, released };
 }
+
+/** A pending school's note: its estimate, or 仍未公告 once the estimated month is over in Taiwan (HOME-07). */
+export const unpubNote = ([, note, until]: [string, string, string], now: Date) => until && ymd(now).slice(0, 7) > until ? '仍未公告' : note;
 
 /**
  * Where this list stands (specs/plan-phase.md): registration while any of its groups still takes applications,

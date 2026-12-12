@@ -24,9 +24,10 @@ const REGION: Record<string, Region> = {
   台北: '北', 新北: '北', 桃園: '北', 新竹: '北', 宜蘭: '北', 台中: '中', 彰化: '中', 南投: '中',
   嘉義: '南', 台南: '南', 高雄: '南', 屏東: '南', 花蓮: '東',
 };
-const UNPUBLISHED: [string, string][] = [
-  ['文化', '預計 12 月下旬'], ['中山醫', '預計 12 月下旬'],
-  ['亞洲', '預計 1 月初'], ['東吳', '報名時程調整，另行公告'], ['玄奘', '預計 2 月'],
+// School, estimate, and the month that estimate runs out (specs/home-phase.md HOME-07; '' = no estimate).
+const UNPUBLISHED: [string, string, string][] = [
+  ['文化', '預計 12 月下旬', '2026-12'], ['中山醫', '預計 12 月下旬', '2026-12'],
+  ['亞洲', '預計 1 月初', '2027-01'], ['東吳', '報名時程調整，另行公告', ''], ['玄奘', '預計 2 月', '2027-02'],
 ];
 
 /** RFC 4180 CSV → array of objects keyed by the header row. */

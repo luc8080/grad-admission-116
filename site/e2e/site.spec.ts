@@ -1048,3 +1048,27 @@ test('HOME-02 open ticket windows fold into one 進行中 row above the dated it
   await expect(sec.locator('.hang:not(.now-row)')).toHaveCount(5);
   await expect(sec.locator('.hang:not(.now-row) .badge').filter({ hasText: '進行中' })).toHaveCount(0);
 });
+
+test('HOME-04 HOME-05 HOME-06 in March the home page talks about results, not exams', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-20T10:00:00+08:00'));
+  await page.goto('/');
+  const pitch = page.locator('.h-pitch');
+  await expect(pitch).toContainText('還有 1 組沒考');
+  await expect(pitch).toContainText('3/27');
+  await expect(pitch).not.toContainText('列印准考證');
+  await expect(page.locator('.stats')).toContainText('組已放榜');
+  await expect(page.locator('.stats')).not.toContainText('組筆試未考');
+  await expect(page.locator('.checks')).toContainText('成績複查');
+  await expect(page.locator('.checks')).not.toContainText('推薦信截止');
+});
+
+test('HOME-06 HOME-07 after registration the checks tile shows exam tools and stale estimates read 仍未公告', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-21T10:00:00+08:00'));
+  await page.goto('/');
+  const checks = page.locator('.checks');
+  await expect(checks).toContainText('應試卡');
+  await expect(checks).not.toContainText('推薦信截止');
+  await expect(checks).not.toContainText('報考花費');
+  // Schools leave this list once they publish, so check only that no December estimate is left in late January.
+  await expect(page.locator('.unp')).not.toContainText('預計 12 月下旬');
+});
