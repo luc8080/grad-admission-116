@@ -29,11 +29,11 @@ test('home shows a countdown and the season answer sheet', async ({ page }) => {
 test('list filters by field and keeps the filter in the URL', async ({ page, isMobile }) => {
   await page.goto('/list');
   const items = page.locator('.item');
-  await expect(items).toHaveCount(64);
+  await expect(items).toHaveCount(67);
   if (isMobile) await page.getByRole('button', { name: '篩選' }).click();
   await page.getByRole('button', { name: '臨床', exact: true }).click();
   await expect(page).toHaveURL(/f=%E8%87%A8%E5%BA%8A/);
-  expect(await items.count()).toBeLessThan(64);
+  expect(await items.count()).toBeLessThan(67);
   for (const t of await items.locator('.tag').allTextContents()) expect(t).toBe('臨床');
 });
 
@@ -51,10 +51,10 @@ test('list can show only programs still open for registration, soonest cutoff fi
   await expect(page).toHaveURL(/o=/);
   const subs = await page.locator('.item .i-sub').allTextContents();
   expect(subs.length).toBeGreaterThan(0);
-  expect(subs.length).toBeLessThan(64);
+  expect(subs.length).toBeLessThan(67);
   for (const t of subs) expect(t).not.toContain('截止');
   await page.getByRole('button', { name: '全部清除' }).click();
-  await expect(page.locator('.item')).toHaveCount(64);
+  await expect(page.locator('.item')).toHaveCount(67);
 });
 
 test('list sorts by exam date once registration is mostly over', async ({ page }) => {
@@ -72,7 +72,7 @@ test('Back undoes the last list filter, typing does not add history', async ({ p
   await expect(page).toHaveURL(/q=/);
   await page.goBack();
   await expect(page).not.toHaveURL(/f=/);
-  await expect(page.locator('.item')).toHaveCount(64);
+  await expect(page.locator('.item')).toHaveCount(67);
   await expect(page.locator('#q')).toHaveValue('');
 });
 
@@ -211,7 +211,7 @@ test('guide groups programs by background requirement and the list can filter by
   await page.goto('/guide');
   const n = async (id: string) => page.locator(`#${id} .glist li`).count();
   const [a, b, c] = [await n('open'), await n('remedial'), await n('threshold')];
-  expect(a + b + c).toBe(64);
+  expect(a + b + c).toBe(67);
   await page.goto('/p/ntu0488c');
   await expect(page.locator('.reqs')).toContainText('跨考生');
   await page.goto('/list');
@@ -377,7 +377,7 @@ test('PLAN-11 letters due soon are flagged in 要處理的事, and the list filt
   await expect(page.locator('.todo .rec')).toContainText('剩 11 天');
   await expect(page.locator('.rec-alert')).toHaveCount(0);
   await page.goto('/list?r=%E9%9C%80%E6%8E%A8%E8%96%A6%E4%BF%A1');
-  await expect(page.locator('.lede b')).toHaveText('12');
+  await expect(page.locator('.lede b')).toHaveText('14');
 });
 
 test('my list adds up fees, and trips once a starting city and fares are given', async ({ page }) => {

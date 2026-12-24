@@ -6,9 +6,9 @@ const rows = englishRows();
 const by = (id: string) => rows.find(r => r.id === id)!;
 
 describe('english overview (specs/english.md)', () => {
-  it('ENG-01 lists seven schools in eight rows (政大心理系 and 輔諮 apart)', () => {
-    expect(rows).toHaveLength(8);
-    expect(new Set(rows.map(r => r.c))).toEqual(new Set(['ntu', 'nccu', 'ntnu', 'nthu', 'tku', 'nptu', 'ncnu']));
+  it('ENG-01 lists eight schools in nine rows (政大心理系 and 輔諮 apart)', () => {
+    expect(rows).toHaveLength(9);
+    expect(new Set(rows.map(r => r.c))).toEqual(new Set(['ntu', 'nccu', 'ntnu', 'nthu', 'tku', 'nptu', 'ncnu', 'scu']));
     expect(rows.filter(r => r.c === 'nccu').map(r => r.id).sort()).toEqual(['nccu-pcg', 'nccu-psy']);
   });
   it('ENG-02 台大 is a threshold (前 50%) at 1/30 13:40–15:20, with no score share', () => {

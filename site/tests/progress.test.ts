@@ -89,11 +89,11 @@ describe('recommendation letters', () => {
     expect(new Date(t.at).getDate()).toBe(7); // the applicant enters the recommenders by 12/7 23:59
     expect(t.hint).toContain('2 封（必繳）');
   });
-  it('adds nothing for programs without letters, and only 12 programs ask for them', async () => {
+  it('adds nothing for programs without letters, and only 14 programs ask for them', async () => {
     const { loadData } = await import('../src/lib/load');
     const { tasksOf } = await import('../src/lib/progress');
     const d = loadData();
-    expect(Object.values(d.L!).filter(l => l.req === '必繳')).toHaveLength(12);
+    expect(Object.values(d.L!).filter(l => l.req === '必繳')).toHaveLength(14);
     const p = d.P.find(p => p.c === 'fju' && p.p.includes('臨床'))!;
     expect(tasksOf(d, [p]).some(t => t.id.endsWith('|rec'))).toBe(false);
   });

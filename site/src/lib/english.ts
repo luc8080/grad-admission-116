@@ -62,13 +62,14 @@ export const RULES: { c: string; p: RegExp; text: string; src: string[] }[] = [
   { c: 'nthu', p: /丙組/, text: '計分 12.5%（佔初試 25%）', src: ['英文12.5%', '英文(25%)'] },
   { c: 'nthu', p: /甲組/, text: '計分 8%（佔初試 20%）', src: ['英文8%', '英文(20%)'] },
   { c: 'ncnu', p: /輔導與諮商碩士班/, text: '計分 10%', src: ['英文(10%)'] },
+  { c: 'scu', p: /A組/, text: '計分 10%', src: ['英文×10%'] },
   { c: 'ntu', p: /心理學系/, text: '門檻：全系到考生前 50%，不計分', src: ['前50%', '不計入總分'] },
   { c: 'ntnu', p: /教育心理與輔導/, text: '門檻：不低於全系平均減 1 個標準差，不計分', src: ['平均數以下1個標準差', '不計入總分'] },
 ];
 /** One row per English paper, scored ones first (by share), then thresholds (stricter first). */
 const ORDER: { id: string; c: string; common?: boolean; closed?: boolean }[] = [
   { id: 'tku', c: 'tku', common: true }, { id: 'nccu-psy', c: 'nccu', common: true }, { id: 'nccu-pcg', c: 'nccu' },
-  { id: 'nptu', c: 'nptu' }, { id: 'nthu', c: 'nthu', closed: true }, { id: 'ncnu', c: 'ncnu' },
+  { id: 'nptu', c: 'nptu' }, { id: 'nthu', c: 'nthu', closed: true }, { id: 'ncnu', c: 'ncnu' }, { id: 'scu', c: 'scu' },
   { id: 'ntu', c: 'ntu', common: true }, { id: 'ntnu', c: 'ntnu', common: true },
 ];
 const idOf = (code: string, paper: string) => (code === 'nccu' ? (paper.startsWith(WITHIN) ? 'nccu-pcg' : 'nccu-psy') : code);

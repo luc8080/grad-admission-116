@@ -17,7 +17,6 @@ const PENDING = [
   ['文化', 'https://futurestudent.pccu.edu.tw/p/404-1312-137687.php?Lang=zh-tw'],
   ['中山醫', 'https://recruit.csmu.edu.tw/p/412-1019-133.php?Lang=zh-tw'],
   ['亞洲', 'https://rd.asia.edu.tw/p/412-1002-90.php?Lang=zh-tw'],
-  ['東吳', 'https://entrance.exam.scu.edu.tw/zh-hant/news/%E7%A2%A9%E5%8D%9A%E5%A3%AB%E5%AD%B8%E4%BD%8D%E6%8B%9B%E7%94%9F/%E7%A2%A9%E5%A3%AB%E7%8F%AD%E8%80%83%E8%A9%A6'],
   ['玄奘', 'https://www.hcu.edu.tw/newstu/newstu/zh-tw/36C7B24D358B47DDA3E46039259AB249/shuo-shi-ban-kao-shi'],
 ];
 
